@@ -3,7 +3,7 @@ title: 'Fight only clearly supernatural demons'
 type: feature
 ticket: '3'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '4c88bd288afd410434bd2816761e3efc01cb68d0'
 route: full
 route_source: auto

@@ -1,0 +1,52 @@
+# Hub town pattern — stories in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "Enter, explore, and leave the hub"
+description = "The player can enter a hub between chapters, walk the encampment, get an auto-save on entry, and take a clear path toward the next adventure beat without the hub becoming the whole game."
+verify = "From the playable Godot project, enter the hub, walk the space, confirm progress auto-saved on entry, and leave via a clear onward path; hub does not require open-world travel."
+covers = ["R1", "R2"]
+after = ["epic-godot-core-loop"]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Hints/easter eggs may be light flavor; NPC dialogue, odd-jobs, and upgrades wait on later stories."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Talk to NPCs with conversation trees"
+description = "The hub has at least one NPC the player can talk to through a real conversation tree (branch and close), not a single frozen line."
+verify = "In the hub, open dialogue with an NPC, take at least one branch, and close the conversation; the NPC remains a person/animal (innocents unharmable)."
+covers = ["R1"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Odd-jobs and upgrades wait on later stories so they can hang off dialogue."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Complete one hub odd-job or side-quest"
+description = "The player can take and finish one small hub odd-job or side-quest offered in the hub (typically via an NPC), without the hub becoming an open-world quest dump."
+verify = "Accept one hub odd-job/side-quest, complete its short objective, and receive a clear done signal; story campaign path onward still exists."
+covers = ["R1"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Take one hub upgrade touchpoint"
+description = "The player can use one clear upgrade touchpoint in the hub (for example a simple power or item step) without RPG depth or breaking stress-free progress."
+verify = "Use the hub upgrade touchpoint once and see a clear, lasting-but-light benefit; named saves and soft-fail from the core loop still work."
+covers = ["R1"]
+after = [3]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Not a combat RPG progression pass; Lego/Mario weight."]
