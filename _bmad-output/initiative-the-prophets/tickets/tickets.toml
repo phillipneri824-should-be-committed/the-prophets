@@ -1,0 +1,28 @@
+# Initiative epic breakdown — build order is table order.
+# next_id = 4
+
+[[epic]]
+id = 1
+slug = "epic-godot-core-loop"
+title = "Godot core loop"
+description = "A Windows Godot 4 build lets the player move, traverse, soft-fail, and smite clearly supernatural foes—with stress-free saves—without harming innocents."
+covers = ["R3", "R4", "R6"]
+
+[[epic]]
+id = 2
+slug = "epic-hub-town"
+title = "Hub town pattern"
+description = "Between adventure chapters the player can explore a hub town with NPCs, odd-jobs, upgrades, hints, and easter eggs—not an open world."
+covers = ["R2"]
+after = [{ epic = 1, needs = "player can move and interact in a playable Godot scene" }]
+
+[[epic]]
+id = 3
+slug = "epic-jonah-tutorial"
+title = "Jonah tutorial campaign"
+description = "The player can complete Jonah’s four-beat tutorial as enactment, including one story-mandated deed and at least one optional mercy without a karma meter."
+covers = ["R1", "R5"]
+after = [
+  { epic = 1, needs = "core adventure verbs, soft-fail, and saves" },
+  { epic = 2, needs = "hub pattern between chapters" },
+]

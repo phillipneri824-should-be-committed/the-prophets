@@ -52,7 +52,7 @@ Children (~6–12) and sitting-with parents get a stress-free adventure they wan
 - Not an open-world sandbox or atmosphere-only Bible skin.
 - Not a combat RPG; not dual adult narrative / hard-mode story track.
 - Not school/church procurement packaging in this initiative’s first proving version.
-- Touch point: engine/project shell — Godot 4 Windows; owner: epic TBD on slice.
+- Touch point: engine/project shell — Godot 4 Windows; owner: epic-godot-core-loop
 - Must not change: fun-first gate; no harm to innocents; no karma meter.
 
 ## References
@@ -67,3 +67,4 @@ Children (~6–12) and sitting-with parents get a stress-free adventure they wan
 - Open question: Scripture text policy detail for any on-screen quotes (PD vs licensed).
 - Open question: Which prophet ships second after Jonah proves the model.
 - Decision: 2026-11-30 — Adopt user-approved brief (frontmatter still `draft`) and hardened forge v1 as SPEC sources.
+- Decision: 2026-11-30 — Slice into three thin epics in build order: godot-core-loop (R3/R4/R6) → hub-town (R2) → jonah-tutorial (R1/R5).
