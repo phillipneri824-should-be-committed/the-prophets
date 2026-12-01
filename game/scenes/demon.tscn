@@ -1,0 +1,75 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/demon.gd" id="1_demon"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_demon"]
+size = Vector2(44, 56)
+
+[node name="Demon" type="Area2D" groups=["demons"]]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("1_demon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_demon")
+
+[node name="Body" type="ColorRect" parent="."]
+offset_left = -18.0
+offset_top = -52.0
+offset_right = 18.0
+offset_bottom = 0.0
+color = Color(0.55, 0.08, 0.7, 1)
+mouse_filter = 2
+
+[node name="Head" type="ColorRect" parent="."]
+offset_left = -22.0
+offset_top = -72.0
+offset_right = 22.0
+offset_bottom = -48.0
+color = Color(0.75, 0.15, 0.95, 1)
+mouse_filter = 2
+
+[node name="HornL" type="ColorRect" parent="."]
+offset_left = -30.0
+offset_top = -92.0
+offset_right = -14.0
+offset_bottom = -64.0
+color = Color(0.95, 0.85, 0.2, 1)
+mouse_filter = 2
+
+[node name="HornR" type="ColorRect" parent="."]
+offset_left = 14.0
+offset_top = -92.0
+offset_right = 30.0
+offset_bottom = -64.0
+color = Color(0.95, 0.85, 0.2, 1)
+mouse_filter = 2
+
+[node name="Glow" type="ColorRect" parent="."]
+offset_left = -10.0
+offset_top = -40.0
+offset_right = 10.0
+offset_bottom = -20.0
+color = Color(0.3, 1, 0.55, 0.85)
+mouse_filter = 2
+
+[node name="Eye" type="ColorRect" parent="."]
+offset_left = -6.0
+offset_top = -66.0
+offset_right = 10.0
+offset_bottom = -54.0
+color = Color(1, 0.2, 0.15, 1)
+mouse_filter = 2
+
+[node name="Sign" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -110.0
+offset_right = 40.0
+offset_bottom = -90.0
+theme_override_colors/font_color = Color(1, 0.35, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "DEMON"
+horizontal_alignment = 1

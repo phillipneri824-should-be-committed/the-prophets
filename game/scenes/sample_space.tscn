@@ -1,10 +1,12 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/sample_space.gd" id="2_sample"]
 [ext_resource type="Script" path="res://scripts/checkpoint.gd" id="3_checkpoint"]
 [ext_resource type="Script" path="res://scripts/fail_volume.gd" id="4_fail"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="5_pause"]
+[ext_resource type="PackedScene" path="res://scenes/demon.tscn" id="6_demon"]
+[ext_resource type="PackedScene" path="res://scenes/innocent.tscn" id="7_innocent"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_start"]
 size = Vector2(320, 64)
@@ -237,6 +239,12 @@ offset_right = 950.0
 offset_bottom = 80.0
 color = Color(0.55, 0.1, 0.12, 0.45)
 mouse_filter = 2
+
+[node name="Demon" parent="World" instance=ExtResource("6_demon")]
+position = Vector2(655, 510)
+
+[node name="Innocent" parent="World" instance=ExtResource("7_innocent")]
+position = Vector2(790, 510)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(120, 616)
