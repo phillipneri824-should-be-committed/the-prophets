@@ -31,7 +31,7 @@ size = Vector2(80, 160)
 size = Vector2(120, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fail_pit"]
-size = Vector2(1800, 240)
+size = Vector2(1800, 96)
 
 [node name="SampleSpace" type="Node2D"]
 script = ExtResource("2_sample")
@@ -207,6 +207,7 @@ collision_mask = 2
 monitoring = true
 script = ExtResource("3_checkpoint")
 checkpoint_id = "platform_b"
+respawn_offset = Vector2(0, 12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CheckpointMid"]
 shape = SubResource("RectangleShape2D_checkpoint")
@@ -220,7 +221,7 @@ color = Color(0.2, 0.65, 0.85, 0.35)
 mouse_filter = 2
 
 [node name="FailPit" type="Area2D" parent="World"]
-position = Vector2(1050, 700)
+position = Vector2(1050, 740)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -231,9 +232,9 @@ shape = SubResource("RectangleShape2D_fail_pit")
 
 [node name="Visual" type="ColorRect" parent="World/FailPit"]
 offset_left = -900.0
-offset_top = -120.0
+offset_top = -48.0
 offset_right = 900.0
-offset_bottom = 120.0
+offset_bottom = 48.0
 color = Color(0.55, 0.1, 0.12, 0.2)
 mouse_filter = 2
 

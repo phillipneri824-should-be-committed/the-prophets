@@ -62,18 +62,19 @@ func _run() -> void:
 		push_error("smoke_verify_saves: player should overlap checkpoint area")
 		quit(1)
 		return
+	var expected_cp: Vector2 = checkpoint.call("respawn_position")
 	var cp_pos: Vector2 = save.call("get_checkpoint_position")
-	if cp_pos.distance_to(checkpoint.global_position) > 8.0:
+	if cp_pos.distance_to(expected_cp) > 8.0:
 		push_error(
 			"smoke_verify_saves: checkpoint not registered (still at %s)" % cp_pos
 		)
 		quit(1)
 		return
 
-	# Fall off the platform route into the kill pit (start ground at x=120 stays safe).
-	player.global_position = Vector2(720, 528)
-	player.velocity = Vector2(40, 80)
-	for _i in 50:
+	# Enter kill pit below walk surface (y ≈ 692+); must not land on ground at ~616 first.
+	player.global_position = Vector2(720, 708)
+	player.velocity = Vector2.ZERO
+	for _i in 6:
 		await physics_frame
 	if player.global_position.distance_to(cp_pos) > 12.0:
 		push_error(

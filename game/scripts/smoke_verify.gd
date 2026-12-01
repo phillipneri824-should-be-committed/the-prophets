@@ -60,5 +60,27 @@ func _run() -> void:
 		quit(1)
 		return
 
+	var fail_pit := root.get_node_or_null("World/FailPit") as Area2D
+	var save := get_root().get_node_or_null("SaveGame")
+	var checkpoint_start: Vector2 = save.call("get_checkpoint_position") if save else player.global_position
+	Input.action_press("move_right")
+	for _i in 48:
+		await physics_frame
+	Input.action_release("move_right")
+	if fail_pit != null and fail_pit.overlaps_body(player):
+		push_error("smoke_verify: ground walk should not overlap kill pit")
+		quit(1)
+		return
+	if player.global_position.x < 155.0:
+		push_error("smoke_verify: expected ground walk past x≈150 without soft-fail")
+		quit(1)
+		return
+	if save != null:
+		var cp_now: Vector2 = save.call("get_checkpoint_position")
+		if cp_now.distance_to(checkpoint_start) > 1.0:
+			push_error("smoke_verify: ground walk should not advance checkpoint / soft-fail respawn")
+			quit(1)
+			return
+
 	print("smoke_verify: OK (launch scene + traverse setup + H/V landmarks)")
 	quit(0)

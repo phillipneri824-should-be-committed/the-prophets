@@ -57,7 +57,12 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 
 
 func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
-	if not data.has("checkpoint_x") or not data.has("player_x"):
+	if (
+		not data.has("checkpoint_x")
+		or not data.has("checkpoint_y")
+		or not data.has("player_x")
+		or not data.has("player_y")
+	):
 		return false
 	_checkpoint_id = str(data.get("checkpoint_id", "start"))
 	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y))
