@@ -8,6 +8,8 @@ const SLOTS_DIR := "user://saves/"
 
 var _checkpoint_id: String = "start"
 var _checkpoint_position: Vector2 = Vector2(120, 616)
+## When true, next hub (or similar) entry skips writing autosave so Continue can apply first.
+var _suppress_entry_autosave: bool = false
 
 signal checkpoint_changed(id: String, position: Vector2)
 
@@ -40,9 +42,33 @@ func initialize_start_checkpoint(position: Vector2, id: String = "start") -> voi
 	_checkpoint_position = position
 
 
+func consume_entry_autosave_suppress() -> bool:
+	var was := _suppress_entry_autosave
+	_suppress_entry_autosave = false
+	return was
+
+
 func respawn_player(player: CharacterBody2D) -> void:
 	player.global_position = _checkpoint_position
 	player.velocity = Vector2.ZERO
+
+
+func _resolve_scene_path(player: CharacterBody2D) -> String:
+	var scene := get_tree().current_scene
+	if scene != null and not scene.scene_file_path.is_empty():
+		return scene.scene_file_path
+	if player == null:
+		return ""
+	# Prefer the outermost authored level root. Skipping the Player node itself
+	# avoids capturing res://scenes/player.tscn from the instanced character.
+	var found := ""
+	var n: Node = player.get_parent()
+	while n != null:
+		if not n.scene_file_path.is_empty():
+			found = n.scene_file_path
+		n = n.get_parent()
+	return found
+
 
 
 func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Dictionary:
@@ -53,6 +79,7 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"checkpoint_x": _checkpoint_position.x,
 		"checkpoint_y": _checkpoint_position.y,
 		"slot_display_name": slot_name,
+		"scene_path": _resolve_scene_path(player),
 	}
 
 
@@ -110,7 +137,13 @@ func load_from_slot(index: int, player: CharacterBody2D) -> String:
 	var data := _read_json(slot_path(index))
 	if data.is_empty():
 		return "Slot %d is empty." % (index + 1)
-	if not apply_payload(player, data):
+	var scene_err := await _ensure_scene_for_payload(data, player)
+	if scene_err != "":
+		return scene_err
+	var target := _player_after_scene_ensure(player)
+	if target == null:
+		return "No player found."
+	if not apply_payload(target, data):
 		return "Slot %d save data is invalid." % (index + 1)
 	return ""
 
@@ -135,6 +168,52 @@ func _player_from_tree() -> CharacterBody2D:
 	return root.get_node_or_null("Player") as CharacterBody2D
 
 
+func _player_after_scene_ensure(fallback: CharacterBody2D) -> CharacterBody2D:
+	var from_tree := _player_from_tree()
+	if from_tree != null:
+		return from_tree
+	return fallback
+
+
+func _payload_scene_already_active(data: Dictionary, player: CharacterBody2D) -> bool:
+	var scene_path := str(data.get("scene_path", ""))
+	if scene_path.is_empty():
+		# Older saves: apply in the current scene only.
+		return true
+	var current := get_tree().current_scene
+	if current != null and current.scene_file_path == scene_path:
+		return true
+	if player == null:
+		return false
+	var n: Node = player
+	while n != null:
+		if n.scene_file_path == scene_path:
+			return true
+		n = n.get_parent()
+	return false
+
+
+func _ensure_scene_for_payload(data: Dictionary, player: CharacterBody2D) -> String:
+	if _payload_scene_already_active(data, player):
+		return ""
+	var scene_path := str(data.get("scene_path", ""))
+	if not ResourceLoader.exists(scene_path):
+		push_error("SaveGame: missing saved scene %s" % scene_path)
+		return "Saved scene is missing."
+	_suppress_entry_autosave = true
+	# PauseMenu may be freed with the old scene; clear pause so the new scene can run.
+	get_tree().paused = false
+	var err := get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		_suppress_entry_autosave = false
+		push_error("SaveGame: failed to load scene %s (%s)" % [scene_path, error_string(err)])
+		return "Failed to load saved scene."
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return ""
+
+
+
 func autosave_from_scene() -> bool:
 	var player := _player_from_tree()
 	if player == null:
@@ -151,7 +230,13 @@ func continue_from_autosave(player: CharacterBody2D) -> String:
 	var data := _read_json(AUTOSAVE_PATH)
 	if data.is_empty():
 		return "No auto-save found. Play first or save to a slot."
-	if not apply_payload(player, data):
+	var scene_err := await _ensure_scene_for_payload(data, player)
+	if scene_err != "":
+		return scene_err
+	var target := _player_after_scene_ensure(player)
+	if target == null:
+		return "No player found."
+	if not apply_payload(target, data):
 		return "Auto-save data is invalid."
 	return ""
 

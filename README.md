@@ -17,11 +17,11 @@ The playable game lives under [`game/`](game/). It targets **Godot 4.7** with th
 
 1. Launch Godot 4.7.2.
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
-3. Press **F5** (Run Project). The sample space opens at the green **START** landmark.
-4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump, **Z** or **J** to light-attack. Reach the orange **END** landmark across platforms.
-5. Light combat only affects clearly supernatural **demons** (hit → brief defeat/banish). The same attack on a person/animal (**sheep**) only triggers a short non-harmful reaction; they are never defeated as enemies.
-6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit, up to **5 named save slots** (save/load per row), then resume play.
-7. After the short **START** floor there is a **gap** under the platforms (dark red). Miss a jump and fall into that pit to soft-fail — you respawn at the last **checkpoint** (blue marker, or **START**) with no game-over screen and no loss of move/jump ability.
+3. Press **F5** (Run Project). The game boots into the **hub encampment** (between chapters). Walking in writes an auto-save on hub entry.
+4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump, **Z** or **J** to light-attack.
+5. Walk right to the gold **TO ADVENTURE** exit to enter a playable **Next adventure** stand-in (not the combat sample course).
+6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
+7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
 ### Run from the command line (no editor UI)
 
@@ -52,6 +52,14 @@ Soft-fail and save round-trip smoke:
 ```
 
 Expect exit code **0** and `smoke_verify_saves: OK`.
+
+Hub entry autosave + exit to adventure stub:
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_hub.gd
+```
+
+Expect exit code **0** and `smoke_verify_hub: OK`.
 
 Combat targeting smoke (demon defeat + innocent non-harm):
 

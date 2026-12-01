@@ -1,0 +1,70 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/adventure_stub.gd" id="2_stub"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="3_pause"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(960, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_landmark"]
+size = Vector2(100, 140)
+
+[node name="AdventureStub" type="Node2D"]
+script = ExtResource("2_stub")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -40.0
+offset_top = -160.0
+offset_right = 1000.0
+offset_bottom = 720.0
+color = Color(0.14, 0.16, 0.22, 1)
+mouse_filter = 2
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="World"]
+position = Vector2(480, 648)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="ColorRect" parent="World/Ground"]
+offset_left = -480.0
+offset_top = -32.0
+offset_right = 480.0
+offset_bottom = 32.0
+color = Color(0.3, 0.32, 0.36, 1)
+
+[node name="NextAdventureLandmark" type="StaticBody2D" parent="World"]
+position = Vector2(720, 580)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/NextAdventureLandmark"]
+shape = SubResource("RectangleShape2D_landmark")
+
+[node name="Pillar" type="ColorRect" parent="World/NextAdventureLandmark"]
+offset_left = -28.0
+offset_top = -140.0
+offset_right = 28.0
+offset_bottom = 0.0
+color = Color(0.35, 0.55, 0.75, 1)
+
+[node name="Sign" type="Label" parent="World/NextAdventureLandmark"]
+offset_left = -90.0
+offset_top = -180.0
+offset_right = 90.0
+offset_bottom = -145.0
+theme_override_colors/font_color = Color(0.75, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Next adventure"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(160, 616)
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
