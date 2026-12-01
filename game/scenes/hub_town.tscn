@@ -222,6 +222,48 @@ offset_bottom = 60.0
 color = Color(0.85, 0.7, 0.2, 0.25)
 mouse_filter = 2
 
+[node name="OverworldLandmark" type="Node2D" parent="World"]
+position = Vector2(180, 616)
+
+[node name="Pillar" type="ColorRect" parent="World/OverworldLandmark"]
+offset_left = -16.0
+offset_top = -100.0
+offset_right = 16.0
+offset_bottom = 0.0
+color = Color(0.4, 0.55, 0.45, 1)
+
+[node name="Sign" type="Label" parent="World/OverworldLandmark"]
+offset_left = -90.0
+offset_top = -135.0
+offset_right = 90.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+text = "TO MAP"
+horizontal_alignment = 1
+
+[node name="OverworldExit" type="Area2D" parent="World"]
+position = Vector2(180, 580)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("4_portal")
+target_scene = "res://scenes/overworld.tscn"
+request_arrival_autosave = true
+use_pending_overworld_spawn = true
+pending_overworld_spawn = Vector2(120, 616)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/OverworldExit"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="Visual" type="ColorRect" parent="World/OverworldExit"]
+offset_left = -48.0
+offset_top = -60.0
+offset_right = 48.0
+offset_bottom = 60.0
+color = Color(0.35, 0.75, 0.55, 0.3)
+mouse_filter = 2
+
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(160, 616)
 
