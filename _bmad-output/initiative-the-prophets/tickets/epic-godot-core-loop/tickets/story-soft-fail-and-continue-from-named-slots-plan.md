@@ -3,7 +3,7 @@ title: 'Soft-fail and continue from named slots'
 type: feature
 ticket: '2'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: 'c57a1c7b82f7a7576cb46f108e9606ff4a3f3429'
 route: full
 route_source: auto

@@ -1,9 +1,9 @@
 ---
 title: "Handoff — continue The Prophets"
 created: "2026-11-30"
-status: active
+status: superseded
 active_initiative: initiative-the-prophets
-next_step: "Refine epic-godot-core-loop (Sofia), then slice stories; first build via bmad-build"
+next_step: "See handoff-story-3-demon-combat.md — stories 1–2 done; build story 3"
 ---
 
 # Handoff — continue The Prophets
