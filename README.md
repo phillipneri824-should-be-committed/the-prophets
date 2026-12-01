@@ -19,6 +19,8 @@ The playable game lives under [`game/`](game/). It targets **Godot 4.7** with th
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
 3. Press **F5** (Run Project). The sample space opens at the green **START** landmark.
 4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump. Reach the orange **END** landmark across platforms.
+5. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit, up to **5 named save slots** (save/load per row), then resume play.
+6. Falling into the **kill pit** below the level respawns you at the last **checkpoint** (blue marker at the middle platform, or **START** before that) — no game-over screen and no loss of move/jump ability.
 
 ### Run from the command line (no editor UI)
 
@@ -41,6 +43,16 @@ Scene + traverse setup smoke:
 ```
 
 Expect exit code **0** and `smoke_verify: OK`.
+
+Soft-fail and save round-trip smoke:
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_saves.gd
+```
+
+Expect exit code **0** and `smoke_verify_saves: OK`.
+
+Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 
 ### Export Windows desktop build
 
