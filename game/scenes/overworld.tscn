@@ -1,0 +1,212 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/overworld.gd" id="2_ow"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="3_pause"]
+[ext_resource type="Script" path="res://scripts/scene_portal.gd" id="4_portal"]
+[ext_resource type="Script" path="res://scripts/gate_arrow_hud.gd" id="5_arrow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(4200, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(96, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(32, 160)
+
+[node name="Overworld" type="Node2D"]
+script = ExtResource("2_ow")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -20
+offset_left = -100.0
+offset_top = -200.0
+offset_right = 4100.0
+offset_bottom = 720.0
+color = Color(0.12, 0.18, 0.22, 1)
+mouse_filter = 2
+
+[node name="CoastTint" type="ColorRect" parent="."]
+z_index = -15
+offset_left = -100.0
+offset_top = 200.0
+offset_right = 900.0
+offset_bottom = 680.0
+color = Color(0.22, 0.38, 0.48, 0.35)
+mouse_filter = 2
+
+[node name="HighlandTint" type="ColorRect" parent="."]
+z_index = -15
+offset_left = 2800.0
+offset_top = 120.0
+offset_right = 4100.0
+offset_bottom = 680.0
+color = Color(0.42, 0.32, 0.26, 0.4)
+mouse_filter = 2
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="World"]
+position = Vector2(2000, 648)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="ColorRect" parent="World/Ground"]
+offset_left = -2100.0
+offset_top = -32.0
+offset_right = 2100.0
+offset_bottom = 32.0
+color = Color(0.28, 0.34, 0.28, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="World"]
+position = Vector2(16, 568)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="World"]
+position = Vector2(3984, 568)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="MapTitle" type="Label" parent="World"]
+offset_left = 1680.0
+offset_top = 80.0
+offset_right = 2320.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.88, 0.86, 0.72, 1)
+theme_override_font_sizes/font_size = 24
+text = "The road from the coast to the highlands"
+horizontal_alignment = 1
+
+[node name="Gates" type="Node2D" parent="World"]
+
+[node name="JoppaMarker" type="Node2D" parent="World/Gates"]
+position = Vector2(180, 616)
+
+[node name="Pillar" type="ColorRect" parent="World/Gates/JoppaMarker"]
+offset_left = -24.0
+offset_top = -130.0
+offset_right = 24.0
+offset_bottom = 0.0
+color = Color(0.35, 0.55, 0.65, 1)
+
+[node name="TownLabel" type="Label" parent="World/Gates/JoppaMarker"]
+offset_left = -100.0
+offset_top = -175.0
+offset_right = 100.0
+offset_bottom = -130.0
+theme_override_colors/font_color = Color(0.7, 0.9, 0.95, 1)
+theme_override_font_sizes/font_size = 28
+text = "JOPPA"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="World/Gates/JoppaMarker"]
+offset_left = -120.0
+offset_top = -130.0
+offset_right = 120.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(0.65, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "coast · harbor"
+horizontal_alignment = 1
+
+[node name="JerusalemMarker" type="Node2D" parent="World/Gates"]
+position = Vector2(3640, 616)
+
+[node name="Pillar" type="ColorRect" parent="World/Gates/JerusalemMarker"]
+offset_left = -24.0
+offset_top = -140.0
+offset_right = 24.0
+offset_bottom = 0.0
+color = Color(0.62, 0.48, 0.32, 1)
+
+[node name="TownLabel" type="Label" parent="World/Gates/JerusalemMarker"]
+offset_left = -130.0
+offset_top = -185.0
+offset_right = 130.0
+offset_bottom = -140.0
+theme_override_colors/font_color = Color(0.95, 0.88, 0.65, 1)
+theme_override_font_sizes/font_size = 28
+text = "JERUSALEM"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="World/Gates/JerusalemMarker"]
+offset_left = -120.0
+offset_top = -140.0
+offset_right = 120.0
+offset_bottom = -110.0
+theme_override_colors/font_color = Color(0.82, 0.72, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "highlands · holy city"
+horizontal_alignment = 1
+
+[node name="JoppaEnter" type="Area2D" parent="World"]
+position = Vector2(180, 580)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("4_portal")
+target_scene = "res://scenes/town_joppa.tscn"
+request_arrival_autosave = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/JoppaEnter"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="Visual" type="ColorRect" parent="World/JoppaEnter"]
+offset_left = -48.0
+offset_top = -60.0
+offset_right = 48.0
+offset_bottom = 60.0
+color = Color(0.4, 0.65, 0.75, 0.35)
+mouse_filter = 2
+
+[node name="JerusalemEnter" type="Area2D" parent="World"]
+position = Vector2(3640, 580)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("4_portal")
+target_scene = "res://scenes/town_jerusalem.tscn"
+request_arrival_autosave = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/JerusalemEnter"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="Visual" type="ColorRect" parent="World/JerusalemEnter"]
+offset_left = -48.0
+offset_top = -60.0
+offset_right = 48.0
+offset_bottom = 60.0
+color = Color(0.85, 0.65, 0.35, 0.35)
+mouse_filter = 2
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(280, 616)
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="GateArrowHud" type="CanvasLayer" parent="."]
+script = ExtResource("5_arrow")
+
+[node name="Margin" type="MarginContainer" parent="GateArrowHud"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 80.0
+offset_bottom = 80.0
+mouse_filter = 2
+
+[node name="Arrow" type="Label" parent="GateArrowHud/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 36
+text = "➜"

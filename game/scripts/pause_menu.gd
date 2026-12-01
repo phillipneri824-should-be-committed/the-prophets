@@ -69,12 +69,17 @@ func _on_continue_pressed() -> void:
 	if player == null:
 		_set_message("No player found.")
 		return
-	var err := SaveGame.continue_from_autosave(player)
+	var err: String = await SaveGame.continue_from_autosave(player)
+	# Cross-scene restore frees this menu with the old scene.
+	if not is_instance_valid(self):
+		return
 	if err != "":
 		_set_message(err)
 	else:
 		_set_message("Continued from auto-save.")
 		_refresh_slot_labels()
+
+
 
 
 func _on_save_slot_pressed(index: int) -> void:
@@ -95,12 +100,16 @@ func _on_load_slot_pressed(index: int) -> void:
 	if player == null:
 		_set_message("No player found.")
 		return
-	var err := SaveGame.load_from_slot(index, player)
+	var err: String = await SaveGame.load_from_slot(index, player)
+	if not is_instance_valid(self):
+		return
 	if err != "":
 		_set_message(err)
 	else:
 		_set_message("Loaded slot %d." % (index + 1))
 		_refresh_slot_labels()
+
+
 
 
 func _on_save_slot_0_pressed() -> void:

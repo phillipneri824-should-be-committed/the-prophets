@@ -17,7 +17,7 @@ refined: false
 
 ## Description
 
-Jonah’s four-beat tutorial proves the product: call/home hub → ship & storm → great fish dungeon/puzzle → Nineveh short city beat with one story-mandated deed, plus at least one optional mercy without a karma meter.
+Jonah’s four-beat tutorial proves the product on the shared pilgrimage overworld: brief divine call → hubs/sites on the map → ship & storm → great fish dungeon/puzzle → Nineveh short city beat with one story-mandated deed, plus at least one optional mercy without a karma meter.
 
 ## Outcome
 
@@ -46,3 +46,5 @@ A child can finish Jonah’s path for fun and roughly retell the beats afterward
 
 - Decision: 2026-11-30 — Thin epic created from initiative slice; refine before story planning.
 - Open question: inherited — which prophet ships second (initiative Notes).
+- Decision: 2026-12-01 — Jonah adventure beats should treat **procedural side-scrolling with platforming elements** as significant gameplay (not exclusive hand-placed platformer courses only); sample_space from core-loop is a demo shell, not the level-architecture contract.
+- Decision: 2026-12-01 — Parent hub epic bent to overworld spine; Jonah waits on overworld + hub towns (map sites), not “hub between chapters” alone.

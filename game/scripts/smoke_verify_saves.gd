@@ -98,7 +98,7 @@ func _run() -> void:
 
 	player.global_position = spawn
 	save.call("initialize_start_checkpoint", spawn)
-	var err: String = str(save.call("load_from_slot", 0, player))
+	var err: String = str(await save.call("load_from_slot", 0, player))
 	if err != "":
 		push_error("smoke_verify_saves: load_from_slot: %s" % err)
 		quit(1)
@@ -119,7 +119,7 @@ func _run() -> void:
 
 	player.global_position = spawn
 	save.call("initialize_start_checkpoint", spawn)
-	err = str(save.call("continue_from_autosave", player))
+	err = str(await save.call("continue_from_autosave", player))
 	if err != "":
 		push_error("smoke_verify_saves: continue_from_autosave: %s" % err)
 		quit(1)
@@ -128,6 +128,7 @@ func _run() -> void:
 		push_error("smoke_verify_saves: continue did not restore autosave position")
 		quit(1)
 		return
+
 
 	if bool(save.call("save_to_slot", 99, "bad", player)):
 		push_error("smoke_verify_saves: should refuse slot index 99")
