@@ -17,9 +17,9 @@ The playable game lives under [`game/`](game/). It targets **Godot 4.7** with th
 
 1. Launch Godot 4.7.2.
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
-3. Press **F5** (Run Project). The game boots into the **hub encampment** (between chapters). Walking in writes an auto-save on hub entry.
+3. Press **F5** (Run Project). The game boots into the **pilgrimage overworld** (Joppa on the coast, Jerusalem inland). Walking the map, entering towns, and returning to the map can write auto-save on arrival.
 4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump, **Z** or **J** to light-attack.
-5. Walk right to the gold **TO ADVENTURE** exit to enter a playable **Next adventure** stand-in (not the combat sample course).
+5. Enter **Joppa** or **Jerusalem** from the map, then use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward Jerusalem (day-one gate).
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -53,7 +53,7 @@ Soft-fail and save round-trip smoke:
 
 Expect exit code **0** and `smoke_verify_saves: OK`.
 
-Hub entry autosave + exit to adventure stub:
+Overworld, town round-trips, gate arrow, autosave/Continue, and adventure stub exit:
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_hub.gd

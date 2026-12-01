@@ -10,6 +10,12 @@ var _checkpoint_id: String = "start"
 var _checkpoint_position: Vector2 = Vector2(120, 616)
 ## When true, next hub (or similar) entry skips writing autosave so Continue can apply first.
 var _suppress_entry_autosave: bool = false
+## Set by portals before town/overworld travel; consumed on scene _ready.
+var _request_arrival_autosave: bool = false
+var _has_pending_overworld_spawn: bool = false
+var _pending_overworld_spawn: Vector2 = Vector2.ZERO
+## True after first entry autosave or a successful Continue/slot load this run.
+var _session_active: bool = false
 
 signal checkpoint_changed(id: String, position: Vector2)
 
@@ -46,6 +52,45 @@ func consume_entry_autosave_suppress() -> bool:
 	var was := _suppress_entry_autosave
 	_suppress_entry_autosave = false
 	return was
+
+
+func request_arrival_autosave() -> void:
+	_request_arrival_autosave = true
+
+
+func consume_arrival_autosave_request() -> bool:
+	var was := _request_arrival_autosave
+	_request_arrival_autosave = false
+	return was
+
+
+func set_pending_overworld_spawn(position: Vector2) -> void:
+	_pending_overworld_spawn = position
+	_has_pending_overworld_spawn = true
+
+
+func consume_pending_overworld_spawn() -> Variant:
+	if not _has_pending_overworld_spawn:
+		return null
+	_has_pending_overworld_spawn = false
+	return _pending_overworld_spawn
+
+
+## Hub/overworld _ready: honor Continue suppress; first boot if no autosave; arrival only when session active.
+func try_entry_autosave(player: CharacterBody2D) -> void:
+	if player == null:
+		return
+	if consume_entry_autosave_suppress():
+		return
+	var arrival := consume_arrival_autosave_request()
+	if arrival and not _session_active:
+		return
+	if not arrival and has_autosave():
+		return
+	if not autosave(player):
+		push_error("SaveGame: entry autosave failed (continuing without crash)")
+		return
+	_session_active = true
 
 
 func respawn_player(player: CharacterBody2D) -> void:
@@ -145,6 +190,7 @@ func load_from_slot(index: int, player: CharacterBody2D) -> String:
 		return "No player found."
 	if not apply_payload(target, data):
 		return "Slot %d save data is invalid." % (index + 1)
+	_session_active = true
 	return ""
 
 
@@ -238,6 +284,7 @@ func continue_from_autosave(player: CharacterBody2D) -> String:
 		return "No player found."
 	if not apply_payload(target, data):
 		return "Auto-save data is invalid."
+	_session_active = true
 	return ""
 
 
