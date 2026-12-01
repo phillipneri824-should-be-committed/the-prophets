@@ -14,12 +14,12 @@ risk: medium
 
 ## Description
 
-The hub has at least one NPC the player can talk to through a real conversation tree (branch and close), not a single frozen line.
+A hub town has at least one NPC the player can talk to through a real conversation tree (branch and close), not a single frozen line.
 
 ## Requirements
 
 1. **NPC is present and approachable** (R1)
-   **Given** the player is in the hub from story 1
+   **Given** the player is in a town entered from the overworld (story 1)
    **When** they approach a designated NPC
    **Then** they can start a conversation
    **And** the NPC reads as a person (or friendly animal), not an enemy target
@@ -38,17 +38,17 @@ The hub has at least one NPC the player can talk to through a real conversation 
 
 ## Boundaries
 
-- Must not change: hub explore/exit and hub-entry autosave from story 1.
+- Must not change: overworld↔town enter/exit and autosave from story 1.
 - Not odd-jobs/side-quests (story 3); not upgrade touchpoints (story 4).
-- Not a full dialogue tooling product; one working tree in the sample hub is enough.
+- Not a full dialogue tooling product; one working tree in a sample town is enough.
 - No on-screen copyrighted Bible text.
 
 ## References
 
 - parent — `_bmad-output/initiative-the-prophets/tickets/epic-hub-town/epic-hub-town.md`, Requirement R1; Done when (NPC interaction)
-- sibling — `story-enter-explore-and-leave-the-hub.md`
+- sibling — `story-walk-the-overworld-between-joppa-and-jerusalem.md`
 
 ## Notes
 
-- Waits on story 1 because: needs the hub scene and player presence.
+- Waits on story 1 because: needs overworld→town entry and player presence in a hub instance.
 - Odd-jobs and upgrades intentionally later so they can hang off dialogue.

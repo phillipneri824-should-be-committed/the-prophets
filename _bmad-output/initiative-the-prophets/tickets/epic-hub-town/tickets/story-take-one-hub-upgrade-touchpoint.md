@@ -14,7 +14,7 @@ risk: medium
 
 ## Description
 
-The player can use one clear upgrade touchpoint in the hub (for example a simple power or item step) without RPG depth or breaking stress-free progress.
+The player can use one clear upgrade touchpoint in a hub town (for example a simple power or item step) without RPG depth or breaking stress-free progress.
 
 ## Requirements
 
@@ -31,7 +31,7 @@ The player can use one clear upgrade touchpoint in the hub (for example a simple
 
 ## Boundaries
 
-- Must not change: hub explore/exit, autosave, NPCs/dialogue, or the odd-job from stories 1–3.
+- Must not change: overworld↔town loop, autosave, NPCs/dialogue, or the odd-job from stories 1–3.
 - Not a combat RPG tree, loot grind, or karma meter.
 - Not chapter-cap bosses or Jonah-specific rewards.
 - Must not design out later comedy chains involving innocents from the core loop.
