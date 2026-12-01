@@ -3,7 +3,7 @@ title: 'Launch and traverse the Windows Godot shell'
 type: feature
 ticket: '1'
 created: '2026-11-30'
-status: built
+status: done
 baseline_revision: '413a6f690bf8f19dc5373558797faad8aca49791'
 route: full
 route_source: auto
