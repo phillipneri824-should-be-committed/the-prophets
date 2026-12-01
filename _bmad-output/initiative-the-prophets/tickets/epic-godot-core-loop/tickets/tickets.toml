@@ -1,0 +1,40 @@
+# Godot core loop — stories in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "Launch and traverse the Windows Godot shell"
+description = "A playtester runs a Windows Godot 4 build and moves through a sample space end to end."
+verify = "From a clean checkout, export or run the Windows Godot 4 project and walk the sample space without the editor as the only path."
+covers = ["R3", "R1"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+notes = ["R3 = Windows Godot shell; R1 part = traversal only (puzzles/bosses deferred per epic Assumption)."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Soft-fail and continue from named slots"
+description = "Soft-fail respawns at a checkpoint with no drain or title boot; auto-save and up to 5 named slots survive quit and relaunch."
+verify = "Trigger a soft-fail and respawn at the checkpoint; quit and continue from a named slot without losing that progress."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Hub-entry and chapter start/clear auto-save triggers wait on sibling epics per epic Assumption."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fight only clearly supernatural demons"
+description = "Light combat can hit clearly supernatural demons; people and animals take no lasting harm (short comedy reactions allowed); foes read as non-human."
+verify = "In the sample space, a demon can be hit; the same action against a person or animal does not defeat or treat them as an enemy (a short non-harmful reaction is OK); the demon reads as non-human."
+covers = ["R1"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["R1 part = light demon combat only; puzzles and chapter-cap bosses deferred per epic Assumption. Constraint C1 (innocents) binds."]

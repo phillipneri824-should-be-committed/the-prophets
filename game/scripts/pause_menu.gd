@@ -1,0 +1,143 @@
+extends CanvasLayer
+
+@onready var _message: Label = %Message
+
+var _menu_open := false
+
+
+func _ready() -> void:
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		if _menu_open:
+			_close_menu()
+		else:
+			_open_menu()
+		get_viewport().set_input_as_handled()
+
+
+func _open_menu() -> void:
+	_menu_open = true
+	visible = true
+	get_tree().paused = true
+	_clear_message()
+	_refresh_slot_labels()
+
+
+func _close_menu() -> void:
+	_menu_open = false
+	visible = false
+	get_tree().paused = false
+
+
+func _get_player() -> CharacterBody2D:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return null
+	return scene.get_node_or_null("Player") as CharacterBody2D
+
+
+func _set_message(text: String) -> void:
+	_message.text = text
+
+
+func _clear_message() -> void:
+	_message.text = ""
+
+
+func _refresh_slot_labels() -> void:
+	for i in SaveGame.MAX_SLOTS:
+		var label: Label = get_node_or_null("MenuPanel/Margin/VBox/SlotRow%d/SlotLabel" % i) as Label
+		if label == null:
+			continue
+		var name_part := SaveGame.slot_display_name(i)
+		if name_part.is_empty():
+			label.text = "Slot %d" % (i + 1)
+		else:
+			label.text = "Slot %d (%s)" % [i + 1, name_part]
+
+
+func _on_resume_pressed() -> void:
+	_close_menu()
+
+
+func _on_continue_pressed() -> void:
+	var player := _get_player()
+	if player == null:
+		_set_message("No player found.")
+		return
+	var err := SaveGame.continue_from_autosave(player)
+	if err != "":
+		_set_message(err)
+	else:
+		_set_message("Continued from auto-save.")
+		_refresh_slot_labels()
+
+
+func _on_save_slot_pressed(index: int) -> void:
+	var player := _get_player()
+	if player == null:
+		_set_message("No player found.")
+		return
+	var display := "Slot %d" % (index + 1)
+	if SaveGame.save_to_slot(index, display, player):
+		_set_message("Saved to %s." % display)
+		_refresh_slot_labels()
+	else:
+		_set_message("Save failed for slot %d." % (index + 1))
+
+
+func _on_load_slot_pressed(index: int) -> void:
+	var player := _get_player()
+	if player == null:
+		_set_message("No player found.")
+		return
+	var err := SaveGame.load_from_slot(index, player)
+	if err != "":
+		_set_message(err)
+	else:
+		_set_message("Loaded slot %d." % (index + 1))
+		_refresh_slot_labels()
+
+
+func _on_save_slot_0_pressed() -> void:
+	_on_save_slot_pressed(0)
+
+
+func _on_save_slot_1_pressed() -> void:
+	_on_save_slot_pressed(1)
+
+
+func _on_save_slot_2_pressed() -> void:
+	_on_save_slot_pressed(2)
+
+
+func _on_save_slot_3_pressed() -> void:
+	_on_save_slot_pressed(3)
+
+
+func _on_save_slot_4_pressed() -> void:
+	_on_save_slot_pressed(4)
+
+
+func _on_load_slot_0_pressed() -> void:
+	_on_load_slot_pressed(0)
+
+
+func _on_load_slot_1_pressed() -> void:
+	_on_load_slot_pressed(1)
+
+
+func _on_load_slot_2_pressed() -> void:
+	_on_load_slot_pressed(2)
+
+
+func _on_load_slot_3_pressed() -> void:
+	_on_load_slot_pressed(3)
+
+
+func _on_load_slot_4_pressed() -> void:
+	_on_load_slot_pressed(4)
