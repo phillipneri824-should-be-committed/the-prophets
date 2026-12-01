@@ -20,7 +20,7 @@ The playable game lives under [`game/`](game/). It targets **Godot 4.7** with th
 3. Press **F5** (Run Project). The sample space opens at the green **START** landmark.
 4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump. Reach the orange **END** landmark across platforms.
 5. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit, up to **5 named save slots** (save/load per row), then resume play.
-6. Falling into the **kill pit** below the level respawns you at the last **checkpoint** (blue marker at the middle platform, or **START** before that) — no game-over screen and no loss of move/jump ability.
+6. After the short **START** floor there is a **gap** under the platforms (dark red). Miss a jump and fall into that pit to soft-fail — you respawn at the last **checkpoint** (blue marker, or **START**) with no game-over screen and no loss of move/jump ability.
 
 ### Run from the command line (no editor UI)
 

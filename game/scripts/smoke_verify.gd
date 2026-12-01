@@ -49,6 +49,13 @@ func _run() -> void:
 		quit(1)
 		return
 
+	var ground := root.get_node_or_null("World/GroundStart")
+	var fail_pit := root.get_node_or_null("World/FailPit") as Area2D
+	if ground == null or fail_pit == null:
+		push_error("smoke_verify: need GroundStart pad and FailPit gap")
+		quit(1)
+		return
+
 	var start_x := player.global_position.x
 	Input.action_press("move_right")
 	for _i in 12:
@@ -59,28 +66,10 @@ func _run() -> void:
 		push_error("smoke_verify: player did not move right via movement controls")
 		quit(1)
 		return
-
-	var fail_pit := root.get_node_or_null("World/FailPit") as Area2D
-	var save := get_root().get_node_or_null("SaveGame")
-	var checkpoint_start: Vector2 = save.call("get_checkpoint_position") if save else player.global_position
-	Input.action_press("move_right")
-	for _i in 48:
-		await physics_frame
-	Input.action_release("move_right")
-	if fail_pit != null and fail_pit.overlaps_body(player):
-		push_error("smoke_verify: ground walk should not overlap kill pit")
+	if fail_pit.overlaps_body(player):
+		push_error("smoke_verify: short walk on start pad should not hit kill pit")
 		quit(1)
 		return
-	if player.global_position.x < 155.0:
-		push_error("smoke_verify: expected ground walk past x≈150 without soft-fail")
-		quit(1)
-		return
-	if save != null:
-		var cp_now: Vector2 = save.call("get_checkpoint_position")
-		if cp_now.distance_to(checkpoint_start) > 1.0:
-			push_error("smoke_verify: ground walk should not advance checkpoint / soft-fail respawn")
-			quit(1)
-			return
 
 	print("smoke_verify: OK (launch scene + traverse setup + H/V landmarks)")
 	quit(0)

@@ -71,8 +71,8 @@ func _run() -> void:
 		quit(1)
 		return
 
-	# Enter kill pit below walk surface (y ≈ 692+); must not land on ground at ~616 first.
-	player.global_position = Vector2(720, 708)
+	# Enter kill pit in the gap under the platforms (no continuous ground there).
+	player.global_position = Vector2(900, 720)
 	player.velocity = Vector2.ZERO
 	for _i in 6:
 		await physics_frame
