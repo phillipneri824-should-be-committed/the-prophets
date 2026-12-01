@@ -20,3 +20,5 @@
 - (outcome by bmad-agent-architect) Upper-left guidance arrow hides while inside a town; returns on overworld.
 - (outcome by bmad-agent-po) User ordered: bend hub epic into writing now (overworld spine), then proceed to stories — party shifting from vision talk to board rewrite.
 - (outcome by bmad-agent-po) Sofia bent hub epic to Overworld and hub towns; initiative gained R7; story 1 now Joppa↔Jerusalem overworld walk; prior hub build renegotiated to draft reuse.
+- (outcome by bmad-agent-po) Overworld replan landed as PR #3 into develop (docs/overworld-hub-epic-replan); UIDs included.
+- (outcome by bmad-agent-po) Session closed: overworld replan merged to develop via PR #3; user will start story 2.1 (Joppa↔Jerusalem) in a fresh chat.
