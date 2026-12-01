@@ -11,6 +11,7 @@ companions: []
 after: []
 risk: medium
 refined: true
+status: done
 ---
 
 # Godot core loop
@@ -59,3 +60,4 @@ A player (or playtester) can launch a Windows build, move through a sample space
 - Decision: 2026-11-30 — No epic PRD; hobby stakes; parent initiative lines settle scope for refine.
 - Decision: 2026-11-30 — Story split approved: (1) launch+traverse Windows shell, (2) soft-fail+named slots, (3) demon-only combat; one ordered lane; no plan_checkpoint.
 - Decision: 2026-11-30 — “No harm to innocents” = no lasting harm / not enemy targets; bleat/bounce-style reactions OK; progressive comedy chains (e.g. stampede) not required in this epic and must not be designed out.
+- Decision: 2026-12-01 — Epic closed after retrospective `accepted` and user playtest of stories 1–3; see `epic-godot-core-loop-retrospective.md`.

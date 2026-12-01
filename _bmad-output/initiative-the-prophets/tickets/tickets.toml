@@ -13,7 +13,7 @@ id = 2
 slug = "epic-hub-town"
 title = "Hub town pattern"
 description = "Between adventure chapters the player can explore a hub town with NPCs, odd-jobs, upgrades, hints, and easter eggs—not an open world."
-covers = ["R2"]
+covers = ["R2", "R4"]
 after = [{ epic = 1, needs = "player can move and interact in a playable Godot scene" }]
 
 [[epic]]

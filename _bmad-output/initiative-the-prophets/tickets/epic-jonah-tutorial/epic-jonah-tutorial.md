@@ -46,3 +46,4 @@ A child can finish Jonah’s path for fun and roughly retell the beats afterward
 
 - Decision: 2026-11-30 — Thin epic created from initiative slice; refine before story planning.
 - Open question: inherited — which prophet ships second (initiative Notes).
+- Decision: 2026-12-01 — Jonah adventure beats should treat **procedural side-scrolling with platforming elements** as significant gameplay (not exclusive hand-placed platformer courses only); sample_space from core-loop is a demo shell, not the level-architecture contract.

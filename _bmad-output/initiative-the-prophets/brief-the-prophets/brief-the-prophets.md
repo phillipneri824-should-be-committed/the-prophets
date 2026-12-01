@@ -4,7 +4,7 @@ template: brief
 version: 1.3.0
 status: draft
 created: "2026-11-30"
-updated: "2026-11-30"
+updated: "2026-12-01"
 assumptions_confirmed: true
 mode: fast
 sources:
@@ -18,7 +18,7 @@ vision_version_ref: 1
 
 ## Executive summary
 
-**The Prophets** is a family-friendly 2D adventure game where children *play* Old Testament prophet stories instead of being quizzed on them. The player picks a prophet and enacts that prophet’s call and hardships across hub towns, side-scrolling levels, puzzle dungeons, and light boss fights—Lego-game shaped, SNES/Saturn-era chunky pixel art, Godot 4 on Windows first with multi-platform as the goal.
+**The Prophets** is a family-friendly 2D adventure game where children *play* Old Testament prophet stories instead of being quizzed on them. The player picks a prophet and enacts that prophet’s call and hardships across hub towns, **procedural side-scrolling adventure levels with platforming elements** (not exclusive fixed platform courses), puzzle dungeons, and light boss fights—Lego-game shaped, SNES/Saturn-era chunky pixel art, Godot 4 on Windows first with multi-platform as the goal.
 
 Fun is the gate. The intent is to **normalize and familiarize** Biblical stories by associating joy with God’s word—not lectures, not theology debates, not Sunday-school software with jump buttons. Kids (primary) and adults who sit with them get short diegetic dialogue, stress-free saves and retries, combat only against clearly supernatural foes, and story-mandated good deeds that advance the prophet’s arc.
 
@@ -35,7 +35,7 @@ The status quo cost is twofold: kids don’t associate joy with Scripture, and a
 A **Godot 4** 2D adventure on **Windows first** (web/phones later) where each prophet campaign is an **enactment** of that prophet’s story beats:
 
 - **Hub towns** between chapters (Lego-town / Diablo-3 encampment style): explore, NPCs, side odd-jobs, upgrades, hints, easter eggs—not open world.
-- **Adventure verbs:** traversal, puzzles, light combat vs unmistakably supernatural demons, bosses as chapter caps.
+- **Adventure verbs:** traversal (procedural side-scroller with platforming elements as significant gameplay), puzzles, light combat vs unmistakably supernatural demons, bosses as chapter caps.
 - **Moral frame:** player cannot harm people or animals; environmental comedy (e.g. livestock stampede flattening demons) is allowed when the payoff targets demons.
 - **Good deeds:** story-mandated deeds are main quest when they *are* the prophet’s call; optional roadside mercies cost something now and return a later powerup (missed bonus ≠ sin); **no karma meter**.
 - **Stress-free play:** auto-save (hub entry, chapter start/clear, quit), up to 5 named slots, generous checkpoint retry with no ability degradation and no game-over boot to title.
