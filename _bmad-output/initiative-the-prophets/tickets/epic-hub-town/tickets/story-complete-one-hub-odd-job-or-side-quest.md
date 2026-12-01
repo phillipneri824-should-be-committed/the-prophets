@@ -14,7 +14,7 @@ risk: medium
 
 ## Description
 
-The player can take and finish one small hub odd-job or side-quest offered in the hub (typically via an NPC), without the hub becoming an open-world quest dump.
+The player can take and finish one small town odd-job or side-quest offered in a hub (typically via an NPC), without the hub becoming an open-world quest dump.
 
 ## Requirements
 
@@ -27,11 +27,11 @@ The player can take and finish one small hub odd-job or side-quest offered in th
    **Given** the odd-job / side-quest is active
    **When** the playtester finishes its objective
    **Then** they receive a clear done signal
-   **And** the main path onward from the hub still exists (hub does not optionalize the story campaign)
+   **And** return to the overworld and any story path onward still exist (hub does not optionalize the campaign)
 
 ## Boundaries
 
-- Must not change: hub explore/exit, autosave, or conversation trees from stories 1–2.
+- Must not change: overworld↔town loop, autosave, or conversation trees from stories 1–2.
 - Not equipment/upgrade systems (story 4).
 - Not a quest log product, reputation meter, or open-world quest board.
 - Not Jonah story deeds (sibling epic).

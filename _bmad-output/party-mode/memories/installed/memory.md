@@ -1,0 +1,22 @@
+- (dynamic by bmad-agent-pm) User pitching FF/Shining-Force-style Biblical overworld: hubs as map sites launching procedural adventures; map demons = optional spice not farm loop; same map, prophet-selected routes; geography-as-passive-education; forcing functions to curb tarry deferred.
+- (moment by bmad-agent-analyst) John's spice-vs-farm framing stuck; room aligning that overworld is pilgrimage spine not open sandbox. Tension still live: multi-prophet same-map vs Jonah-first prove-slice.
+- (moment by bmad-agent-ux-designer) Map stays fully walkable across prophets; 'other prophet' sites are quiet hubs with hint NPCs, not greyed-out locks. Prophet select is free at start — no unlock-by-beating-prior-prophet gate.
+- (moment by bmad-agent-pm) Timeless shared world: prophets can name each other; chronology deliberately collapsed so select-order ≠ history. Historical timeline accuracy explicitly sacrificed for play. Off-route hints may name other prophets (e.g. Elijah at Carmel).
+- (outcome by bmad-agent-ux-designer) Prophet runs are isolated: clean costume change, no meta-memory across prophets. Shared timeless map/world, but no 'you were Jonah last time' carryover.
+- (dynamic by bmad-agent-ux-designer) Select-screen completion trophies / finished checkmarks deferred — too early; pile of map/route/hub work first.
+- (outcome by bmad-agent-po) Bend hub epic toward overworld as the tying spine; iterate map until right. Target: big-not-enormous, towns roughly geographic, travel not a slog — exact size via build+playtest, not upfront numbers.
+- (outcome by bmad-agent-po) Hub epic reorder: promote 'walk overworld and enter a town' to story one; hub poke (NPC/odd-job/upgrade) demoted to later stories. Map is the front door.
+- (outcome by bmad-agent-dev) Day-one overworld: two towns, real travel + enter/exit both ways. Map must 'read' as an actual map (cute/scale-compressed OK) — not abstract node menu.
+- (callback by bmad-agent-ux-designer) Sally will needle anyone who ships a node-menu dressed as a map; 'reads as a map' is a live bar.
+- (outcome by bmad-agent-ux-designer) Day-one town pair locked: Joppa and Jerusalem — coast vs highland, short honest hop, map must read.
+- (moment by bmad-agent-pm) Prophet runs open with a brief divine-call beat; setting is town OR wild per biblical narrative — engine must allow both, not hardcode hub-only call.
+- (callback by bmad-agent-ux-designer) Spawn-in-town vs spawn-on-map is not a global UX rule — it's per-prophet call staging from the narrative.
+- (moment by bmad-agent-ux-designer) Call UX: in-place environment + heaven voice-bubble (NPC-style, unseen speaker); brief mission line. Jonah: warned to Nineveh, then self-think flees to sea — first route can lead AWAY from true destination (resistance as play).
+- (dynamic by bmad-agent-pm) Tension opened: if call names Nineveh but first play leads seaward, how does guided map not punish the 'wrong' direction or confuse kids — story-door vs divine charge.
+- (outcome by bmad-agent-ux-designer) Missions always guided with nudges; steal tried-and-true patterns (glow path, dir arrow, minimap star, etc.); may stack aids; do not invent novel guidance first.
+- (outcome by bmad-agent-ux-designer) First guidance presenter: compass-style HUD arrow in a fixed screen corner (not underfoot); points toward active gate.
+- (callback by bmad-agent-dev) Amelia vetoed underfoot arrow; HUD corner compass is the day-one presenter.
+- (outcome by bmad-agent-ux-designer) Guidance HUD arrow locked to upper-left corner for day-one (and default until playtest says otherwise).
+- (outcome by bmad-agent-architect) Upper-left guidance arrow hides while inside a town; returns on overworld.
+- (outcome by bmad-agent-po) User ordered: bend hub epic into writing now (overworld spine), then proceed to stories — party shifting from vision talk to board rewrite.
+- (outcome by bmad-agent-po) Sofia bent hub epic to Overworld and hub towns; initiative gained R7; story 1 now Joppa↔Jerusalem overworld walk; prior hub build renegotiated to draft reuse.
