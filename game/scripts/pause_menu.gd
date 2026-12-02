@@ -36,12 +36,31 @@ func _find_dialogue_ui() -> Node:
 	return null
 
 
+func _find_hub_upgrade() -> Node:
+	var scene := get_tree().current_scene
+	if scene != null:
+		var on_scene := scene.get_node_or_null("HubUpgrade")
+		if on_scene != null:
+			return on_scene
+	for child in get_tree().root.get_children():
+		var nested := child.get_node_or_null("HubUpgrade")
+		if nested != null:
+			return nested
+	return null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		var dialogue := _find_dialogue_ui()
 		if dialogue != null and dialogue.has_method("is_open") and dialogue.is_open():
 			if dialogue.has_method("close_dialogue"):
 				dialogue.close_dialogue()
+			get_viewport().set_input_as_handled()
+			return
+		var upgrade := _find_hub_upgrade()
+		if upgrade != null and upgrade.has_method("is_open") and bool(upgrade.call("is_open")):
+			if upgrade.has_method("close_panel"):
+				upgrade.call("close_panel")
 			get_viewport().set_input_as_handled()
 			return
 		if _menu_open:

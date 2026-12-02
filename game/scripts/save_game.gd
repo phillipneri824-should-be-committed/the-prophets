@@ -16,6 +16,8 @@ var _has_pending_overworld_spawn: bool = false
 var _pending_overworld_spawn: Vector2 = Vector2.ZERO
 ## True after first entry autosave or a successful Continue/slot load this run.
 var _session_active: bool = false
+## Durable Traveler's Blessing (move-speed); survives soft-fail and scene travel.
+var _speed_blessing: bool = false
 
 signal checkpoint_changed(id: String, position: Vector2)
 
@@ -80,6 +82,7 @@ func consume_pending_overworld_spawn() -> Variant:
 func try_entry_autosave(player: CharacterBody2D) -> void:
 	if player == null:
 		return
+	_sync_speed_blessing_to_player(player)
 	if consume_entry_autosave_suppress():
 		return
 	var arrival := consume_arrival_autosave_request()
@@ -93,9 +96,32 @@ func try_entry_autosave(player: CharacterBody2D) -> void:
 	_session_active = true
 
 
+func is_speed_blessing() -> bool:
+	return _speed_blessing
+
+
+func grant_speed_blessing() -> void:
+	_speed_blessing = true
+
+
+func clear_speed_blessing() -> void:
+	_speed_blessing = false
+
+
+func _sync_speed_blessing_to_player(player: CharacterBody2D) -> void:
+	if player == null:
+		return
+	if _speed_blessing:
+		if player.has_method("apply_speed_blessing"):
+			player.call("apply_speed_blessing")
+	elif player.has_method("clear_speed_blessing"):
+		player.call("clear_speed_blessing")
+
+
 func respawn_player(player: CharacterBody2D) -> void:
 	player.global_position = _checkpoint_position
 	player.velocity = Vector2.ZERO
+
 
 
 func _resolve_scene_path(player: CharacterBody2D) -> String:
@@ -117,6 +143,8 @@ func _resolve_scene_path(player: CharacterBody2D) -> String:
 
 
 func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Dictionary:
+	if player != null and player.has_method("is_speed_blessed") and bool(player.call("is_speed_blessed")):
+		_speed_blessing = true
 	return {
 		"player_x": player.global_position.x,
 		"player_y": player.global_position.y,
@@ -125,6 +153,7 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"checkpoint_y": _checkpoint_position.y,
 		"slot_display_name": slot_name,
 		"scene_path": _resolve_scene_path(player),
+		"speed_blessing": _speed_blessing,
 	}
 
 
@@ -140,6 +169,8 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y))
 	player.global_position = Vector2(float(data.player_x), float(data.player_y))
 	player.velocity = Vector2.ZERO
+	_speed_blessing = bool(data.get("speed_blessing", false))
+	_sync_speed_blessing_to_player(player)
 	return true
 
 

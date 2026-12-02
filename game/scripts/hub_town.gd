@@ -9,6 +9,7 @@ func _ready() -> void:
 	_apply_signage()
 	_apply_overworld_return_portal()
 	_wire_odd_job()
+	_wire_upgrade()
 	var player := $Player as CharacterBody2D
 	if player == null:
 		push_error("HubTown: missing Player")
@@ -28,6 +29,13 @@ func _wire_odd_job() -> void:
 		return
 	if ui.has_signal("choice_action") and not ui.choice_action.is_connected(odd_job.handle_dialogue_action):
 		ui.choice_action.connect(odd_job.handle_dialogue_action)
+
+
+func _wire_upgrade() -> void:
+	var upgrade := get_node_or_null("HubUpgrade")
+	if upgrade == null:
+		push_error("HubTown: missing HubUpgrade")
+
 
 
 func _apply_signage() -> void:
