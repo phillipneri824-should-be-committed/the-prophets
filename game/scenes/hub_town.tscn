@@ -270,7 +270,7 @@ mouse_filter = 2
 position = Vector2(640, 616)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(160, 616)
+position = Vector2(480, 616)
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
 
