@@ -34,7 +34,7 @@ func _process(_delta: float) -> void:
 	var to := gate.get_global_transform_with_canvas().origin
 	var dir := to - from
 	# Hide when the gate is on-screen nearby — avoids spin/flicker at Jerusalem.
-	if dir.length_squared() < 220.0 * 220.0:
+	if dir.length_squared() < 110.0 * 110.0:
 		_arrow.modulate.a = 0.35
 		return
 	_arrow.modulate.a = 1.0

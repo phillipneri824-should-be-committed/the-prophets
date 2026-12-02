@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/innocent.gd" id="1_innocent"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_innocent"]
-size = Vector2(40, 36)
+size = Vector2(20.0, 18.0)
 
 [node name="Innocent" type="Area2D" groups=["innocents"]]
 collision_layer = 8
@@ -13,66 +13,66 @@ monitorable = true
 script = ExtResource("1_innocent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -18)
+position = Vector2(0.0, -9.0)
 shape = SubResource("RectangleShape2D_innocent")
 
 [node name="Body" type="ColorRect" parent="."]
-offset_left = -16.0
-offset_top = -28.0
-offset_right = 16.0
+offset_left = -8.0
+offset_top = -14.0
+offset_right = 8.0
 offset_bottom = 0.0
 color = Color(0.88, 0.86, 0.8, 1)
 mouse_filter = 2
 
 [node name="Head" type="ColorRect" parent="."]
-offset_left = -12.0
-offset_top = -42.0
-offset_right = 10.0
-offset_bottom = -26.0
+offset_left = -6.0
+offset_top = -21.0
+offset_right = 5.0
+offset_bottom = -13.0
 color = Color(0.92, 0.9, 0.84, 1)
 mouse_filter = 2
 
 [node name="Ear" type="ColorRect" parent="."]
-offset_left = -18.0
-offset_top = -48.0
-offset_right = -8.0
-offset_bottom = -36.0
+offset_left = -9.0
+offset_top = -24.0
+offset_right = -4.0
+offset_bottom = -18.0
 color = Color(0.75, 0.72, 0.65, 1)
 mouse_filter = 2
 
 [node name="LegL" type="ColorRect" parent="."]
-offset_left = -12.0
-offset_top = -4.0
-offset_right = -4.0
-offset_bottom = 8.0
+offset_left = -6.0
+offset_top = -2.0
+offset_right = -2.0
+offset_bottom = 4.0
 color = Color(0.55, 0.5, 0.42, 1)
 mouse_filter = 2
 
 [node name="LegR" type="ColorRect" parent="."]
-offset_left = 4.0
-offset_top = -4.0
-offset_right = 12.0
-offset_bottom = 8.0
+offset_left = 2.0
+offset_top = -2.0
+offset_right = 6.0
+offset_bottom = 4.0
 color = Color(0.55, 0.5, 0.42, 1)
 mouse_filter = 2
 
 [node name="Sign" type="Label" parent="."]
-offset_left = -36.0
-offset_top = -64.0
-offset_right = 36.0
-offset_bottom = -46.0
+offset_left = -18.0
+offset_top = -32.0
+offset_right = 18.0
+offset_bottom = -23.0
 theme_override_colors/font_color = Color(0.75, 0.72, 0.6, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 8
 text = "SHEEP"
 horizontal_alignment = 1
 
 [node name="Bang" type="Label" parent="."]
 visible = false
-offset_left = -12.0
-offset_top = -78.0
-offset_right = 12.0
-offset_bottom = -58.0
+offset_left = -6.0
+offset_top = -39.0
+offset_right = 6.0
+offset_bottom = -29.0
 theme_override_colors/font_color = Color(0.95, 0.85, 0.2, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 11
 text = "!"
 horizontal_alignment = 1

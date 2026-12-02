@@ -19,7 +19,7 @@ func react_to_hit() -> void:
 
 	var base_y := position.y
 	var tween := create_tween()
-	tween.tween_property(self, "position:y", base_y - 18.0, 0.08)
+	tween.tween_property(self, "position:y", base_y - 9.0, 0.08)
 	tween.tween_property(self, "position:y", base_y, 0.14)
 	await tween.finished
 

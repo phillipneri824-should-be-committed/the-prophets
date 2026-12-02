@@ -163,7 +163,7 @@ func _smoke_joppa_round_trip(save: Node) -> bool:
 		return false
 
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or player.global_position.distance_to(Vector2(640, 1000)) > 48.0:
+	if player == null or player.global_position.distance_to(Vector2(320, 500)) > 24.0:
 		push_error(
 			"smoke_verify_hub: should return near Joppa marker (pos=%s)"
 			% player.global_position
@@ -210,7 +210,7 @@ func _smoke_jerusalem_round_trip(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or player.global_position.distance_to(Vector2(2240, 700)) > 48.0:
+	if player == null or player.global_position.distance_to(Vector2(1120, 350)) > 24.0:
 		push_error("smoke_verify_hub: should return near Jerusalem marker")
 		quit(1)
 		return false
@@ -239,12 +239,14 @@ func _smoke_continue_and_legacy(save: Node) -> bool:
 		return false
 
 	var autosave_path: String = save.get("AUTOSAVE_PATH")
+	# Legacy save: no scene_path and no world_units, so positions are in the old
+	# 1280x720 units (2x). Loading must scale them back to art-pixel units.
 	var legacy := {
-		"player_x": saved_pos.x + 40.0,
-		"player_y": saved_pos.y,
+		"player_x": (saved_pos.x + 20.0) * 2.0,
+		"player_y": saved_pos.y * 2.0,
 		"checkpoint_id": "overworld",
-		"checkpoint_x": saved_pos.x,
-		"checkpoint_y": saved_pos.y,
+		"checkpoint_x": saved_pos.x * 2.0,
+		"checkpoint_y": saved_pos.y * 2.0,
 		"slot_display_name": "autosave",
 	}
 	var w := FileAccess.open(autosave_path, FileAccess.WRITE)
@@ -261,8 +263,11 @@ func _smoke_continue_and_legacy(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or absf(player.global_position.x - (saved_pos.x + 40.0)) > 12.0:
-		push_error("smoke_verify_hub: legacy Continue should apply in-place")
+	if (
+		player == null
+		or player.global_position.distance_to(saved_pos + Vector2(20.0, 0.0)) > 6.0
+	):
+		push_error("smoke_verify_hub: legacy Continue should apply in-place, migrated to art-pixel units")
 		quit(1)
 		return false
 
@@ -300,7 +305,7 @@ func _smoke_adventure_portal(save: Node) -> bool:
 		quit(1)
 		return false
 
-	player.global_position = exit_portal.global_position + Vector2(0, 20)
+	player.global_position = exit_portal.global_position + Vector2(0, 10)
 	_portal_travel(exit_portal, player)
 	await process_frame
 	await process_frame

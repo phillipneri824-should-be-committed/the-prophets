@@ -51,7 +51,7 @@ func _run() -> void:
 	save.call("initialize_start_checkpoint", spawn)
 
 	# Walk into checkpoint (body_entered; teleport alone does not fire it).
-	player.global_position = Vector2(580, 490)
+	player.global_position = Vector2(290, 245)
 	player.velocity = Vector2.ZERO
 	Input.action_press("move_right")
 	for _i in 36:
@@ -72,7 +72,7 @@ func _run() -> void:
 		return
 
 	# Enter kill pit in the gap under the platforms (no continuous ground there).
-	player.global_position = Vector2(900, 720)
+	player.global_position = Vector2(450, 360)
 	player.velocity = Vector2.ZERO
 	for _i in 6:
 		await physics_frame
@@ -88,8 +88,8 @@ func _run() -> void:
 		quit(1)
 		return
 
-	player.global_position = Vector2(900, 400)
-	save.call("set_checkpoint", "test_cp", Vector2(880, 380))
+	player.global_position = Vector2(450, 200)
+	save.call("set_checkpoint", "test_cp", Vector2(440, 190))
 	var saved_pos := player.global_position
 	if not bool(save.call("save_to_slot", 0, "Smoke Test", player)):
 		push_error("smoke_verify_saves: save_to_slot failed")

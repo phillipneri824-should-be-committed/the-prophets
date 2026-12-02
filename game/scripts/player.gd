@@ -1,10 +1,10 @@
 extends CharacterBody2D
 
-const MOVE_SPEED := 220.0
+const MOVE_SPEED := 110.0
 const SPEED_BLESSING_MULT := 1.15
-const JUMP_VELOCITY := -420.0
+const JUMP_VELOCITY := -210.0
 const ATTACK_DURATION := 0.2
-const ATTACK_REACH := 28.0
+const ATTACK_REACH := 14.0
 
 ## Overworld / hub towns: walk a top-down plane in eight directions (WASD), no gravity.
 ## Adventure chapters leave this off and keep side-scroller physics.
@@ -103,7 +103,7 @@ func _plane_hop() -> void:
 		return
 	var base_y := visual.position.y
 	_hop_tween = create_tween()
-	_hop_tween.tween_property(visual, "position:y", base_y - 14.0, 0.12)
+	_hop_tween.tween_property(visual, "position:y", base_y - 7.0, 0.12)
 	_hop_tween.tween_property(visual, "position:y", base_y, 0.12)
 
 
@@ -141,9 +141,9 @@ func try_attack() -> bool:
 
 func _sync_attack_hitbox_pose() -> void:
 	if top_down:
-		_attack_hitbox.position = Vector2(0.0, -22.0) + _facing_dir * ATTACK_REACH
+		_attack_hitbox.position = Vector2(0.0, -11.0) + _facing_dir * ATTACK_REACH
 	else:
-		_attack_hitbox.position = Vector2(_facing * ATTACK_REACH, -22.0)
+		_attack_hitbox.position = Vector2(_facing * ATTACK_REACH, -11.0)
 
 
 func _cancel_attack() -> void:

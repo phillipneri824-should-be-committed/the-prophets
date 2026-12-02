@@ -6,6 +6,8 @@ A game for children.
 
 The playable game lives under [`game/`](game/). It targets **Godot 4.7** with the **GL Compatibility** renderer so later web/mobile exports are not blocked by Windows-only choices.
 
+The game renders as chunky pixel art at a **640×360** internal resolution, scaled by a whole number (2× in the default 1280×720 window, 3× at 1920×1080). World positions and sizes are in art pixels. Every sprite, tile and prop follows [`docs/art-standards.md`](docs/art-standards.md).
+
 ### Requirements
 
 - [Godot 4.7.2 stable (mono)](https://godotengine.org/) — this repo was verified against:
