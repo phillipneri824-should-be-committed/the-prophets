@@ -1,0 +1,28 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Harbor Friend",
+      "text": "Welcome! The harbor is busy today. What do you need?",
+      "choices": [
+        { "label": "Tell me about the town.", "next": "town_lore" },
+        { "label": "Just saying hello.", "next": "hello_end" }
+      ]
+    },
+    "town_lore": {
+      "speaker": "Harbor Friend",
+      "text": "Merchants gather by the tents. Rest at the fire before you head out again.",
+      "choices": [
+        { "label": "Thanks for the tip!", "next": "__end__" },
+        { "label": "Goodbye.", "next": "__end__" }
+      ]
+    },
+    "hello_end": {
+      "speaker": "Harbor Friend",
+      "text": "Glad to meet you. Come back anytime.",
+      "choices": [
+        { "label": "Bye.", "next": "__end__" }
+      ]
+    }
+  }
+}
