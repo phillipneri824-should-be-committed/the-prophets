@@ -12,7 +12,7 @@ covers = ["R3", "R4", "R6"]
 id = 2
 slug = "epic-hub-town"
 title = "Overworld and hub towns"
-description = "The player walks a guided Biblical overworld between hub towns (sites), enters towns for optional poke (NPCs, odd-jobs, upgrades), and keeps stress-free autosave—pilgrimage map, not open-world sandbox."
+description = "The player walks a guided top-down Biblical overworld between hub towns (sites), enters top-down towns for optional poke (NPCs, odd-jobs, upgrades), and keeps stress-free autosave—pilgrimage map, not open-world sandbox."
 covers = ["R2", "R4", "R7"]
 after = [{ epic = 1, needs = "player can move and interact in a playable Godot scene" }]
 

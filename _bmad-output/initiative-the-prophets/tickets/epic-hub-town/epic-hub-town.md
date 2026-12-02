@@ -18,7 +18,7 @@ refined: true
 
 ## Description
 
-A guided Biblical pilgrimage overworld ties the game together: the player walks a map that *reads* as a map (cute / scale-compressed OK), enters hub towns as sites, and leaves towns back to the land. Towns remain Lego / Diablo-encampment hubs for optional poke (NPCs, odd-jobs, upgrades). Adventures still launch from towns/sites; the overworld is the spine, not an open-world sandbox.
+A guided Biblical pilgrimage overworld ties the game together: the player walks a **true top-down 2D map** that *reads* as a map (Final Fantasy / Shining Force weight; cute / scale-compressed OK), enters hub towns as top-down sites, and leaves towns back to the land. Towns remain Lego / Diablo-encampment hubs for optional poke (NPCs, odd-jobs, upgrades). Adventures still launch from towns/sites as side-scrolling chapters; the overworld is the spine, not an open-world sandbox.
 
 ## Outcome
 
@@ -29,6 +29,7 @@ The player boots onto (or quickly reaches) the overworld, travels between at lea
 - **R1 (parent R2) — Hub towns as map sites:** Enterable hub towns support explore, NPCs, odd-jobs, and upgrades—Lego-town / encampment weight, not open-world sandbox.
 - **R2 (parent R4, partial) — Overworld / hub-entry auto-save:** Arriving on the overworld and entering a hub write the existing quit/autosave progress path (not a new named slot), so ≤5 named slots never block those saves. Chapter start/clear autosave remain for Jonah.
 - **R3 (parent R7) — Guided pilgrimage overworld:** Player navigates a guided Biblical overworld between named towns/sites; story/progress uses an active gate (may differ from the divine charge text); optional map encounters are out of this epic’s Done when unless a later story pulls them in. Day-one towns: **Joppa** and **Jerusalem**. Map must read as an atlas (labels, relative geography). Scale is a calibration dial—not a pass/fail pixel count.
+- **R4 — Top-down map plane:** Overworld and hub towns are true top-down 2D maps (Final Fantasy / Shining Force weight): the player walks the plane in **eight directions** with standard **WASD**, not a left/right platform strip. Adventure chapters elsewhere remain side-scrolling.
 
 ## Constraints
 
@@ -40,11 +41,12 @@ The player boots onto (or quickly reaches) the overworld, travels between at lea
 - **C6 — Short-session poke:** The intended full optional town poke (talk + odd-job + upgrade + leave) fits a short session measured in minutes.
 - **C7 — Guidance (day-one presenter):** Missions are always guided using tried-and-true patterns. For this epic’s first overworld story: a fixed **upper-left** HUD arrow points at the active gate on the overworld and **hides inside towns**. Guidance tracks the active gate, not an unresolved divine charge when they differ. Additional presenters (glow path, minimap star) may stack later—not required for Done when.
 - **C8 — Call beat hooks:** Prophet runs open with a brief divine call (heaven voice-bubble, NPC-balloon style, unseen speaker) that may stage in town or on the overworld. Engine must not hardcode hub-only call. Full narrative calls (e.g. Jonah flee) may stub in this epic; charge vs active-gate separation must not be painted into a single field.
+- **C9 — Plane vs adventure motion:** Overworld and towns use top-down plane walk (R4). Do not turn adventure chapters into top-down RPGs in this epic; side-scroller adventure identity stays with sibling/core-loop direction.
 
 ## Done when
 
-- Playable overworld boots as the front door (or immediate post-stub-call landing): map reads as a map; **Joppa** and **Jerusalem** are distinctly named and relatively placed; player can walk between them, enter each town, and return to the overworld; upper-left gate arrow shows on overworld and hides in town.
-- A reusable authored hub/town pattern (parameterized by town id; not Jonah-narrative-hardcoded) supports explore, at least one NPC conversation tree, one odd-job (start / soft-fail-cancel-abandon / complete once), one upgrade touchpoint that changes durable state once (empty/maxed still cancel/leave-able), and clear leave back to overworld (and onward adventure exit or end/continue when applicable).
+- Playable overworld boots as the front door (or immediate post-stub-call landing): **top-down** map reads as a map; **Joppa** and **Jerusalem** are distinctly named and relatively placed; player can walk the plane between them in eight directions (WASD), enter each **top-down** town, and return to the overworld; upper-left gate arrow shows on overworld and hides in town.
+- A reusable authored hub/town pattern (parameterized by town id; not Jonah-narrative-hardcoded) supports top-down explore, at least one NPC conversation tree, one odd-job (start / soft-fail-cancel-abandon / complete once), one upgrade touchpoint that changes durable state once (empty/maxed still cancel/leave-able), and clear leave back to overworld (and onward adventure exit or end/continue when applicable).
 - Overworld arrival and hub entry auto-save via quit/autosave path; quit-and-resume returns free explore in the saved scene with mid-interaction canceled.
 - Town poke never gates overworld return or story onward; full optional poke fits minutes; map scale remains explicitly calibration (playtest), not frozen as “final geography.”
 
@@ -81,3 +83,7 @@ The player boots onto (or quickly reaches) the overworld, travels between at lea
 - Assumption: Placeholder hub art (ColorRect / simple props) is enough; no art pass required for Done when.
 - Decision: 2026-12-01 — **REPLAN:** Epic bent to overworld spine (title → Overworld and hub towns). Story 1 promoted to walk overworld + enter/exit Joppa and Jerusalem; town poke stories 2–4 follow. Prior story 1 build (hub as `main_scene`) renegotiated—hub scene reused as town destination; boot/front door becomes overworld. Covers parent R7. Map demons, multi-prophet select, forcing functions deferred.
 - Assumption: Existing hub scene + adventure stub remain reusable assets under town ids `joppa` / `jerusalem`.
+- Decision: 2026-12-02 — **REPLAN:** Overworld and hub towns must be true top-down 2D maps (FF / Shining Force weight), not side-strip left/right+jump. Stories 2.1–2.4 stay as travel/poke scaffolding in review; new story owns the map-plane conversion before epic Done when. Adventure chapters remain side-scroller (C4/C9).
+- Decision: 2026-12-02 — Map/town walk is **eight-direction** with standard **WASD**.
+- Open question: Jumping on overworld (and towns)—keep, remove, or adventure-only; undecided (builder may stub either way behind a clear toggle until settled).
+- Source conflict: Current overworld/town builds and story-1 plan used side-scroller L/R+jump — superseded for Done when by R4 / 2026-12-02 replan; fix via story 5, do not rewrite frozen 2.1–2.4 plans.
