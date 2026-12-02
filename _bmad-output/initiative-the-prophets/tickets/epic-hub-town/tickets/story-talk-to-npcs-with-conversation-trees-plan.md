@@ -3,7 +3,7 @@ title: 'Talk to NPCs with conversation trees'
 type: feature
 ticket: '2'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '5139a189a05e87b7395d2b57da732c0a3210a840'
 route: full
 route_source: auto

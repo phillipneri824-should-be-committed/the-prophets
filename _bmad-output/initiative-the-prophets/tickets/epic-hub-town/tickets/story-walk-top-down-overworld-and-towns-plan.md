@@ -3,7 +3,7 @@ title: 'Walk top-down overworld and towns'
 type: feature
 ticket: '5'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: '0f60d56e1b0639f36b11f21f7adcfaa67900c656'
 route: full
 risk: medium

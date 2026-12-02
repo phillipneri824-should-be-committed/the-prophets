@@ -12,6 +12,7 @@ companions: []
 after: ["epic-godot-core-loop"]
 risk: medium
 refined: true
+status: done
 ---
 
 # Overworld and hub towns
