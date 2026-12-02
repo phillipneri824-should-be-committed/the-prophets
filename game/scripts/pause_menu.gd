@@ -10,8 +10,40 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+func _find_hub_odd_job() -> Node:
+	var scene := get_tree().current_scene
+	if scene != null:
+		return scene.get_node_or_null("HubOddJob")
+	return null
+
+
+func _abandon_active_hub_odd_job() -> void:
+	var job := _find_hub_odd_job()
+	if job != null and job.has_method("abandon_if_active"):
+		job.abandon_if_active()
+
+
+func _find_dialogue_ui() -> Node:
+	var scene := get_tree().current_scene
+	if scene != null:
+		var on_scene := scene.get_node_or_null("DialogueUI")
+		if on_scene != null:
+			return on_scene
+	for child in get_tree().root.get_children():
+		var nested := child.get_node_or_null("DialogueUI")
+		if nested != null:
+			return nested
+	return null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		var dialogue := _find_dialogue_ui()
+		if dialogue != null and dialogue.has_method("is_open") and dialogue.is_open():
+			if dialogue.has_method("close_dialogue"):
+				dialogue.close_dialogue()
+			get_viewport().set_input_as_handled()
+			return
 		if _menu_open:
 			_close_menu()
 		else:
@@ -76,6 +108,7 @@ func _on_continue_pressed() -> void:
 	if err != "":
 		_set_message(err)
 	else:
+		_abandon_active_hub_odd_job()
 		_set_message("Continued from auto-save.")
 		_refresh_slot_labels()
 
@@ -106,6 +139,7 @@ func _on_load_slot_pressed(index: int) -> void:
 	if err != "":
 		_set_message(err)
 	else:
+		_abandon_active_hub_odd_job()
 		_set_message("Loaded slot %d." % (index + 1))
 		_refresh_slot_labels()
 

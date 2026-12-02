@@ -1,0 +1,63 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Harbor Friend",
+      "text": "Welcome! The harbor is busy today. What do you need?",
+      "choices": [
+        { "label": "Tell me about the town.", "next": "town_lore" },
+        { "label": "Just saying hello.", "next": "hello_end" }
+      ]
+    },
+    "town_lore": {
+      "speaker": "Harbor Friend",
+      "text": "Merchants gather by the tents. Rest at the fire before you head out again.",
+      "choices": [
+        { "label": "Thanks for the tip!", "next": "__end__" },
+        { "label": "Goodbye.", "next": "__end__" }
+      ]
+    },
+    "hello_end": {
+      "speaker": "Harbor Friend",
+      "text": "Glad to meet you. Come back anytime.",
+      "choices": [
+        { "label": "Bye.", "next": "__end__" }
+      ]
+    },
+    "odd_job_offer": {
+      "speaker": "Harbor Friend",
+      "text": "Would you check the supply crate by the tents? Make sure nothing spilled.",
+      "choices": [
+        {
+          "label": "I'll check it.",
+          "next": "__end__",
+          "action": "odd_job_accept"
+        },
+        { "label": "Not right now.", "next": "odd_job_decline" }
+      ]
+    },
+    "odd_job_decline": {
+      "speaker": "Harbor Friend",
+      "text": "No worries. The harbor keeps us busy anyway.",
+      "choices": [
+        { "label": "Bye.", "next": "__end__" }
+      ]
+    },
+    "greeting_active": {
+      "speaker": "Harbor Friend",
+      "text": "The supply crate is east of the campfire—give it a look when you can.",
+      "choices": [
+        { "label": "Tell me about the town.", "next": "town_lore" },
+        { "label": "Just saying hello.", "next": "hello_end" }
+      ]
+    },
+    "greeting_helped": {
+      "speaker": "Harbor Friend",
+      "text": "Thanks again for checking that crate. What else can I do for you?",
+      "choices": [
+        { "label": "Tell me about the town.", "next": "town_lore" },
+        { "label": "Just saying hello.", "next": "hello_end" }
+      ]
+    }
+  }
+}
