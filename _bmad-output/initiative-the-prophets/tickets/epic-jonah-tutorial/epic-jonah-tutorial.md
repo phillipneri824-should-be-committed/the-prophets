@@ -8,7 +8,7 @@ covers: ["R1", "R5"]
 sources:
   - "_bmad-output/initiative-the-prophets/initiative-the-prophets.md"
 companions: []
-after: ["epic-godot-core-loop", "epic-hub-town"]
+after: ["epic-godot-core-loop", "epic-hub-town", "epic-art-standards", "epic-near-east-map"]
 risk: high
 refined: false
 ---
