@@ -77,26 +77,26 @@ func _smoke_plane(path: String) -> bool:
 
 	# Up (W): moves north, not sideways.
 	var d_up := await _walk([&"move_up"], 12, player)
-	if d_up.y > -20.0 or absf(d_up.x) > 2.0:
+	if d_up.y > -10.0 or absf(d_up.x) > 2.0:
 		return _fail("%s: move_up should walk north (delta=%s)" % [path, d_up])
 
 	# Down (S).
 	var d_down := await _walk([&"move_down"], 12, player)
-	if d_down.y < 20.0 or absf(d_down.x) > 2.0:
+	if d_down.y < 10.0 or absf(d_down.x) > 2.0:
 		return _fail("%s: move_down should walk south (delta=%s)" % [path, d_down])
 
 	# Diagonal: both axes move; speed is normalized to the cardinal speed.
 	var d_right := await _walk([&"move_right"], 12, player)
 	var d_diag := await _walk([&"move_right", &"move_down"], 12, player)
-	if d_diag.x < 10.0 or d_diag.y < 10.0:
+	if d_diag.x < 5.0 or d_diag.y < 5.0:
 		return _fail("%s: diagonal should move on both axes (delta=%s)" % [path, d_diag])
-	if absf(d_diag.length() - d_right.length()) > 4.0:
+	if absf(d_diag.length() - d_right.length()) > 2.0:
 		return _fail(
 			"%s: diagonal speed should match cardinal (diag=%s right=%s)"
 			% [path, d_diag.length(), d_right.length()]
 		)
 	var d_diag2 := await _walk([&"move_left", &"move_up"], 12, player)
-	if d_diag2.x > -10.0 or d_diag2.y > -10.0:
+	if d_diag2.x > -5.0 or d_diag2.y > -5.0:
 		return _fail("%s: up-left diagonal should move both axes (delta=%s)" % [path, d_diag2])
 
 	# Jump is stubbed off on the plane: no vertical launch.
@@ -119,7 +119,7 @@ func _smoke_town_reachable(path: String) -> bool:
 		if target == null:
 			return _fail("%s: missing %s" % [path, target_path])
 		# Stop short of portals so walking there does not travel mid-test.
-		var stop := 90.0 if target_path.ends_with("Exit") else 60.0
+		var stop := 45.0 if target_path.ends_with("Exit") else 30.0
 		if not await _walk_to(player, target.global_position, stop):
 			return _fail(
 				"%s: could not walk to %s (stuck at %s)"
@@ -137,7 +137,7 @@ func _smoke_adventure_side_scroll() -> bool:
 	if bool(player.get("top_down")):
 		return _fail("adventure_stub: should stay side-scroller (top_down false)")
 	await _frames(20)
-	player.global_position += Vector2(0, -60)
+	player.global_position += Vector2(0, -30)
 	player.velocity = Vector2.ZERO
 	var lifted_y := player.global_position.y
 	await _frames(15)
@@ -168,13 +168,13 @@ func _walk_to(player: CharacterBody2D, target: Vector2, stop: float) -> bool:
 			ok = true
 			break
 		_release_moves()
-		if delta.x > 6.0:
+		if delta.x > 3.0:
 			Input.action_press(&"move_right")
-		elif delta.x < -6.0:
+		elif delta.x < -3.0:
 			Input.action_press(&"move_left")
-		if delta.y > 6.0:
+		if delta.y > 3.0:
 			Input.action_press(&"move_down")
-		elif delta.y < -6.0:
+		elif delta.y < -3.0:
 			Input.action_press(&"move_up")
 		await physics_frame
 	_release_moves()

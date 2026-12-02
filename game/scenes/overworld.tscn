@@ -7,50 +7,50 @@
 [ext_resource type="Script" path="res://scripts/gate_arrow_hud.gd" id="5_arrow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sea"]
-size = Vector2(400, 2000)
+size = Vector2(200.0, 1000.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
-size = Vector2(3000, 64)
+size = Vector2(1500.0, 32.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
-size = Vector2(64, 2000)
+size = Vector2(32.0, 1000.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hills"]
-size = Vector2(320, 200)
+size = Vector2(160.0, 100.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ridge"]
-size = Vector2(260, 160)
+size = Vector2(130.0, 80.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
-size = Vector2(96, 96)
+size = Vector2(48.0, 48.0)
 
 [node name="Overworld" type="Node2D"]
 script = ExtResource("2_ow")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 z_index = -20
-offset_left = -200.0
-offset_top = -200.0
-offset_right = 3000.0
-offset_bottom = 2000.0
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 1500.0
+offset_bottom = 1000.0
 color = Color(0.3, 0.38, 0.26, 1)
 mouse_filter = 2
 
 [node name="CoastTint" type="ColorRect" parent="."]
 z_index = -15
-offset_left = 300.0
-offset_top = -200.0
-offset_right = 900.0
-offset_bottom = 2000.0
+offset_left = 150.0
+offset_top = -100.0
+offset_right = 450.0
+offset_bottom = 1000.0
 color = Color(0.72, 0.66, 0.46, 0.35)
 mouse_filter = 2
 
 [node name="HighlandTint" type="ColorRect" parent="."]
 z_index = -15
-offset_left = 1900.0
-offset_top = -200.0
-offset_right = 3000.0
-offset_bottom = 2000.0
+offset_left = 950.0
+offset_top = -100.0
+offset_right = 1500.0
+offset_bottom = 1000.0
 color = Color(0.52, 0.4, 0.3, 0.45)
 mouse_filter = 2
 
@@ -58,33 +58,33 @@ mouse_filter = 2
 z_index = -10
 
 [node name="CoastRoad" type="ColorRect" parent="Road"]
-offset_left = 480.0
-offset_top = 980.0
-offset_right = 1300.0
-offset_bottom = 1020.0
+offset_left = 240.0
+offset_top = 490.0
+offset_right = 650.0
+offset_bottom = 510.0
 color = Color(0.68, 0.58, 0.4, 1)
 mouse_filter = 2
 
 [node name="Ascent" type="ColorRect" parent="Road"]
-offset_left = 1260.0
-offset_top = 680.0
-offset_right = 1300.0
-offset_bottom = 1020.0
+offset_left = 630.0
+offset_top = 340.0
+offset_right = 650.0
+offset_bottom = 510.0
 color = Color(0.68, 0.58, 0.4, 1)
 mouse_filter = 2
 
 [node name="HighRoad" type="ColorRect" parent="Road"]
-offset_left = 1260.0
-offset_top = 680.0
-offset_right = 2400.0
-offset_bottom = 720.0
+offset_left = 630.0
+offset_top = 340.0
+offset_right = 1200.0
+offset_bottom = 360.0
 color = Color(0.68, 0.58, 0.4, 1)
 mouse_filter = 2
 
 [node name="World" type="Node2D" parent="."]
 
 [node name="Sea" type="StaticBody2D" parent="World"]
-position = Vector2(100, 900)
+position = Vector2(50.0, 450.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -92,25 +92,25 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_sea")
 
 [node name="Visual" type="ColorRect" parent="World/Sea"]
-offset_left = -300.0
-offset_top = -1100.0
-offset_right = 200.0
-offset_bottom = 1100.0
+offset_left = -150.0
+offset_top = -550.0
+offset_right = 100.0
+offset_bottom = 550.0
 color = Color(0.16, 0.36, 0.52, 1)
 mouse_filter = 2
 
 [node name="SeaLabel" type="Label" parent="World/Sea"]
-offset_left = -120.0
-offset_top = -500.0
-offset_right = 160.0
-offset_bottom = -470.0
+offset_left = -60.0
+offset_top = -250.0
+offset_right = 80.0
+offset_bottom = -235.0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 9
 text = "the Great Sea"
 horizontal_alignment = 1
 
 [node name="TopWall" type="StaticBody2D" parent="World"]
-position = Vector2(1400, 32)
+position = Vector2(700.0, 16.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -118,7 +118,7 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="BottomWall" type="StaticBody2D" parent="World"]
-position = Vector2(1400, 1768)
+position = Vector2(700.0, 884.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -126,7 +126,7 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="RightWall" type="StaticBody2D" parent="World"]
-position = Vector2(2768, 900)
+position = Vector2(1384.0, 450.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -134,7 +134,7 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="Hills" type="StaticBody2D" parent="World"]
-position = Vector2(1700, 1200)
+position = Vector2(850.0, 600.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -142,25 +142,25 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_hills")
 
 [node name="Visual" type="ColorRect" parent="World/Hills"]
-offset_left = -160.0
-offset_top = -100.0
-offset_right = 160.0
-offset_bottom = 100.0
+offset_left = -80.0
+offset_top = -50.0
+offset_right = 80.0
+offset_bottom = 50.0
 color = Color(0.42, 0.46, 0.3, 1)
 mouse_filter = 2
 
 [node name="Label" type="Label" parent="World/Hills"]
-offset_left = -160.0
-offset_top = -14.0
-offset_right = 160.0
-offset_bottom = 14.0
+offset_left = -80.0
+offset_top = -7.0
+offset_right = 80.0
+offset_bottom = 7.0
 theme_override_colors/font_color = Color(0.85, 0.88, 0.7, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 8
 text = "Shephelah hills"
 horizontal_alignment = 1
 
 [node name="Ridge" type="StaticBody2D" parent="World"]
-position = Vector2(1900, 420)
+position = Vector2(950.0, 210.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -168,40 +168,40 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_ridge")
 
 [node name="Visual" type="ColorRect" parent="World/Ridge"]
-offset_left = -130.0
-offset_top = -80.0
-offset_right = 130.0
-offset_bottom = 80.0
+offset_left = -65.0
+offset_top = -40.0
+offset_right = 65.0
+offset_bottom = 40.0
 color = Color(0.5, 0.42, 0.32, 1)
 mouse_filter = 2
 
 [node name="Label" type="Label" parent="World/Ridge"]
-offset_left = -130.0
-offset_top = -14.0
-offset_right = 130.0
-offset_bottom = 14.0
+offset_left = -65.0
+offset_top = -7.0
+offset_right = 65.0
+offset_bottom = 7.0
 theme_override_colors/font_color = Color(0.92, 0.85, 0.7, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 8
 text = "Judean ridge"
 horizontal_alignment = 1
 
 [node name="MapTitle" type="Label" parent="World"]
-offset_left = 1080.0
-offset_top = 120.0
-offset_right = 1720.0
-offset_bottom = 160.0
+offset_left = 540.0
+offset_top = 60.0
+offset_right = 860.0
+offset_bottom = 80.0
 theme_override_colors/font_color = Color(0.92, 0.9, 0.76, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 12
 text = "The road from the coast to the highlands"
 horizontal_alignment = 1
 
 [node name="Compass" type="Label" parent="World"]
-offset_left = 2560.0
-offset_top = 120.0
-offset_right = 2640.0
-offset_bottom = 190.0
+offset_left = 1280.0
+offset_top = 60.0
+offset_right = 1320.0
+offset_bottom = 95.0
 theme_override_colors/font_color = Color(0.92, 0.9, 0.76, 0.8)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 11
 text = "N
 ↑"
 horizontal_alignment = 1
@@ -209,85 +209,85 @@ horizontal_alignment = 1
 [node name="Gates" type="Node2D" parent="World"]
 
 [node name="JoppaMarker" type="Node2D" parent="World/Gates"]
-position = Vector2(480, 1000)
+position = Vector2(240.0, 500.0)
 
 [node name="Walls" type="ColorRect" parent="World/Gates/JoppaMarker"]
-offset_left = -40.0
-offset_top = -40.0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
 color = Color(0.35, 0.55, 0.65, 1)
 mouse_filter = 2
 
 [node name="Roof" type="ColorRect" parent="World/Gates/JoppaMarker"]
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
 color = Color(0.82, 0.8, 0.7, 1)
 mouse_filter = 2
 
 [node name="TownLabel" type="Label" parent="World/Gates/JoppaMarker"]
-offset_left = -100.0
-offset_top = -100.0
-offset_right = 100.0
-offset_bottom = -60.0
+offset_left = -50.0
+offset_top = -50.0
+offset_right = 50.0
+offset_bottom = -30.0
 theme_override_colors/font_color = Color(0.82, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 14
 text = "JOPPA"
 horizontal_alignment = 1
 
 [node name="SubLabel" type="Label" parent="World/Gates/JoppaMarker"]
-offset_left = -120.0
-offset_top = 44.0
-offset_right = 120.0
-offset_bottom = 70.0
+offset_left = -60.0
+offset_top = 22.0
+offset_right = 60.0
+offset_bottom = 35.0
 theme_override_colors/font_color = Color(0.78, 0.9, 0.95, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 8
 text = "coast · harbor"
 horizontal_alignment = 1
 
 [node name="JerusalemMarker" type="Node2D" parent="World/Gates"]
-position = Vector2(2400, 700)
+position = Vector2(1200.0, 350.0)
 
 [node name="Walls" type="ColorRect" parent="World/Gates/JerusalemMarker"]
-offset_left = -48.0
-offset_top = -48.0
-offset_right = 48.0
-offset_bottom = 48.0
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
 color = Color(0.62, 0.48, 0.32, 1)
 mouse_filter = 2
 
 [node name="Roof" type="ColorRect" parent="World/Gates/JerusalemMarker"]
-offset_left = -28.0
-offset_top = -28.0
-offset_right = 28.0
-offset_bottom = 28.0
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
 color = Color(0.92, 0.82, 0.55, 1)
 mouse_filter = 2
 
 [node name="TownLabel" type="Label" parent="World/Gates/JerusalemMarker"]
-offset_left = -130.0
-offset_top = -110.0
-offset_right = 130.0
-offset_bottom = -68.0
+offset_left = -65.0
+offset_top = -55.0
+offset_right = 65.0
+offset_bottom = -34.0
 theme_override_colors/font_color = Color(0.98, 0.92, 0.7, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 14
 text = "JERUSALEM"
 horizontal_alignment = 1
 
 [node name="SubLabel" type="Label" parent="World/Gates/JerusalemMarker"]
-offset_left = -120.0
-offset_top = 52.0
-offset_right = 120.0
-offset_bottom = 78.0
+offset_left = -60.0
+offset_top = 26.0
+offset_right = 60.0
+offset_bottom = 39.0
 theme_override_colors/font_color = Color(0.92, 0.82, 0.62, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 8
 text = "highlands · holy city"
 horizontal_alignment = 1
 
 [node name="JoppaEnter" type="Area2D" parent="World"]
-position = Vector2(480, 1000)
+position = Vector2(240.0, 500.0)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -299,7 +299,7 @@ request_arrival_autosave = true
 shape = SubResource("RectangleShape2D_portal")
 
 [node name="JerusalemEnter" type="Area2D" parent="World"]
-position = Vector2(2400, 700)
+position = Vector2(1200.0, 350.0)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -311,7 +311,7 @@ request_arrival_autosave = true
 shape = SubResource("RectangleShape2D_portal")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(640, 1000)
+position = Vector2(320.0, 500.0)
 top_down = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
@@ -320,14 +320,14 @@ top_down = true
 script = ExtResource("5_arrow")
 
 [node name="Margin" type="MarginContainer" parent="GateArrowHud"]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 80.0
-offset_bottom = 80.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 40.0
+offset_bottom = 40.0
 mouse_filter = 2
 
 [node name="Arrow" type="Label" parent="GateArrowHud/Margin"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.85, 0.35, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 18
 text = "➜"

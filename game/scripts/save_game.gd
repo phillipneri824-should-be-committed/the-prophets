@@ -5,9 +5,14 @@ extends Node
 const MAX_SLOTS := 5
 const AUTOSAVE_PATH := "user://autosave.json"
 const SLOTS_DIR := "user://saves/"
+## World units in saved positions. 2 = art pixels at the 640x360 internal resolution
+## (docs/art-standards.md). Saves without the key were written in the old 1280x720
+## units (twice as large) and are scaled by 0.5 on load.
+const WORLD_UNITS_VERSION := 2
+const LEGACY_UNITS_SCALE := 0.5
 
 var _checkpoint_id: String = "start"
-var _checkpoint_position: Vector2 = Vector2(120, 616)
+var _checkpoint_position: Vector2 = Vector2(60, 308)
 ## When true, next hub (or similar) entry skips writing autosave so Continue can apply first.
 var _suppress_entry_autosave: bool = false
 ## Set by portals before town/overworld travel; consumed on scene _ready.
@@ -154,6 +159,7 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"slot_display_name": slot_name,
 		"scene_path": _resolve_scene_path(player),
 		"speed_blessing": _speed_blessing,
+		"world_units": WORLD_UNITS_VERSION,
 	}
 
 
@@ -166,8 +172,11 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 	):
 		return false
 	_checkpoint_id = str(data.get("checkpoint_id", "start"))
-	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y))
-	player.global_position = Vector2(float(data.player_x), float(data.player_y))
+	var units_scale := 1.0
+	if int(data.get("world_units", 1)) < WORLD_UNITS_VERSION:
+		units_scale = LEGACY_UNITS_SCALE
+	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y)) * units_scale
+	player.global_position = Vector2(float(data.player_x), float(data.player_y)) * units_scale
 	player.velocity = Vector2.ZERO
 	_speed_blessing = bool(data.get("speed_blessing", false))
 	_sync_speed_blessing_to_player(player)

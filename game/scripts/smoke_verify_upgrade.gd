@@ -438,7 +438,7 @@ func _mount_town_joppa() -> Node:
 		push_error("smoke_verify_upgrade: town missing Player or Campfire InteractZone")
 		quit(1)
 		return null
-	player.global_position = shrine.global_position + Vector2(-24, 0)
+	player.global_position = shrine.global_position + Vector2(-12, 0)
 	player.velocity = Vector2.ZERO
 	paused = false
 	get_root().add_child(town)

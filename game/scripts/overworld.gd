@@ -3,7 +3,7 @@ extends Node2D
 ## Pilgrimage overworld: Joppa (coast, west) ↔ Jerusalem (inland, east).
 ## Top-down plane: the player walks eight directions (see player.gd top_down).
 
-const DEFAULT_SPAWN := Vector2(640, 1000)
+const DEFAULT_SPAWN := Vector2(320, 500)
 
 
 func _ready() -> void:

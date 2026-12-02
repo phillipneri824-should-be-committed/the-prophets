@@ -9,31 +9,31 @@
 [ext_resource type="PackedScene" path="res://scenes/innocent.tscn" id="7_innocent"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_start"]
-size = Vector2(320, 64)
+size = Vector2(160.0, 32.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plat1"]
-size = Vector2(200, 24)
+size = Vector2(100.0, 12.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plat2"]
-size = Vector2(160, 24)
+size = Vector2(80.0, 12.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plat3"]
-size = Vector2(180, 24)
+size = Vector2(90.0, 12.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plat4"]
-size = Vector2(140, 24)
+size = Vector2(70.0, 12.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_start"]
-size = Vector2(120, 120)
+size = Vector2(60.0, 60.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_end"]
-size = Vector2(80, 160)
+size = Vector2(40.0, 80.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_checkpoint"]
-size = Vector2(120, 80)
+size = Vector2(60.0, 40.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fail_pit"]
-size = Vector2(1900, 160)
+size = Vector2(950.0, 80.0)
 
 [node name="SampleSpace" type="Node2D"]
 script = ExtResource("2_sample")
@@ -41,7 +41,7 @@ script = ExtResource("2_sample")
 [node name="World" type="Node2D" parent="."]
 
 [node name="GroundStart" type="StaticBody2D" parent="World"]
-position = Vector2(160, 648)
+position = Vector2(80.0, 324.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -49,14 +49,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_ground_start")
 
 [node name="Visual" type="ColorRect" parent="World/GroundStart"]
-offset_left = -160.0
-offset_top = -32.0
-offset_right = 160.0
-offset_bottom = 32.0
+offset_left = -80.0
+offset_top = -16.0
+offset_right = 80.0
+offset_bottom = 16.0
 color = Color(0.35, 0.32, 0.28, 1)
 
 [node name="PlatformA" type="StaticBody2D" parent="World"]
-position = Vector2(420, 572)
+position = Vector2(210.0, 286.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -64,14 +64,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_plat1")
 
 [node name="Visual" type="ColorRect" parent="World/PlatformA"]
-offset_left = -100.0
-offset_top = -12.0
-offset_right = 100.0
-offset_bottom = 12.0
+offset_left = -50.0
+offset_top = -6.0
+offset_right = 50.0
+offset_bottom = 6.0
 color = Color(0.45, 0.4, 0.35, 1)
 
 [node name="PlatformB" type="StaticBody2D" parent="World"]
-position = Vector2(720, 522)
+position = Vector2(360.0, 261.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -79,14 +79,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_plat2")
 
 [node name="Visual" type="ColorRect" parent="World/PlatformB"]
-offset_left = -80.0
-offset_top = -12.0
-offset_right = 80.0
-offset_bottom = 12.0
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 6.0
 color = Color(0.45, 0.4, 0.35, 1)
 
 [node name="PlatformC" type="StaticBody2D" parent="World"]
-position = Vector2(980, 472)
+position = Vector2(490.0, 236.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -94,14 +94,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_plat3")
 
 [node name="Visual" type="ColorRect" parent="World/PlatformC"]
-offset_left = -90.0
-offset_top = -12.0
-offset_right = 90.0
-offset_bottom = 12.0
+offset_left = -45.0
+offset_top = -6.0
+offset_right = 45.0
+offset_bottom = 6.0
 color = Color(0.45, 0.4, 0.35, 1)
 
 [node name="PlatformD" type="StaticBody2D" parent="World"]
-position = Vector2(1280, 422)
+position = Vector2(640.0, 211.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -109,14 +109,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_plat4")
 
 [node name="Visual" type="ColorRect" parent="World/PlatformD"]
-offset_left = -70.0
-offset_top = -12.0
-offset_right = 70.0
-offset_bottom = 12.0
+offset_left = -35.0
+offset_top = -6.0
+offset_right = 35.0
+offset_bottom = 6.0
 color = Color(0.45, 0.4, 0.35, 1)
 
 [node name="PlatformE" type="StaticBody2D" parent="World"]
-position = Vector2(1580, 372)
+position = Vector2(790.0, 186.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -124,14 +124,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_plat4")
 
 [node name="Visual" type="ColorRect" parent="World/PlatformE"]
-offset_left = -70.0
-offset_top = -12.0
-offset_right = 70.0
-offset_bottom = 12.0
+offset_left = -35.0
+offset_top = -6.0
+offset_right = 35.0
+offset_bottom = 6.0
 color = Color(0.45, 0.4, 0.35, 1)
 
 [node name="PlatformEnd" type="StaticBody2D" parent="World"]
-position = Vector2(1820, 322)
+position = Vector2(910.0, 161.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -139,14 +139,14 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_plat2")
 
 [node name="Visual" type="ColorRect" parent="World/PlatformEnd"]
-offset_left = -80.0
-offset_top = -12.0
-offset_right = 80.0
-offset_bottom = 12.0
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 6.0
 color = Color(0.55, 0.42, 0.28, 1)
 
 [node name="StartLandmark" type="StaticBody2D" parent="World"]
-position = Vector2(120, 580)
+position = Vector2(60.0, 290.0)
 collision_layer = 0
 collision_mask = 0
 
@@ -154,24 +154,24 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_start")
 
 [node name="Pillar" type="ColorRect" parent="World/StartLandmark"]
-offset_left = -16.0
-offset_top = -100.0
-offset_right = 16.0
+offset_left = -8.0
+offset_top = -50.0
+offset_right = 8.0
 offset_bottom = 0.0
 color = Color(0.2, 0.75, 0.45, 1)
 
 [node name="Sign" type="Label" parent="World/StartLandmark"]
-offset_left = -50.0
-offset_top = -130.0
-offset_right = 50.0
-offset_bottom = -100.0
+offset_left = -25.0
+offset_top = -65.0
+offset_right = 25.0
+offset_bottom = -50.0
 theme_override_colors/font_color = Color(0.9, 0.95, 0.9, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 10
 text = "START"
 horizontal_alignment = 1
 
 [node name="EndLandmark" type="StaticBody2D" parent="World"]
-position = Vector2(1820, 310)
+position = Vector2(910.0, 155.0)
 collision_layer = 0
 collision_mask = 0
 
@@ -179,51 +179,51 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_end")
 
 [node name="Pillar" type="ColorRect" parent="World/EndLandmark"]
-offset_left = -24.0
-offset_top = -140.0
-offset_right = 24.0
+offset_left = -12.0
+offset_top = -70.0
+offset_right = 12.0
 offset_bottom = 0.0
 color = Color(0.95, 0.55, 0.15, 1)
 
 [node name="Glow" type="ColorRect" parent="World/EndLandmark"]
-offset_left = -40.0
-offset_top = -160.0
-offset_right = 40.0
-offset_bottom = -140.0
+offset_left = -20.0
+offset_top = -80.0
+offset_right = 20.0
+offset_bottom = -70.0
 color = Color(1, 0.75, 0.2, 1)
 
 [node name="Sign" type="Label" parent="World/EndLandmark"]
-offset_left = -60.0
-offset_top = -190.0
-offset_right = 60.0
-offset_bottom = -155.0
+offset_left = -30.0
+offset_top = -95.0
+offset_right = 30.0
+offset_bottom = -77.5
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 12
 text = "END"
 horizontal_alignment = 1
 
 [node name="CheckpointMid" type="Area2D" parent="World"]
-position = Vector2(720, 498)
+position = Vector2(360.0, 249.0)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
 script = ExtResource("3_checkpoint")
 checkpoint_id = "platform_b"
-respawn_offset = Vector2(0, 12)
+respawn_offset = Vector2(0.0, 6.0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CheckpointMid"]
 shape = SubResource("RectangleShape2D_checkpoint")
 
 [node name="Visual" type="ColorRect" parent="World/CheckpointMid"]
-offset_left = -60.0
-offset_top = -40.0
-offset_right = 60.0
-offset_bottom = 40.0
+offset_left = -30.0
+offset_top = -20.0
+offset_right = 30.0
+offset_bottom = 20.0
 color = Color(0.2, 0.65, 0.85, 0.35)
 mouse_filter = 2
 
 [node name="FailPit" type="Area2D" parent="World"]
-position = Vector2(1250, 760)
+position = Vector2(625.0, 380.0)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -233,27 +233,27 @@ script = ExtResource("4_fail")
 shape = SubResource("RectangleShape2D_fail_pit")
 
 [node name="Visual" type="ColorRect" parent="World/FailPit"]
-offset_left = -950.0
-offset_top = -80.0
-offset_right = 950.0
-offset_bottom = 80.0
+offset_left = -475.0
+offset_top = -40.0
+offset_right = 475.0
+offset_bottom = 40.0
 color = Color(0.55, 0.1, 0.12, 0.45)
 mouse_filter = 2
 
 [node name="Demon" parent="World" instance=ExtResource("6_demon")]
-position = Vector2(655, 510)
+position = Vector2(327.5, 255.0)
 
 [node name="Innocent" parent="World" instance=ExtResource("7_innocent")]
-position = Vector2(790, 510)
+position = Vector2(395.0, 255.0)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(120, 616)
+position = Vector2(60.0, 308.0)
 
 [node name="Backdrop" type="ColorRect" parent="."]
 z_index = -10
-offset_top = -360.0
-offset_right = 2400.0
-offset_bottom = 720.0
+offset_top = -180.0
+offset_right = 1200.0
+offset_bottom = 360.0
 color = Color(0.12, 0.14, 0.2, 1)
 mouse_filter = 2
 

@@ -65,7 +65,7 @@ func _run() -> void:
 		return
 
 	# Pause during attack: try_attack ignored while tree paused; resume safe.
-	player.global_position = Vector2(610, 500)
+	player.global_position = Vector2(305, 250)
 	player.velocity = Vector2.ZERO
 	paused = true
 	var started_while_paused: bool = bool(player.call("try_attack"))
@@ -81,7 +81,7 @@ func _run() -> void:
 		return
 
 	# Face right toward Platform B targets and walk near the demon.
-	player.global_position = Vector2(610, 500)
+	player.global_position = Vector2(305, 250)
 	player.velocity = Vector2.ZERO
 	Input.action_press("move_right")
 	for _i in 8:
@@ -107,7 +107,7 @@ func _run() -> void:
 		return
 
 	# Hit the innocent with the same attack verb.
-	player.global_position = Vector2(750, 500)
+	player.global_position = Vector2(375, 250)
 	player.velocity = Vector2.ZERO
 	Input.action_press("move_right")
 	for _i in 6:
@@ -144,10 +144,10 @@ func _run() -> void:
 	mid_demon.name = "DemonSoftFail"
 	world.add_child(mid_demon)
 	# At checkpoint: only reachable by a live hitbox that teleports with the player.
-	mid_demon.global_position = Vector2(700, 510)
-	save.call("set_checkpoint", "combat_cp", Vector2(720, 510))
+	mid_demon.global_position = Vector2(350, 255)
+	save.call("set_checkpoint", "combat_cp", Vector2(360, 255))
 	# Start swing far from the demon so the only risk is post-respawn overlap.
-	player.global_position = Vector2(980, 500)
+	player.global_position = Vector2(490, 250)
 	player.velocity = Vector2.ZERO
 	player.set("_facing", -1.0)
 	if not bool(player.call("try_attack")):
@@ -178,12 +178,12 @@ func _run() -> void:
 		quit(1)
 		return
 
-	player.global_position = Vector2(900, 720)
+	player.global_position = Vector2(450, 360)
 	player.velocity = Vector2.ZERO
 	for _i in 8:
 		await physics_frame
 	var cp_pos: Vector2 = save.call("get_checkpoint_position")
-	if player.global_position.distance_to(cp_pos) > 16.0:
+	if player.global_position.distance_to(cp_pos) > 8.0:
 		push_error(
 			"smoke_verify_combat: soft-fail respawn broken after combat (got %s)"
 			% player.global_position
