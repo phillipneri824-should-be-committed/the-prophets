@@ -87,3 +87,4 @@ The player boots onto (or quickly reaches) the overworld, travels between at lea
 - Decision: 2026-12-02 — Map/town walk is **eight-direction** with standard **WASD**.
 - Open question: Jumping on overworld (and towns)—keep, remove, or adventure-only; undecided (builder may stub either way behind a clear toggle until settled).
 - Source conflict: Current overworld/town builds and story-1 plan used side-scroller L/R+jump — superseded for Done when by R4 / 2026-12-02 replan; fix via story 5, do not rewrite frozen 2.1–2.4 plans.
+- Decision: 2026-12-02 — The user playtested stories 2.1–2.5 ("so far, so good"). Placeholder art and the two-town calibration map stay as this epic's Done when. The real geography moves to epic-near-east-map, and the art pass to epic-art-standards.

@@ -1,5 +1,5 @@
 # Initiative epic breakdown — build order is table order.
-# next_id = 4
+# next_id = 6
 
 [[epic]]
 id = 1
@@ -17,6 +17,25 @@ covers = ["R2", "R4", "R7"]
 after = [{ epic = 1, needs = "player can move and interact in a playable Godot scene" }]
 
 [[epic]]
+id = 4
+slug = "epic-art-standards"
+title = "Art standards and pipeline"
+description = "Written chunky pixel-art standards, pixel-perfect rendering, a licensed-pack import pipeline with credits, and a first real art pass on the player, hub towns, Harbor Friend, demon and innocent."
+covers = ["R2", "R3", "R6", "R7"]
+after = [{ epic = 2, needs = "top-down overworld and hub town scenes to dress" }]
+
+[[epic]]
+id = 5
+slug = "epic-near-east-map"
+title = "Squashed-scale Near East overworld"
+description = "The overworld becomes a TileMap-painted, squashed-scale ancient Near East (Egypt to Mesopotamia) with true relative geography, Jonah's sites active, other prophets' cities labeled and locked, and a whole-map view."
+covers = ["R7", "R2", "R4"]
+after = [
+  { epic = 2, needs = "top-down overworld, portals, gate arrow, overworld autosave" },
+  { epic = 4, needs = "art standards and the shared terrain TileSet (story 4.2)" },
+]
+
+[[epic]]
 id = 3
 slug = "epic-jonah-tutorial"
 title = "Jonah tutorial campaign"
@@ -25,4 +44,6 @@ covers = ["R1", "R5"]
 after = [
   { epic = 1, needs = "core adventure verbs, soft-fail, and saves" },
   { epic = 2, needs = "overworld + hub towns pattern (map sites, enter/exit, town poke)" },
+  { epic = 4, needs = "art standards so Jonah art is built to spec" },
+  { epic = 5, needs = "Near East map with Gath-hepher, Joppa, Nineveh and the site registry" },
 ]
