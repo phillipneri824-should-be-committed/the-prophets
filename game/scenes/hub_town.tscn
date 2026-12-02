@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hub_town.gd" id="2_hub"]
@@ -11,17 +11,17 @@
 [ext_resource type="Script" path="res://scripts/hub_upgrade_shrine.gd" id="9_shrine"]
 [ext_resource type="Script" path="res://scripts/hub_upgrade.gd" id="10_upgrade"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
-size = Vector2(1280, 64)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(1600, 32)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_prop"]
-size = Vector2(80, 48)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(32, 1000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tent"]
+size = Vector2(96, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fire"]
-size = Vector2(40, 24)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
-size = Vector2(32, 160)
+size = Vector2(40, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
 size = Vector2(96, 120)
@@ -30,135 +30,208 @@ size = Vector2(96, 120)
 size = Vector2(56, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_crate_interact"]
-size = Vector2(80, 56)
+size = Vector2(96, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fire_interact"]
-size = Vector2(88, 64)
+size = Vector2(110, 110)
 
 [node name="HubTown" type="Node2D"]
 script = ExtResource("2_hub")
 
 [node name="Backdrop" type="ColorRect" parent="."]
+z_index = -20
+offset_left = -300.0
+offset_top = -300.0
+offset_right = 1900.0
+offset_bottom = 1300.0
+color = Color(0.12, 0.15, 0.1, 1)
+mouse_filter = 2
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -15
+offset_right = 1600.0
+offset_bottom = 1000.0
+color = Color(0.34, 0.38, 0.25, 1)
+mouse_filter = 2
+
+[node name="MainPath" type="ColorRect" parent="."]
 z_index = -10
-offset_left = -80.0
-offset_top = -200.0
-offset_right = 1360.0
-offset_bottom = 720.0
-color = Color(0.18, 0.22, 0.16, 1)
+offset_left = 80.0
+offset_top = 480.0
+offset_right = 1520.0
+offset_bottom = 520.0
+color = Color(0.55, 0.48, 0.34, 1)
 mouse_filter = 2
 
 [node name="World" type="Node2D" parent="."]
 
-[node name="Ground" type="StaticBody2D" parent="World"]
-position = Vector2(640, 648)
+[node name="TopWall" type="StaticBody2D" parent="World"]
+position = Vector2(800, 16)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground"]
-shape = SubResource("RectangleShape2D_ground")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/TopWall"]
+shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="Visual" type="ColorRect" parent="World/Ground"]
-offset_left = -640.0
-offset_top = -32.0
-offset_right = 640.0
-offset_bottom = 32.0
-color = Color(0.32, 0.36, 0.24, 1)
+[node name="Visual" type="ColorRect" parent="World/TopWall"]
+offset_left = -800.0
+offset_top = -16.0
+offset_right = 800.0
+offset_bottom = 16.0
+color = Color(0.4, 0.3, 0.2, 1)
+mouse_filter = 2
+
+[node name="BottomWall" type="StaticBody2D" parent="World"]
+position = Vector2(800, 984)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/BottomWall"]
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Visual" type="ColorRect" parent="World/BottomWall"]
+offset_left = -800.0
+offset_top = -16.0
+offset_right = 800.0
+offset_bottom = 16.0
+color = Color(0.4, 0.3, 0.2, 1)
+mouse_filter = 2
 
 [node name="LeftWall" type="StaticBody2D" parent="World"]
-position = Vector2(16, 568)
+position = Vector2(16, 500)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/LeftWall"]
-shape = SubResource("RectangleShape2D_wall")
+shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="Visual" type="ColorRect" parent="World/LeftWall"]
 offset_left = -16.0
-offset_top = -80.0
+offset_top = -500.0
 offset_right = 16.0
-offset_bottom = 80.0
-color = Color(0.28, 0.3, 0.22, 1)
+offset_bottom = 500.0
+color = Color(0.4, 0.3, 0.2, 1)
+mouse_filter = 2
 
 [node name="RightWall" type="StaticBody2D" parent="World"]
-position = Vector2(1264, 568)
+position = Vector2(1584, 500)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/RightWall"]
-shape = SubResource("RectangleShape2D_wall")
+shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="Visual" type="ColorRect" parent="World/RightWall"]
 offset_left = -16.0
-offset_top = -80.0
+offset_top = -500.0
 offset_right = 16.0
-offset_bottom = 80.0
-color = Color(0.28, 0.3, 0.22, 1)
+offset_bottom = 500.0
+color = Color(0.4, 0.3, 0.2, 1)
+mouse_filter = 2
 
 [node name="TentA" type="StaticBody2D" parent="World"]
-position = Vector2(220, 600)
+position = Vector2(300, 220)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/TentA"]
-shape = SubResource("RectangleShape2D_prop")
+shape = SubResource("RectangleShape2D_tent")
 
 [node name="Visual" type="ColorRect" parent="World/TentA"]
-offset_left = -40.0
-offset_top = -72.0
-offset_right = 40.0
-offset_bottom = 24.0
+offset_left = -48.0
+offset_top = -32.0
+offset_right = 48.0
+offset_bottom = 32.0
 color = Color(0.45, 0.38, 0.28, 1)
+mouse_filter = 2
 
 [node name="Roof" type="ColorRect" parent="World/TentA"]
-offset_left = -48.0
-offset_top = -96.0
-offset_right = 48.0
-offset_bottom = -56.0
+offset_left = -56.0
+offset_top = -44.0
+offset_right = 56.0
+offset_bottom = 8.0
 color = Color(0.55, 0.32, 0.22, 1)
+mouse_filter = 2
 
 [node name="TentB" type="StaticBody2D" parent="World"]
-position = Vector2(420, 600)
+position = Vector2(520, 220)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/TentB"]
-shape = SubResource("RectangleShape2D_prop")
+shape = SubResource("RectangleShape2D_tent")
 
 [node name="Visual" type="ColorRect" parent="World/TentB"]
-offset_left = -40.0
-offset_top = -72.0
-offset_right = 40.0
-offset_bottom = 24.0
+offset_left = -48.0
+offset_top = -32.0
+offset_right = 48.0
+offset_bottom = 32.0
 color = Color(0.42, 0.4, 0.3, 1)
+mouse_filter = 2
 
 [node name="Roof" type="ColorRect" parent="World/TentB"]
-offset_left = -48.0
-offset_top = -96.0
-offset_right = 48.0
-offset_bottom = -56.0
+offset_left = -56.0
+offset_top = -44.0
+offset_right = 56.0
+offset_bottom = 8.0
 color = Color(0.5, 0.35, 0.25, 1)
+mouse_filter = 2
+
+[node name="TentC" type="StaticBody2D" parent="World"]
+position = Vector2(1200, 800)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/TentC"]
+shape = SubResource("RectangleShape2D_tent")
+
+[node name="Visual" type="ColorRect" parent="World/TentC"]
+offset_left = -48.0
+offset_top = -32.0
+offset_right = 48.0
+offset_bottom = 32.0
+color = Color(0.44, 0.39, 0.29, 1)
+mouse_filter = 2
+
+[node name="Roof" type="ColorRect" parent="World/TentC"]
+offset_left = -56.0
+offset_top = -44.0
+offset_right = 56.0
+offset_bottom = 8.0
+color = Color(0.52, 0.34, 0.24, 1)
+mouse_filter = 2
 
 [node name="Campfire" type="StaticBody2D" parent="World"]
-position = Vector2(640, 620)
+position = Vector2(800, 400)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Campfire"]
 shape = SubResource("RectangleShape2D_fire")
 
+[node name="Stones" type="ColorRect" parent="World/Campfire"]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+color = Color(0.4, 0.38, 0.36, 1)
+mouse_filter = 2
+
 [node name="Embers" type="ColorRect" parent="World/Campfire"]
-offset_left = -20.0
-offset_top = -28.0
-offset_right = 20.0
-offset_bottom = 12.0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 color = Color(0.25, 0.2, 0.15, 1)
+mouse_filter = 2
 
 [node name="Flame" type="ColorRect" parent="World/Campfire"]
-offset_left = -10.0
-offset_top = -48.0
-offset_right = 10.0
-offset_bottom = -8.0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 9.0
+offset_bottom = 9.0
 color = Color(0.95, 0.45, 0.12, 1)
+mouse_filter = 2
 
 [node name="InteractZone" type="Area2D" parent="World/Campfire"]
 collision_layer = 0
@@ -167,22 +240,21 @@ monitoring = true
 script = ExtResource("9_shrine")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Campfire/InteractZone"]
-position = Vector2(0, -16)
 shape = SubResource("RectangleShape2D_fire_interact")
 
 [node name="Prompt" type="Label" parent="World/Campfire/InteractZone"]
 visible = false
 offset_left = -72.0
-offset_top = -84.0
+offset_top = -64.0
 offset_right = 72.0
-offset_bottom = -64.0
+offset_bottom = -44.0
 theme_override_colors/font_color = Color(0.95, 0.95, 0.65, 1)
 theme_override_font_sizes/font_size = 13
 text = "[E] Blessing"
 horizontal_alignment = 1
 
 [node name="SupplyCrate" type="StaticBody2D" parent="World"]
-position = Vector2(820, 612)
+position = Vector2(1080, 300)
 collision_layer = 1
 collision_mask = 0
 
@@ -191,10 +263,11 @@ shape = SubResource("RectangleShape2D_crate")
 
 [node name="Visual" type="ColorRect" parent="World/SupplyCrate"]
 offset_left = -28.0
-offset_top = -40.0
+offset_top = -20.0
 offset_right = 28.0
-offset_bottom = 0.0
+offset_bottom = 20.0
 color = Color(0.4, 0.3, 0.18, 1)
+mouse_filter = 2
 
 [node name="InteractZone" type="Area2D" parent="World/SupplyCrate"]
 collision_layer = 0
@@ -203,62 +276,62 @@ monitoring = true
 script = ExtResource("8_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/SupplyCrate/InteractZone"]
-position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_crate_interact")
 
 [node name="Prompt" type="Label" parent="World/SupplyCrate/InteractZone"]
 visible = false
 offset_left = -72.0
-offset_top = -72.0
+offset_top = -52.0
 offset_right = 72.0
-offset_bottom = -52.0
+offset_bottom = -32.0
 theme_override_colors/font_color = Color(0.95, 0.95, 0.65, 1)
 theme_override_font_sizes/font_size = 13
 text = "[E] Check crate"
 horizontal_alignment = 1
 
 [node name="HubSign" type="Label" parent="World"]
-offset_left = 480.0
-offset_top = 420.0
-offset_right = 800.0
-offset_bottom = 460.0
+offset_left = 640.0
+offset_top = 56.0
+offset_right = 960.0
+offset_bottom = 96.0
 theme_override_colors/font_color = Color(0.9, 0.88, 0.75, 1)
 theme_override_font_sizes/font_size = 28
 text = "Encampment"
 horizontal_alignment = 1
 
 [node name="HubSubSign" type="Label" parent="World"]
-offset_left = 440.0
-offset_top = 460.0
-offset_right = 840.0
-offset_bottom = 490.0
+offset_left = 600.0
+offset_top = 96.0
+offset_right = 1000.0
+offset_bottom = 126.0
 theme_override_colors/font_color = Color(0.75, 0.78, 0.65, 1)
 theme_override_font_sizes/font_size = 16
 text = "Between chapters — rest, then go on"
 horizontal_alignment = 1
 
 [node name="ExitLandmark" type="Node2D" parent="World"]
-position = Vector2(1100, 616)
+position = Vector2(1500, 500)
 
-[node name="Pillar" type="ColorRect" parent="World/ExitLandmark"]
-offset_left = -20.0
-offset_top = -120.0
-offset_right = 20.0
-offset_bottom = 0.0
-color = Color(0.55, 0.48, 0.25, 1)
+[node name="Gate" type="ColorRect" parent="World/ExitLandmark"]
+offset_left = -40.0
+offset_top = -60.0
+offset_right = 40.0
+offset_bottom = 60.0
+color = Color(0.85, 0.7, 0.2, 0.3)
+mouse_filter = 2
 
 [node name="Sign" type="Label" parent="World/ExitLandmark"]
-offset_left = -70.0
-offset_top = -155.0
-offset_right = 70.0
-offset_bottom = -120.0
+offset_left = -90.0
+offset_top = -96.0
+offset_right = 50.0
+offset_bottom = -66.0
 theme_override_colors/font_color = Color(0.95, 0.9, 0.55, 1)
 theme_override_font_sizes/font_size = 20
 text = "TO ADVENTURE"
 horizontal_alignment = 1
 
 [node name="AdventureExit" type="Area2D" parent="World"]
-position = Vector2(1100, 580)
+position = Vector2(1500, 500)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -268,36 +341,29 @@ target_scene = "res://scenes/adventure_stub.tscn"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/AdventureExit"]
 shape = SubResource("RectangleShape2D_portal")
 
-[node name="Visual" type="ColorRect" parent="World/AdventureExit"]
-offset_left = -48.0
+[node name="OverworldLandmark" type="Node2D" parent="World"]
+position = Vector2(100, 500)
+
+[node name="Gate" type="ColorRect" parent="World/OverworldLandmark"]
+offset_left = -40.0
 offset_top = -60.0
-offset_right = 48.0
+offset_right = 40.0
 offset_bottom = 60.0
-color = Color(0.85, 0.7, 0.2, 0.25)
+color = Color(0.35, 0.75, 0.55, 0.3)
 mouse_filter = 2
 
-[node name="OverworldLandmark" type="Node2D" parent="World"]
-position = Vector2(180, 616)
-
-[node name="Pillar" type="ColorRect" parent="World/OverworldLandmark"]
-offset_left = -16.0
-offset_top = -100.0
-offset_right = 16.0
-offset_bottom = 0.0
-color = Color(0.4, 0.55, 0.45, 1)
-
 [node name="Sign" type="Label" parent="World/OverworldLandmark"]
-offset_left = -90.0
-offset_top = -135.0
+offset_left = -50.0
+offset_top = -96.0
 offset_right = 90.0
-offset_bottom = -100.0
+offset_bottom = -66.0
 theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
 theme_override_font_sizes/font_size = 18
 text = "TO MAP"
 horizontal_alignment = 1
 
 [node name="OverworldExit" type="Area2D" parent="World"]
-position = Vector2(180, 580)
+position = Vector2(100, 500)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -305,24 +371,17 @@ script = ExtResource("4_portal")
 target_scene = "res://scenes/overworld.tscn"
 request_arrival_autosave = true
 use_pending_overworld_spawn = true
-pending_overworld_spawn = Vector2(120, 616)
+pending_overworld_spawn = Vector2(640, 1000)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/OverworldExit"]
 shape = SubResource("RectangleShape2D_portal")
 
-[node name="Visual" type="ColorRect" parent="World/OverworldExit"]
-offset_left = -48.0
-offset_top = -60.0
-offset_right = 48.0
-offset_bottom = 60.0
-color = Color(0.35, 0.75, 0.55, 0.3)
-mouse_filter = 2
-
 [node name="HarborFriend" parent="World" instance=ExtResource("5_npc")]
-position = Vector2(520, 616)
+position = Vector2(620, 640)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(480, 616)
+position = Vector2(240, 520)
+top_down = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
 

@@ -70,8 +70,8 @@ func _apply_overworld_return_portal() -> void:
 func _overworld_spawn_for_town() -> Vector2:
 	match town_id:
 		"joppa":
-			return Vector2(260, 616)
+			return Vector2(640, 1000)
 		"jerusalem":
-			return Vector2(3520, 616)
+			return Vector2(2240, 700)
 		_:
-			return Vector2(280, 616)
+			return Vector2(640, 1000)
