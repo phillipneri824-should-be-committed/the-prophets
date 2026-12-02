@@ -19,7 +19,7 @@ The playable game lives under [`game/`](game/). It targets **Godot 4.7** with th
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
 3. Press **F5** (Run Project). The game boots into the **pilgrimage overworld** (Joppa on the coast, Jerusalem inland). Walking the map, entering towns, and returning to the map can write auto-save on arrival.
 4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump, **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** when near a town NPC.
-5. Enter **Joppa** or **Jerusalem** from the map. In town, approach **Harbor Friend** (near the campfire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate east of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward Jerusalem (day-one gate).
+5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (west of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate east of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward Jerusalem (day-one gate).
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -84,6 +84,14 @@ Hub odd-job (accept, complete, abandon, no re-accept):
 ```
 
 Expect exit code **0** and `smoke_verify_odd_job: OK`.
+
+Hub campfire blessing (locked until odd-job done, take once, soft-fail keep, save round-trip, maxed leave):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_upgrade.gd
+```
+
+Expect exit code **0** and `smoke_verify_upgrade: OK`.
 
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 

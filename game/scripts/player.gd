@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const MOVE_SPEED := 220.0
+const SPEED_BLESSING_MULT := 1.15
 const JUMP_VELOCITY := -420.0
 const ATTACK_DURATION := 0.2
 const ATTACK_REACH := 28.0
@@ -9,6 +10,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var _facing := 1.0
 var _attacking := false
 var _hit_this_swing: Dictionary = {}
+var _speed_blessed := false
 
 @onready var _attack_hitbox: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
@@ -28,12 +30,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
+	var speed := get_move_speed()
 	var direction := Input.get_axis("move_left", "move_right")
 	if direction != 0.0:
 		_facing = signf(direction)
-		velocity.x = direction * MOVE_SPEED
+		velocity.x = direction * speed
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, MOVE_SPEED)
+		velocity.x = move_toward(velocity.x, 0.0, speed)
 
 	_sync_attack_hitbox_pose()
 
@@ -43,9 +46,28 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func get_move_speed() -> float:
+	if _speed_blessed:
+		return MOVE_SPEED * SPEED_BLESSING_MULT
+	return MOVE_SPEED
+
+
+func is_speed_blessed() -> bool:
+	return _speed_blessed
+
+
+func apply_speed_blessing() -> void:
+	_speed_blessed = true
+
+
+func clear_speed_blessing() -> void:
+	_speed_blessed = false
+
+
 func soft_fail_respawn() -> void:
 	_cancel_attack()
 	SaveGame.respawn_player(self)
+
 
 
 ## Returns true if an attack swing started. False when already attacking or paused.
