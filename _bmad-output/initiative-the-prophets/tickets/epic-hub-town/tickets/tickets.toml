@@ -50,3 +50,20 @@ hitl = false
 risk = "medium"
 refine = true
 notes = ["Not a combat RPG progression pass; Lego/Mario weight."]
+
+[[entry]]
+id = 5
+type = "story"
+title = "Walk top-down overworld and towns"
+description = "Overworld and both hub towns become true top-down 2D maps with eight-direction WASD walk (Final Fantasy / Shining Force weight), while portals, autosave, NPC talk, odd-job, and blessing still work."
+verify = "On overworld and in Joppa and Jerusalem, walk freely in eight directions with WASD on a plane (not a left/right strip); enter/leave towns, gate arrow, autosave/Continue, and town poke still work."
+covers = ["R4", "R3", "R1"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true
+notes = [
+  "Follow-up after 2.1–2.4 side-strip builds; do not rewrite frozen plans for 1–4.",
+  "Adventure chapters stay side-scroller.",
+  "Jumping on overworld/towns still open — stub clearly until settled.",
+]
