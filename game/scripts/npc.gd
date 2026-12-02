@@ -80,7 +80,21 @@ func get_annoyance() -> int:
 
 
 func get_dialogue_tree() -> Dictionary:
-	return DialogueTreeLoader.load_json(dialogue_path)
+	var tree := DialogueTreeLoader.load_json(dialogue_path)
+	var odd_job := _find_hub_odd_job()
+	if odd_job != null and odd_job.has_method("patch_dialogue_tree"):
+		return odd_job.patch_dialogue_tree(tree)
+	return tree
+
+
+func _find_hub_odd_job() -> Node:
+	var node: Node = self
+	while node != null:
+		var job := node.get_node_or_null("HubOddJob")
+		if job != null:
+			return job
+		node = node.get_parent()
+	return null
 
 
 func _find_dialogue_ui() -> Node:

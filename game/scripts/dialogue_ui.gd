@@ -3,6 +3,7 @@ extends CanvasLayer
 const DialogueTreeLoader = preload("res://scripts/dialogue_tree_loader.gd")
 
 signal dialogue_closed
+signal choice_action(action: String)
 
 @onready var _speaker: Label = %Speaker
 @onready var _line: Label = %Line
@@ -90,9 +91,10 @@ func _show_node(node_id: String, fallback_speaker: String) -> void:
 			continue
 		var label := str(choice.get("label", "…"))
 		var next_id := str(choice.get("next", DialogueTreeLoader.END_ID))
+		var action := str(choice.get("action", ""))
 		var btn := Button.new()
 		btn.text = label
-		btn.pressed.connect(_on_choice_pressed.bind(next_id))
+		btn.pressed.connect(_on_choice_pressed.bind(next_id, action))
 		_choices.add_child(btn)
 		_choice_buttons.append(btn)
 
@@ -104,7 +106,9 @@ func _show_node(node_id: String, fallback_speaker: String) -> void:
 		_choice_buttons.append(end_btn)
 
 
-func _on_choice_pressed(next_id: String) -> void:
+func _on_choice_pressed(next_id: String, action: String = "") -> void:
+	if not action.is_empty():
+		choice_action.emit(action)
 	var resolved := DialogueTreeLoader.resolve_next(_tree, next_id)
 	if resolved == DialogueTreeLoader.END_ID:
 		close_dialogue()
