@@ -8,12 +8,26 @@ extends Node2D
 func _ready() -> void:
 	_apply_signage()
 	_apply_overworld_return_portal()
+	_wire_odd_job()
 	var player := $Player as CharacterBody2D
 	if player == null:
 		push_error("HubTown: missing Player")
 		return
 	SaveGame.initialize_start_checkpoint(player.global_position, town_id)
 	SaveGame.try_entry_autosave(player)
+
+
+func _wire_odd_job() -> void:
+	var odd_job := get_node_or_null("HubOddJob")
+	var ui := get_node_or_null("DialogueUI")
+	if odd_job == null:
+		push_error("HubTown: missing HubOddJob")
+	if ui == null:
+		push_error("HubTown: missing DialogueUI")
+	if odd_job == null or ui == null:
+		return
+	if ui.has_signal("choice_action") and not ui.choice_action.is_connected(odd_job.handle_dialogue_action):
+		ui.choice_action.connect(odd_job.handle_dialogue_action)
 
 
 func _apply_signage() -> void:
