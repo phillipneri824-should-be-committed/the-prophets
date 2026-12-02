@@ -163,10 +163,10 @@ func _smoke_joppa_round_trip(save: Node) -> bool:
 		return false
 
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or absf(player.global_position.x - 260.0) > 48.0:
+	if player == null or player.global_position.distance_to(Vector2(640, 1000)) > 48.0:
 		push_error(
-			"smoke_verify_hub: should return near Joppa marker (x=%s)"
-			% player.global_position.x
+			"smoke_verify_hub: should return near Joppa marker (pos=%s)"
+			% player.global_position
 		)
 		quit(1)
 		return false
@@ -210,7 +210,7 @@ func _smoke_jerusalem_round_trip(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or absf(player.global_position.x - 3520.0) > 48.0:
+	if player == null or player.global_position.distance_to(Vector2(2240, 700)) > 48.0:
 		push_error("smoke_verify_hub: should return near Jerusalem marker")
 		quit(1)
 		return false

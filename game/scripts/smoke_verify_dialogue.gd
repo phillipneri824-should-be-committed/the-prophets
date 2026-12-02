@@ -153,6 +153,7 @@ func _run() -> void:
 	player.global_position = npc.global_position + Vector2(36, 0)
 	player.velocity = Vector2.ZERO
 	player.set("_facing", -1.0)
+	player.set("_facing_dir", Vector2.LEFT)
 	var annoyance_before: int = int(npc.call("get_annoyance"))
 	if not bool(player.call("try_attack")):
 		push_error("smoke_verify_dialogue: attack should start")
