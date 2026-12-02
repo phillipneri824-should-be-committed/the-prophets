@@ -1,9 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hub_town.gd" id="2_hub"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="3_pause"]
 [ext_resource type="Script" path="res://scripts/scene_portal.gd" id="4_portal"]
+[ext_resource type="PackedScene" path="res://scenes/npc.tscn" id="5_npc"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue_ui.tscn" id="6_dialogue"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1280, 64)
@@ -264,7 +266,12 @@ offset_bottom = 60.0
 color = Color(0.35, 0.75, 0.55, 0.3)
 mouse_filter = 2
 
+[node name="HarborFriend" parent="World" instance=ExtResource("5_npc")]
+position = Vector2(640, 616)
+
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(160, 616)
+position = Vector2(480, 616)
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="DialogueUI" parent="." instance=ExtResource("6_dialogue")]

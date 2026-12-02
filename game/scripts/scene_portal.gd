@@ -8,13 +8,30 @@ extends Area2D
 ## When leaving a town for the overworld, spawn the player here on the map (slight offset from marker).
 @export var pending_overworld_spawn: Vector2 = Vector2.ZERO
 @export var use_pending_overworld_spawn: bool = false
+## Ignore overlaps briefly after the scene loads so spawn-on-portal does not bounce immediately.
+@export var arm_delay_sec: float = 0.35
+
+var _armed := false
+var _travel_queued := false
 
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	_armed = arm_delay_sec <= 0.0
+	if not _armed:
+		get_tree().create_timer(arm_delay_sec).timeout.connect(_arm)
+
+
+func _arm() -> void:
+	_armed = true
+	# Catch players who spawned overlapping while we were disarmed.
+	for body in get_overlapping_bodies():
+		_on_body_entered(body)
 
 
 func _on_body_entered(body: Node2D) -> void:
+	if not _armed or _travel_queued:
+		return
 	if body == null or body.name != "Player":
 		return
 	if not (body is CharacterBody2D):
@@ -24,20 +41,25 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _travel() -> void:
 	# change_scene during body_entered (physics callback) is unsafe; defer it.
+	_travel_queued = true
 	call_deferred("_travel_deferred")
 
 
 func _travel_deferred() -> void:
 	if target_scene.is_empty():
+		_travel_queued = false
 		push_error("ScenePortal: target_scene is empty")
 		return
 	if not ResourceLoader.exists(target_scene):
+		_travel_queued = false
 		push_error("ScenePortal: missing target scene %s" % target_scene)
 		return
 	if not is_inside_tree():
+		_travel_queued = false
 		return
 	var tree := get_tree()
 	if tree == null:
+		_travel_queued = false
 		return
 	if request_arrival_autosave:
 		SaveGame.request_arrival_autosave()
@@ -45,6 +67,7 @@ func _travel_deferred() -> void:
 		SaveGame.set_pending_overworld_spawn(pending_overworld_spawn)
 	var err := tree.change_scene_to_file(target_scene)
 	if err != OK:
+		_travel_queued = false
 		if request_arrival_autosave:
 			SaveGame.consume_arrival_autosave_request()
 		if use_pending_overworld_spawn:

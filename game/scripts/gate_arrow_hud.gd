@@ -20,17 +20,23 @@ func set_gate_target(target: Node2D) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _arrow == null or not _arrow.visible:
+	if _arrow == null:
 		return
 	var target: Variant = _arrow.get_meta("gate_target", null)
 	if target == null or not is_instance_valid(target):
+		_arrow.visible = false
 		return
 	var gate := target as Node2D
 	if gate == null:
+		_arrow.visible = false
 		return
 	var from := _arrow.global_position + _arrow.size * 0.5
 	var to := gate.get_global_transform_with_canvas().origin
 	var dir := to - from
-	if dir.length_squared() < 4.0:
+	# Hide when the gate is on-screen nearby — avoids spin/flicker at Jerusalem.
+	if dir.length_squared() < 220.0 * 220.0:
+		_arrow.modulate.a = 0.35
 		return
+	_arrow.modulate.a = 1.0
+	_arrow.visible = true
 	_arrow.rotation = dir.angle()
