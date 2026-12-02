@@ -23,6 +23,8 @@ func _run() -> void:
 	if save.has_method("clear_speed_blessing"):
 		save.call("clear_speed_blessing")
 
+	if not await _locked_before_odd_job(save):
+		return
 	if not await _decline_offer_no_change(save):
 		return
 	if not await _take_blessing_once(save):
@@ -34,8 +36,68 @@ func _run() -> void:
 	if not await _maxed_leave_and_portal(save):
 		return
 
-	print("smoke_verify_upgrade: OK (decline + take + soft-fail keep + save round-trip + maxed leave)")
+	print("smoke_verify_upgrade: OK (locked + decline + take + soft-fail keep + save round-trip + maxed leave)")
 	quit(0)
+
+
+func _complete_visit_odd_job(town: Node) -> bool:
+	var odd_job := town.get_node_or_null("HubOddJob")
+	if odd_job == null:
+		push_error("smoke_verify_upgrade: missing HubOddJob")
+		quit(1)
+		return false
+	odd_job.call("accept_job")
+	if not bool(odd_job.call("try_complete_objective")):
+		push_error("smoke_verify_upgrade: failed to complete odd-job for blessing unlock")
+		quit(1)
+		return false
+	return true
+
+
+func _locked_before_odd_job(save: Node) -> bool:
+	var town := await _mount_town_joppa()
+	if town == null:
+		return false
+	var player := town.get_node_or_null("Player") as CharacterBody2D
+	var shrine := town.get_node_or_null("World/Campfire/InteractZone") as Area2D
+	var upgrade := town.get_node_or_null("HubUpgrade")
+	var prompt := town.get_node_or_null("World/Campfire/InteractZone/Prompt") as CanvasItem
+	if player == null or shrine == null or upgrade == null or prompt == null:
+		push_error("smoke_verify_upgrade: missing nodes for locked-before-odd-job")
+		quit(1)
+		return false
+
+	player.global_position = shrine.global_position
+	player.velocity = Vector2.ZERO
+	for _i in 4:
+		await physics_frame
+	if prompt.visible:
+		push_error("smoke_verify_upgrade: blessing prompt must stay hidden before odd-job")
+		quit(1)
+		return false
+	if bool(upgrade.call("can_open_panel")):
+		push_error("smoke_verify_upgrade: blessing must be locked before odd-job")
+		quit(1)
+		return false
+
+	var interact_ev := InputEventAction.new()
+	interact_ev.action = &"interact"
+	interact_ev.pressed = true
+	shrine.call("_unhandled_input", interact_ev)
+	await process_frame
+	if bool(upgrade.call("is_open")):
+		push_error("smoke_verify_upgrade: interact must not open blessing before odd-job")
+		quit(1)
+		return false
+	if bool(player.call("is_speed_blessed")) or bool(save.call("is_speed_blessing")):
+		push_error("smoke_verify_upgrade: locked path must not grant blessing")
+		quit(1)
+		return false
+
+	town.queue_free()
+	await process_frame
+	await process_frame
+	return true
 
 
 func _decline_offer_no_change(save: Node) -> bool:
@@ -49,6 +111,9 @@ func _decline_offer_no_change(save: Node) -> bool:
 	if player == null or shrine == null or upgrade == null or pause_menu == null:
 		push_error("smoke_verify_upgrade: missing nodes for decline test")
 		quit(1)
+		return false
+
+	if not _complete_visit_odd_job(town):
 		return false
 
 	player.global_position = shrine.global_position
@@ -108,12 +173,15 @@ func _take_blessing_once(save: Node) -> bool:
 		quit(1)
 		return false
 
+	if not _complete_visit_odd_job(town):
+		return false
+
 	player.global_position = shrine.global_position
 	player.velocity = Vector2.ZERO
 	for _i in 4:
 		await physics_frame
 	if not prompt.visible:
-		push_error("smoke_verify_upgrade: blessing prompt should show near campfire")
+		push_error("smoke_verify_upgrade: blessing prompt should show near campfire after odd-job")
 		quit(1)
 		return false
 

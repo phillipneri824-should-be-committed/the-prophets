@@ -22,6 +22,10 @@ func is_active() -> bool:
 	return _status == Status.ACTIVE
 
 
+func is_completed() -> bool:
+	return _status == Status.COMPLETED
+
+
 func accept_job() -> void:
 	if _status != Status.IDLE:
 		return

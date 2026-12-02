@@ -42,12 +42,28 @@ func is_taken() -> bool:
 	return false
 
 
+func is_odd_job_completed() -> bool:
+	var odd_job := _find_odd_job()
+	if odd_job == null:
+		return false
+	if odd_job.has_method("is_completed"):
+		return bool(odd_job.call("is_completed"))
+	return false
+
+
+## Offer is unlocked only after this visit's odd-job is done (maxed view still opens anytime).
 func is_available() -> bool:
-	return not is_taken()
+	return not is_taken() and is_odd_job_completed()
+
+
+func can_open_panel() -> bool:
+	return is_taken() or is_available()
 
 
 func open_panel() -> void:
 	if _open:
+		return
+	if not can_open_panel():
 		return
 	_open = true
 	_show_content()
@@ -77,6 +93,23 @@ func accept_blessing() -> void:
 		player.call("apply_speed_blessing")
 	close_panel()
 	_show_taken_toast()
+
+
+func _find_odd_job() -> Node:
+	var parent := get_parent()
+	if parent != null:
+		var sibling := parent.get_node_or_null("HubOddJob")
+		if sibling != null:
+			return sibling
+	if not is_inside_tree():
+		return null
+	var tree := get_tree()
+	if tree == null:
+		return null
+	var scene := tree.current_scene
+	if scene != null:
+		return scene.get_node_or_null("HubOddJob")
+	return null
 
 
 func _show_content() -> void:
@@ -127,12 +160,17 @@ func _hide_toast() -> void:
 
 
 func _find_player() -> CharacterBody2D:
-	var scene := get_tree().current_scene
-	if scene != null:
-		var on_scene := scene.get_node_or_null("Player") as CharacterBody2D
-		if on_scene != null:
-			return on_scene
 	var parent := get_parent()
 	if parent != null:
-		return parent.get_node_or_null("Player") as CharacterBody2D
+		var on_parent := parent.get_node_or_null("Player") as CharacterBody2D
+		if on_parent != null:
+			return on_parent
+	if not is_inside_tree():
+		return null
+	var tree := get_tree()
+	if tree == null:
+		return null
+	var scene := tree.current_scene
+	if scene != null:
+		return scene.get_node_or_null("Player") as CharacterBody2D
 	return null
