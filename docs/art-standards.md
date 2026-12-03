@@ -76,6 +76,16 @@ Names are lowercase snake_case. Top-down animations add a facing suffix (`walk_d
 
 FPS values are calibration. Frame counts are the minimum. More frames are fine if they keep the same timing.
 
+### The player (story 4.3)
+
+The prophet's sheet is `game/art/characters/player/player.png` (16 × 16 cells, drawn facing right). `tools/art/draw_player.py` generates it, and `game/tools/build_player_frames.gd` builds `player.tres` (SpriteFrames) from it. `player.gd` picks the animation from movement state and mirrors left with `flip_h`. Side-scroll `idle` and `run` reuse the `idle_right` and `walk_right` frames.
+
+```powershell
+uv run tools/art/draw_player.py
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless --import
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://tools/build_player_frames.gd
+```
+
 ## 6. Palette
 
 - One shared master palette for the whole game: **the 46 colours of Kenney Tiny Town/Tiny Dungeon** plus **deep water `#12508A`**, an in-house addition. Read colours off the pack sheets. Add a new colour only with a note here.

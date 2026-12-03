@@ -23,6 +23,7 @@ var _speed_blessed := false
 
 @onready var _attack_hitbox: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
+@onready var _sprite: AnimatedSprite2D = get_node_or_null("Sprite") as AnimatedSprite2D
 
 
 func _ready() -> void:
@@ -32,6 +33,7 @@ func _ready() -> void:
 	if top_down:
 		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_sync_attack_hitbox_pose()
+	_update_animation()
 
 
 func _physics_process(delta: float) -> void:
@@ -60,6 +62,7 @@ func _physics_process(delta: float) -> void:
 		try_attack()
 
 	move_and_slide()
+	_update_animation()
 
 
 func _physics_top_down() -> void:
@@ -83,6 +86,7 @@ func _physics_top_down() -> void:
 		try_attack()
 
 	move_and_slide()
+	_update_animation()
 
 
 func get_facing_dir() -> Vector2:
@@ -94,9 +98,43 @@ static func _snap_8(dir: Vector2) -> Vector2:
 	return Vector2.RIGHT.rotated(roundf(dir.angle() / step) * step)
 
 
+## Drawn facing for the top-down plane (docs/art-standards.md §4): four facings, and
+## diagonals show the horizontal one. Left is "right" mirrored, so this returns right/up/down.
+static func plane_facing_name(dir: Vector2) -> String:
+	if absf(dir.x) > 0.01:
+		return "right"
+	return "up" if dir.y < 0.0 else "down"
+
+
+## Picks the standards-named animation from movement state. Visual only: no physics here.
+func _update_animation() -> void:
+	if _sprite == null:
+		return
+	var anim: String
+	if top_down:
+		var moving := velocity.length() > 1.0
+		anim = ("walk_" if moving else "idle_") + plane_facing_name(_facing_dir)
+		_sprite.flip_h = _facing_dir.x < -0.01
+	else:
+		if _attacking:
+			anim = "attack"
+		elif not is_on_floor():
+			anim = "jump" if velocity.y < 0.0 else "fall"
+		elif absf(velocity.x) > 1.0:
+			anim = "run"
+		else:
+			anim = "idle"
+		_sprite.flip_h = _facing < 0.0
+	# Restart only on a change, or if a looping animation was never started. One-shots
+	# (jump, fall, attack) hold their last frame instead of replaying.
+	var looping := _sprite.sprite_frames.get_animation_loop(anim)
+	if _sprite.animation != StringName(anim) or (looping and not _sprite.is_playing()):
+		_sprite.play(anim)
+
+
 ## Cosmetic hop on map planes (only when allow_plane_jump). Collision unchanged.
 func _plane_hop() -> void:
-	var visual := get_node_or_null("Visual") as Control
+	var visual := get_node_or_null("Sprite") as Node2D
 	if visual == null:
 		return
 	if _hop_tween != null and _hop_tween.is_running():
