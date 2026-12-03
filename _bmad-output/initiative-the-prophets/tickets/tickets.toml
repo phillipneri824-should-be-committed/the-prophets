@@ -40,7 +40,7 @@ id = 3
 slug = "epic-jonah-tutorial"
 title = "Jonah tutorial campaign"
 description = "The player can complete Jonah’s four-beat tutorial as enactment, including one story-mandated deed and at least one optional mercy without a karma meter."
-covers = ["R1", "R5"]
+covers = ["R1", "R3", "R4", "R5", "R7"]
 after = [
   { epic = 1, needs = "core adventure verbs, soft-fail, and saves" },
   { epic = 2, needs = "overworld + hub towns pattern (map sites, enter/exit, town poke)" },
