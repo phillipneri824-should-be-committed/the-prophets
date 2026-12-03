@@ -10,6 +10,7 @@ The map is made from data. Nothing is hand-painted in the editor.
 
 1. `tools/map/build_near_east_map.py` holds the geography in real longitude and latitude: coastlines, lakes, rivers, mountain ranges, hills, fertile land, open desert and roads. It reads the sites from the registry, `game/data/sites.json` (see [Sites](#sites)). It warps everything onto the tile grid, decides what kind of terrain each tile is, autotiles the coasts and writes:
    - `game/data/near_east/ground.png` and `relief.png`: one pixel per tile. R = TileSet source + 1, G = atlas x, B = atlas y. In `ground.png`, R also gets +128 when the cell blocks walking.
+   - `game/data/near_east/overview.png`: one pixel per tile in flat terrain colours, the picture in the whole-map view.
    - `game/data/near_east/map.json`: size, the warp, where each registry site landed (marker tile and return-spawn tile), region labels, and the walking times measured by the generator.
 2. `game/scripts/near_east_map.gd` (a `@tool` script on `Overworld/World/Map`) paints the `Ground` and `Relief` TileMapLayers from those images, in game and in the editor. It turns the blocked cells into merged rectangles on one StaticBody2D (about 640 shapes rather than about 77,000 per-tile ones) and adds walls round the map edge. It builds every site from the registry: marker, label, and a portal or a "not yet" area.
 3. `game/scripts/world_map.gd` (`WorldMap`) is the shared lookup for placement, and `game/scripts/site_registry.gd` (`SiteRegistry`) for names and states. It provides site positions, return spawns, `is_blocked`, `is_standable` and `safe_position`. The overworld, the hub towns' return spawns, saves and the smokes all use it.
@@ -109,6 +110,20 @@ Each site has two tiles:
 
 The arrow in the upper left points at the **active gate**: `SaveGame.active_gate_id()`. That is a story override (`set_active_gate`), if it names an enterable site, and otherwise the registry's `active_gate`. The **charge** (what the player is called to do, `set_charge`) is a separate field (hub epic C8). Both are saved under `guidance`, and both are empty by default. Changing either emits `guidance_changed`, and the overworld re-points the arrow.
 
+## Whole-map view
+
+On the overworld, **M** (gamepad **Back**) opens `WholeMapView` (`game/scripts/whole_map_view.gd`, story 5.3). It shows:
+
+- the whole map from `overview.png`, at one pixel per tile (384 × 340 fits the 640 × 360 screen)
+- a dot and a name for every registry site (Jonah's names in gold, locked dots grey)
+- the big region names where they fit
+- "you are here" (a pulsing red ring) and the active gate (a pulsing gold ring)
+- a legend on the left: "Go to <active gate>", and the charge when there is one
+
+Names are placed automatically: each tries right, left, above, below, then the diagonals of its dot, and takes the first spot clear of every dot, ring and name already placed. The active gate goes first, then active sites, then Jonah's, then the rest, so a new registry row finds its own spot. `smoke_verify_map_view` fails if any name overlaps or runs off the map.
+
+**M** or **Esc** closes it. While it is open the game is paused, so the player stands still, and nothing is saved. It opens only when nothing else is open: not over the pause menu or a dialogue. It is not in the towns or the adventure at all. `pause_menu.gd` routes Esc to it first, so Esc never opens the menu over the map. There is no fast travel and no quiz.
+
 ## Saves
 
 Payloads carry `"overworld_map": 2`, `"visited_sites"` (sorted ids) and `"guidance"` (`charge`, `active_gate` override). Saves without the last two load with nothing visited and default guidance. When a save is applied, the level can re-home the position through `adjust_loaded_position` (`overworld.gd`):
@@ -124,5 +139,5 @@ Payloads carry `"overworld_map": 2`, `"visited_sites"` (sorted ids) and `"guidan
 - **Rivers** are shallow water lines, so they can be forded anywhere. The straight river-channel tiles (5,1) and (5,2) do not fit diagonal rivers. Diagonal and corner river tiles would allow real fords.
 - **Relief** repeats one hill tile and one mountain tile, so ranges read as rows of identical peaks. Two or three variants each, plus a mountain edge, would soften this.
 - **Tarshish** is a label at the west sea edge. A sign or ship-route marker can come with the Jonah ship beat.
-- The **whole-map view** (story 5.3) builds on `WorldMap`, `SiteRegistry` and guidance.
-- **Visited** sites look the same as active ones on the map. A small mark can come with the whole-map view.
+- **Visited** sites look the same as active ones, on the map and in the whole-map view. A small mark could show where the player has been.
+- The whole-map view uses flat colours. A parchment frame or drawn coastline would suit it better once the art has time.
