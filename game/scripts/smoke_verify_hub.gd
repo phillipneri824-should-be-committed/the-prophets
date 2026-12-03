@@ -119,7 +119,7 @@ func _smoke_joppa_round_trip(save: Node) -> bool:
 
 	ow = current_scene
 	var player := ow.get_node_or_null("Player") as CharacterBody2D
-	var portal := ow.get_node_or_null("World/JoppaEnter") as Area2D
+	var portal := ow.get_node_or_null("World/Map/Sites/Joppa/Portal") as Area2D
 	if player == null or portal == null:
 		push_error("smoke_verify_hub: missing Joppa portal or player")
 		quit(1)
@@ -163,10 +163,10 @@ func _smoke_joppa_round_trip(save: Node) -> bool:
 		return false
 
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or absf(player.global_position.x - 260.0) > 48.0:
+	if player == null or player.global_position.distance_to(WorldMap.return_spawn("joppa")) > 24.0:
 		push_error(
-			"smoke_verify_hub: should return near Joppa marker (x=%s)"
-			% player.global_position.x
+			"smoke_verify_hub: should return near Joppa marker (pos=%s)"
+			% player.global_position
 		)
 		quit(1)
 		return false
@@ -183,7 +183,7 @@ func _smoke_jerusalem_round_trip(save: Node) -> bool:
 		return false
 
 	var player := current_scene.get_node_or_null("Player") as CharacterBody2D
-	var portal := current_scene.get_node_or_null("World/JerusalemEnter") as Area2D
+	var portal := current_scene.get_node_or_null("World/Map/Sites/Jerusalem/Portal") as Area2D
 	if player == null or portal == null:
 		push_error("smoke_verify_hub: missing Jerusalem portal")
 		quit(1)
@@ -210,7 +210,7 @@ func _smoke_jerusalem_round_trip(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or absf(player.global_position.x - 3520.0) > 48.0:
+	if player == null or player.global_position.distance_to(WorldMap.return_spawn("jerusalem")) > 24.0:
 		push_error("smoke_verify_hub: should return near Jerusalem marker")
 		quit(1)
 		return false
@@ -239,12 +239,14 @@ func _smoke_continue_and_legacy(save: Node) -> bool:
 		return false
 
 	var autosave_path: String = save.get("AUTOSAVE_PATH")
+	# Legacy save: no scene_path, no world_units and no overworld_map. Its position belongs to
+	# the old two-town overworld, so Continue must re-home the player at Joppa (story 5.1, R6).
 	var legacy := {
-		"player_x": saved_pos.x + 40.0,
-		"player_y": saved_pos.y,
+		"player_x": (saved_pos.x + 20.0) * 2.0,
+		"player_y": saved_pos.y * 2.0,
 		"checkpoint_id": "overworld",
-		"checkpoint_x": saved_pos.x,
-		"checkpoint_y": saved_pos.y,
+		"checkpoint_x": saved_pos.x * 2.0,
+		"checkpoint_y": saved_pos.y * 2.0,
 		"slot_display_name": "autosave",
 	}
 	var w := FileAccess.open(autosave_path, FileAccess.WRITE)
@@ -261,8 +263,32 @@ func _smoke_continue_and_legacy(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or absf(player.global_position.x - (saved_pos.x + 40.0)) > 12.0:
-		push_error("smoke_verify_hub: legacy Continue should apply in-place")
+	if player == null or player.global_position.distance_to(WorldMap.return_spawn("joppa")) > 1.0:
+		push_error("smoke_verify_hub: legacy overworld Continue should land at Joppa's safe spawn")
+		quit(1)
+		return false
+
+	# A current save whose position now falls in the sea loads on open ground nearby.
+	var wet := save.call("capture_payload", player) as Dictionary
+	var sea := WorldMap.site_position("joppa") + Vector2(-WorldMap.TILE * 6, 0)
+	if WorldMap.is_standable(sea):
+		push_error("smoke_verify_hub: expected the sea west of Joppa to be blocked")
+		quit(1)
+		return false
+	wet["player_x"] = sea.x
+	wet["player_y"] = sea.y
+	w = FileAccess.open(autosave_path, FileAccess.WRITE)
+	w.store_string(JSON.stringify(wet))
+	w = null
+	cont_err = await save.call("continue_from_autosave", player)
+	player = current_scene.get_node_or_null("Player") as CharacterBody2D
+	if (
+		cont_err != ""
+		or player == null
+		or not WorldMap.is_standable(player.global_position)
+		or player.global_position.distance_to(sea) > WorldMap.TILE * 12
+	):
+		push_error("smoke_verify_hub: a save in the sea should load on nearby open ground")
 		quit(1)
 		return false
 
@@ -300,7 +326,7 @@ func _smoke_adventure_portal(save: Node) -> bool:
 		quit(1)
 		return false
 
-	player.global_position = exit_portal.global_position + Vector2(0, 20)
+	player.global_position = exit_portal.global_position + Vector2(0, 10)
 	_portal_travel(exit_portal, player)
 	await process_frame
 	await process_frame

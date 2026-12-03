@@ -6,6 +6,8 @@ A game for children.
 
 The playable game lives under [`game/`](game/). It targets **Godot 4.7** with the **GL Compatibility** renderer so later web/mobile exports are not blocked by Windows-only choices.
 
+The game renders as chunky pixel art at a **640×360** internal resolution, scaled by a whole number (2× in the default 1280×720 window, 3× at 1920×1080). World positions and sizes are in art pixels. Every sprite, tile and prop follows [`docs/art-standards.md`](docs/art-standards.md).
+
 ### Requirements
 
 - [Godot 4.7.2 stable (mono)](https://godotengine.org/) — this repo was verified against:
@@ -18,8 +20,12 @@ The playable game lives under [`game/`](game/). It targets **Godot 4.7** with th
 1. Launch Godot 4.7.2.
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
 3. Press **F5** (Run Project). The game boots into the **pilgrimage overworld** (Joppa on the coast, Jerusalem inland). Walking the map, entering towns, and returning to the map can write auto-save on arrival.
-4. Controls: **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump, **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** when near a town NPC.
-5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (west of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate east of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward Jerusalem (day-one gate).
+4. Controls:
+   - **Overworld and towns (top-down):** **W A S D** or the arrow keys walk in eight directions, diagonals included. Jumping on the map and in towns is off for now (an open design question; `allow_plane_jump` on the Player toggles a cosmetic hop).
+   - **Adventures (side-scroller):** **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump.
+   - Everywhere: **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** / interact.
+   - **Overworld only:** **M** (or gamepad **Back**) opens the whole map: you are here, every site's name, and the next stop ringed in gold. **M** or **Esc** closes it.
+5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Jerusalem for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -61,7 +67,7 @@ Overworld, town round-trips, gate arrow, autosave/Continue, and adventure stub e
 
 Expect exit code **0** and `smoke_verify_hub: OK`.
 
-Combat targeting smoke (demon defeat + innocent non-harm):
+Combat targeting smoke (demon hit + defeat puff, innocent harmless react, both read without labels: reserved demon accents only on the demon sprite):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_combat.gd
@@ -92,6 +98,62 @@ Hub campfire blessing (locked until odd-job done, take once, soft-fail keep, sav
 ```
 
 Expect exit code **0** and `smoke_verify_upgrade: OK`.
+
+Top-down map plane (8-direction walk on overworld and both towns, no plane gravity/jump, town poke reachable on foot, adventure stub still side-scroller):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_top_down.gd
+```
+
+Expect exit code **0** and `smoke_verify_top_down: OK`.
+
+Art pipeline (shared 16 px terrain TileSet loads with its four sources, deep water / mountains / walls block a top-down walker while grass passes, every pack has its CC0 license and a `CREDITS.md` line):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_art.gd
+```
+
+Expect exit code **0** and `smoke_verify_art: OK`. To rebuild the terrain sheet and TileSet, see [docs/art-standards.md](docs/art-standards.md) §8. Art credits are in [CREDITS.md](CREDITS.md).
+
+Player animation (SpriteFrames meet the standards, eight directions show the right one of four facings and agree with the attack facing, side-scroll idle/run/jump/fall/attack mirror for left, collision and reach unchanged):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_player_anim.gd
+```
+
+Expect exit code **0** and `smoke_verify_player_anim: OK`.
+
+Town art (Joppa and Jerusalem painted with the shared TileSet and palisade, in-house props, animated campfire, Harbor Friend idle and harmless react, light per-town differences, every town collider intact):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_town_art.gd
+```
+
+Expect exit code **0** and `smoke_verify_town_art: OK`.
+
+World map (the squashed Near East overworld painted from `game/data/near_east`, every required site placed in the right relative position, sea, open desert and mountains blocking, spawns on open ground, Joppa → Jerusalem and Joppa → Nineveh walking times within R4; see `docs/world-map.md`):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_world_map.gd
+```
+
+Expect exit code **0** and `smoke_verify_world_map: OK`.
+
+Overworld sites (every site built from the registry `game/data/sites.json`, locked sites show their name and a friendly "not yet" with no travel, the gate arrow follows the active gate, charge and active gate kept apart, visited state through autosave, a named slot and Continue, older saves load with defaults):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_sites.gd
+```
+
+Expect exit code **0** and `smoke_verify_sites: OK`. It borrows save slot 5 and puts it back.
+
+Whole-map view (the map key opens it on the overworld with you-are-here, every registry site named without overlaps, and the active gate ringed; the map key or Esc closes it back to walking; it does nothing in towns, the adventure, dialogue or the pause menu, follows guidance, and never writes a save):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_map_view.gd
+```
+
+Expect exit code **0** and `smoke_verify_map_view: OK`.
 
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 

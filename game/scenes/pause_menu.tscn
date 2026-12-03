@@ -21,24 +21,24 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -240.0
-offset_right = 220.0
-offset_bottom = 240.0
+offset_left = -110.0
+offset_top = -120.0
+offset_right = 110.0
+offset_bottom = 120.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="MenuPanel"]
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="MenuPanel/Margin"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="MenuPanel/Margin/VBox"]
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 11
 text = "Paused"
 horizontal_alignment = 1
 
@@ -57,10 +57,10 @@ theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
 text = "Named slots (save / load)"
 
 [node name="SlotRow0" type="HBoxContainer" parent="MenuPanel/Margin/VBox"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="SlotLabel" type="Label" parent="MenuPanel/Margin/VBox/SlotRow0"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(70.0, 0.0)
 text = "Slot 1"
 
 [node name="SaveBtn" type="Button" parent="MenuPanel/Margin/VBox/SlotRow0"]
@@ -70,10 +70,10 @@ text = "Save"
 text = "Load"
 
 [node name="SlotRow1" type="HBoxContainer" parent="MenuPanel/Margin/VBox"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="SlotLabel" type="Label" parent="MenuPanel/Margin/VBox/SlotRow1"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(70.0, 0.0)
 text = "Slot 2"
 
 [node name="SaveBtn" type="Button" parent="MenuPanel/Margin/VBox/SlotRow1"]
@@ -83,10 +83,10 @@ text = "Save"
 text = "Load"
 
 [node name="SlotRow2" type="HBoxContainer" parent="MenuPanel/Margin/VBox"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="SlotLabel" type="Label" parent="MenuPanel/Margin/VBox/SlotRow2"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(70.0, 0.0)
 text = "Slot 3"
 
 [node name="SaveBtn" type="Button" parent="MenuPanel/Margin/VBox/SlotRow2"]
@@ -96,10 +96,10 @@ text = "Save"
 text = "Load"
 
 [node name="SlotRow3" type="HBoxContainer" parent="MenuPanel/Margin/VBox"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="SlotLabel" type="Label" parent="MenuPanel/Margin/VBox/SlotRow3"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(70.0, 0.0)
 text = "Slot 4"
 
 [node name="SaveBtn" type="Button" parent="MenuPanel/Margin/VBox/SlotRow3"]
@@ -109,10 +109,10 @@ text = "Save"
 text = "Load"
 
 [node name="SlotRow4" type="HBoxContainer" parent="MenuPanel/Margin/VBox"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="SlotLabel" type="Label" parent="MenuPanel/Margin/VBox/SlotRow4"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(70.0, 0.0)
 text = "Slot 5"
 
 [node name="SaveBtn" type="Button" parent="MenuPanel/Margin/VBox/SlotRow4"]

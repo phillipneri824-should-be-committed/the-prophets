@@ -3,7 +3,7 @@ title: 'Walk the overworld between Joppa and Jerusalem'
 type: feature
 ticket: '1'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '288f41eb9389fcd608ed854813217af87eb32f76'
 route: full
 route_source: auto

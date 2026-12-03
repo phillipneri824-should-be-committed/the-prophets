@@ -1,0 +1,38 @@
+# Squashed-scale Near East overworld — stories in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "Lay out the squashed Near East"
+description = "Replace the two-town calibration overworld with a TileMap-painted, squashed-scale Near East (Egypt to Mesopotamia) whose seas, rivers, mountains, deserts and required sites sit in roughly true relative positions, with Joppa and Jerusalem still enterable."
+verify = "Boot to the new overworld; walk from Joppa to Jerusalem and toward Nineveh along real routes (sea, mountains and open desert block); every required site is labeled in the right relative spot; Joppa and Jerusalem still enter and return; walk times are recorded in the map doc; hub and top-down smokes pass."
+covers = ["R1", "R2", "R4", "R6"]
+after = ["4.2"]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Needs the shared terrain TileSet from epic-art-standards story 2.", "Non-Jonah sites are placed and labeled here; locking behaviour is story 2."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Show active and locked sites from a registry"
+description = "Drive every map site from one data registry (id, name, position, state) so active sites are enterable, locked sites answer with a friendly not-yet, visited state is saved, and the gate arrow follows the registry's active gate."
+verify = "Approach a locked site and see its name plus a kid-friendly not-yet, with no travel and no error; enter Joppa and Jerusalem as active sites; change the active gate in the registry and watch the arrow follow it; visited state survives autosave/Continue and old saves still load."
+covers = ["R3", "R6"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Open a whole-map view"
+description = "Let the player open a whole-map view of the Near East with you-are-here, site labels and the active gate, then close it straight back to free walking."
+verify = "Press the map key on the overworld: the full map appears with the player marker, labels and active gate; close it and keep walking; it cannot open in towns, adventures or mid-dialogue; the pause menu and saves are unaffected."
+covers = ["R5"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true

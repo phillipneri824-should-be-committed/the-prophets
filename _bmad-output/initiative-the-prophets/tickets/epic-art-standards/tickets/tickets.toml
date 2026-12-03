@@ -1,0 +1,64 @@
+# Art standards and pipeline — stories in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "Set pixel-art standards and render settings"
+description = "Write the art-standards doc (grid, internal resolution, sprite sizes per class, facing, animation names/frames/fps, palette, naming, import preset) and switch the project to pixel-perfect integer-scaled rendering without breaking current scenes."
+verify = "Open docs/art-standards.md and see every rule from R1 with numbers. Run the game at 1280x720 and 1920x1080: the overworld, towns and adventure stub render crisp at integer scale; all smoke suites pass."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Numbers are a starting calibration; 4.2 may adjust them to fit the chosen pack."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Bring in a licensed pixel-art pack"
+description = "Choose one or more CC0/CC-BY pixel-art packs that fit the standards, import them through a repeatable pipeline with license files and credits, and build the shared terrain TileSet the towns and the Near East map will paint with."
+verify = "game/art holds the pack files laid out per the standards, each with its license; CREDITS lists attribution; a TileSet resource offers ground, water, sand, hills/mountains, road and wall tiles with collision on blocking tiles; the user has approved the pack choice."
+covers = ["R3"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["HITL: the user approves the pack shortlist before import.", "Licence whitelist: CC0 preferred, CC-BY with credit; no NC/ND/no-redistribution."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Animate the player to the standard"
+description = "Replace the player's ColorRect with a standards-conforming animated sprite: four-facing idle and walk on the top-down plane, and idle, run, jump and attack in side-scroll, driven by the existing movement and facing."
+verify = "Walk the overworld and a town in all eight directions and watch the player face and animate correctly; in the adventure stub run, jump and attack with matching animations; collision, interact and attack hitbox behave as before; smokes pass."
+covers = ["R4"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Dress hub towns and Harbor Friend"
+description = "Paint the hub town with the terrain TileSet and pack props (palisade, tents, animated campfire, supply crate, gates) and give Harbor Friend an idle-animated sprite, keeping every collider, interact zone and portal where the town pattern needs it."
+verify = "Enter Joppa and Jerusalem: both read as pixel-art encampments; talk to Harbor Friend, run the odd-job at the crate, take the campfire blessing, and leave by both gates; smoke_verify_dialogue/_odd_job/_upgrade/_hub/_top_down pass."
+covers = ["R4"]
+after = [3]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Give demons and innocents their sprites"
+description = "Replace the core-loop demon and innocent placeholders with standards-conforming animated sprites in which the demon is unmistakably non-human and the innocent unmistakably a person or animal, including hit/react and defeat feedback."
+verify = "In the sample space, a playtester can tell the demon from the innocent without labels; hitting the demon plays hit and defeat animations; hitting the innocent plays only a harmless react; smoke_verify_combat passes."
+covers = ["R4"]
+after = [3]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Initiative C2 binds: reserved demon palette accents never used on people/animals."]

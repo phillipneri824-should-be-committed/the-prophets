@@ -359,7 +359,7 @@ func _mount_town_joppa() -> Node:
 		push_error("smoke_verify_odd_job: town missing Player or HarborFriend")
 		quit(1)
 		return null
-	player.global_position = npc.global_position + Vector2(-24, 0)
+	player.global_position = npc.global_position + Vector2(-12, 0)
 	player.velocity = Vector2.ZERO
 	paused = false
 	get_root().add_child(town)
@@ -369,7 +369,7 @@ func _mount_town_joppa() -> Node:
 
 
 func _open_npc_dialogue(npc: Area2D, player: CharacterBody2D, ui: Node):
-	player.global_position = npc.global_position + Vector2(-8, 0)
+	player.global_position = npc.global_position + Vector2(-4, 0)
 	player.velocity = Vector2.ZERO
 	for _i in 4:
 		await physics_frame

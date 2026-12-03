@@ -30,7 +30,7 @@ func _run() -> void:
 		return
 
 	# Set position before the player enters the tree so exit portals do not fire travel.
-	player.global_position = npc.global_position + Vector2(-24, 0)
+	player.global_position = npc.global_position + Vector2(-12, 0)
 	player.velocity = Vector2.ZERO
 	get_root().add_child(town)
 	await process_frame
@@ -52,7 +52,7 @@ func _run() -> void:
 		return
 
 	var prompt := npc.get_node_or_null("Prompt") as CanvasItem
-	player.global_position = npc.global_position + Vector2(-8, 0)
+	player.global_position = npc.global_position + Vector2(-4, 0)
 	player.velocity = Vector2.ZERO
 	await physics_frame
 	await physics_frame
@@ -150,9 +150,10 @@ func _run() -> void:
 		return
 
 	# Attack NPC (same verb as demon); must remain in scene.
-	player.global_position = npc.global_position + Vector2(36, 0)
+	player.global_position = npc.global_position + Vector2(18, 0)
 	player.velocity = Vector2.ZERO
 	player.set("_facing", -1.0)
+	player.set("_facing_dir", Vector2.LEFT)
 	var annoyance_before: int = int(npc.call("get_annoyance"))
 	if not bool(player.call("try_attack")):
 		push_error("smoke_verify_dialogue: attack should start")

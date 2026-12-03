@@ -5,9 +5,14 @@ extends Node
 const MAX_SLOTS := 5
 const AUTOSAVE_PATH := "user://autosave.json"
 const SLOTS_DIR := "user://saves/"
+## World units in saved positions. 2 = art pixels at the 640x360 internal resolution
+## (docs/art-standards.md). Saves without the key were written in the old 1280x720
+## units (twice as large) and are scaled by 0.5 on load.
+const WORLD_UNITS_VERSION := 2
+const LEGACY_UNITS_SCALE := 0.5
 
 var _checkpoint_id: String = "start"
-var _checkpoint_position: Vector2 = Vector2(120, 616)
+var _checkpoint_position: Vector2 = Vector2(60, 308)
 ## When true, next hub (or similar) entry skips writing autosave so Continue can apply first.
 var _suppress_entry_autosave: bool = false
 ## Set by portals before town/overworld travel; consumed on scene _ready.
@@ -18,8 +23,17 @@ var _pending_overworld_spawn: Vector2 = Vector2.ZERO
 var _session_active: bool = false
 ## Durable Traveler's Blessing (move-speed); survives soft-fail and scene travel.
 var _speed_blessing: bool = false
+## Overworld sites the player has entered (story 5.2): id -> true. Saved as "visited_sites".
+var _visited_sites: Dictionary = {}
+## Guidance (hub epic C8): the charge (what the player is called to do) and the active gate (where
+## the arrow points) are separate fields. Both empty by default: no charge yet, and the gate is the
+## registry's active_gate. Story progress sets them in later epics. Saved as "guidance".
+var _charge: String = ""
+var _active_gate_override: String = ""
 
 signal checkpoint_changed(id: String, position: Vector2)
+## Emitted when the charge or the active gate changes, so the overworld arrow can follow.
+signal guidance_changed
 
 
 func _ready() -> void:
@@ -118,6 +132,52 @@ func _sync_speed_blessing_to_player(player: CharacterBody2D) -> void:
 		player.call("clear_speed_blessing")
 
 
+func mark_site_visited(id: String) -> void:
+	if not id.is_empty():
+		_visited_sites[id] = true
+
+
+func is_site_visited(id: String) -> bool:
+	return _visited_sites.has(id)
+
+
+func visited_sites() -> Array:
+	var ids := _visited_sites.keys()
+	ids.sort()
+	return ids
+
+
+## "active", "locked" or "visited": the registry default plus what the player has done.
+func site_state(id: String) -> String:
+	return SiteRegistry.state(id, _visited_sites)
+
+
+func charge() -> String:
+	return _charge
+
+
+func set_charge(text: String) -> void:
+	if text == _charge:
+		return
+	_charge = text
+	guidance_changed.emit()
+
+
+## The site the guidance arrow points at: a story override if it is enterable, else the registry's.
+func active_gate_id() -> String:
+	if not _active_gate_override.is_empty() and SiteRegistry.is_enterable(_active_gate_override):
+		return _active_gate_override
+	return SiteRegistry.active_gate()
+
+
+## Point guidance at a site ("" goes back to the registry's active gate).
+func set_active_gate(id: String) -> void:
+	if id == _active_gate_override:
+		return
+	_active_gate_override = id
+	guidance_changed.emit()
+
+
 func respawn_player(player: CharacterBody2D) -> void:
 	player.global_position = _checkpoint_position
 	player.velocity = Vector2.ZERO
@@ -154,6 +214,10 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"slot_display_name": slot_name,
 		"scene_path": _resolve_scene_path(player),
 		"speed_blessing": _speed_blessing,
+		"world_units": WORLD_UNITS_VERSION,
+		"overworld_map": WorldMap.VERSION,
+		"visited_sites": visited_sites(),
+		"guidance": {"charge": _charge, "active_gate": _active_gate_override},
 	}
 
 
@@ -166,12 +230,41 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 	):
 		return false
 	_checkpoint_id = str(data.get("checkpoint_id", "start"))
-	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y))
-	player.global_position = Vector2(float(data.player_x), float(data.player_y))
+	var units_scale := 1.0
+	if int(data.get("world_units", 1)) < WORLD_UNITS_VERSION:
+		units_scale = LEGACY_UNITS_SCALE
+	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y)) * units_scale
+	player.global_position = Vector2(float(data.player_x), float(data.player_y)) * units_scale
+	# The level may re-home positions its layout no longer allows (story 5.1: the new overworld).
+	var level := _level_for(player)
+	if level != null and level.has_method("adjust_loaded_position"):
+		player.global_position = level.call("adjust_loaded_position", player.global_position, data)
+		_checkpoint_position = level.call("adjust_loaded_position", _checkpoint_position, data)
 	player.velocity = Vector2.ZERO
 	_speed_blessing = bool(data.get("speed_blessing", false))
 	_sync_speed_blessing_to_player(player)
+	# Story 5.2 keys; older saves have neither and load with defaults.
+	_visited_sites = {}
+	var visited: Variant = data.get("visited_sites", [])
+	if visited is Array:
+		for id in visited:
+			_visited_sites[str(id)] = true
+	var guidance: Variant = data.get("guidance", {})
+	if not (guidance is Dictionary):
+		guidance = {}
+	_charge = str(guidance.get("charge", ""))
+	_active_gate_override = str(guidance.get("active_gate", ""))
+	guidance_changed.emit()
 	return true
+
+
+func _level_for(player: CharacterBody2D) -> Node:
+	var n: Node = player.get_parent()
+	while n != null:
+		if n.has_method("adjust_loaded_position"):
+			return n
+		n = n.get_parent()
+	return null
 
 
 func _write_json(path: String, data: Dictionary) -> bool:

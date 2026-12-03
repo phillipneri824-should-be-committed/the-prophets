@@ -3,7 +3,7 @@ title: 'Take one hub upgrade touchpoint'
 type: feature
 ticket: '4'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '41c60b1be6adf0bcc67ee5e7f9f5125f265c7bfa'
 route: full
 route_source: auto

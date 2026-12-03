@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hub_town.gd" id="2_hub"]
@@ -10,155 +10,148 @@
 [ext_resource type="Script" path="res://scripts/hub_supply_crate.gd" id="8_crate"]
 [ext_resource type="Script" path="res://scripts/hub_upgrade_shrine.gd" id="9_shrine"]
 [ext_resource type="Script" path="res://scripts/hub_upgrade.gd" id="10_upgrade"]
+[ext_resource type="Script" path="res://scripts/town_tiles.gd" id="11_tiles"]
+[ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="12_terrain"]
+[ext_resource type="Texture2D" path="res://art/props/tent.png" id="13_tent"]
+[ext_resource type="Texture2D" path="res://art/props/gate.png" id="14_gate"]
+[ext_resource type="SpriteFrames" path="res://art/props/campfire.tres" id="15_campfire"]
+[ext_resource type="Texture2D" path="res://art/tiles/terrain/kenney_tiny_dungeon.png" id="16_dungeon"]
+[ext_resource type="Texture2D" path="res://art/tiles/terrain/kenney_tiny_town.png" id="17_town"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
-size = Vector2(1280, 64)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(800.0, 16.0)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_prop"]
-size = Vector2(80, 48)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(16.0, 500.0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tent"]
+size = Vector2(48.0, 32.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fire"]
-size = Vector2(40, 24)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
-size = Vector2(32, 160)
+size = Vector2(20.0, 20.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
-size = Vector2(96, 120)
+size = Vector2(48.0, 60.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_crate"]
-size = Vector2(56, 40)
+size = Vector2(28.0, 20.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_crate_interact"]
-size = Vector2(80, 56)
+size = Vector2(48.0, 40.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fire_interact"]
-size = Vector2(88, 64)
+size = Vector2(55.0, 55.0)
 
 [node name="HubTown" type="Node2D"]
 script = ExtResource("2_hub")
 
 [node name="Backdrop" type="ColorRect" parent="."]
-z_index = -10
-offset_left = -80.0
-offset_top = -200.0
-offset_right = 1360.0
-offset_bottom = 720.0
-color = Color(0.18, 0.22, 0.16, 1)
+z_index = -20
+offset_left = -150.0
+offset_top = -150.0
+offset_right = 950.0
+offset_bottom = 650.0
+color = Color(0.12, 0.15, 0.1, 1)
 mouse_filter = 2
+
+[node name="Tiles" type="Node2D" parent="."]
+script = ExtResource("11_tiles")
+
+[node name="Ground" type="TileMapLayer" parent="Tiles"]
+z_index = -15
+tile_set = ExtResource("12_terrain")
+collision_enabled = false
+
+[node name="Palisade" type="TileMapLayer" parent="Tiles"]
+z_index = -5
+tile_set = ExtResource("12_terrain")
+collision_enabled = false
 
 [node name="World" type="Node2D" parent="."]
 
-[node name="Ground" type="StaticBody2D" parent="World"]
-position = Vector2(640, 648)
+[node name="TopWall" type="StaticBody2D" parent="World"]
+position = Vector2(400.0, 8.0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground"]
-shape = SubResource("RectangleShape2D_ground")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/TopWall"]
+shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="Visual" type="ColorRect" parent="World/Ground"]
-offset_left = -640.0
-offset_top = -32.0
-offset_right = 640.0
-offset_bottom = 32.0
-color = Color(0.32, 0.36, 0.24, 1)
+[node name="BottomWall" type="StaticBody2D" parent="World"]
+position = Vector2(400.0, 488.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/BottomWall"]
+shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="LeftWall" type="StaticBody2D" parent="World"]
-position = Vector2(16, 568)
+position = Vector2(8.0, 250.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/LeftWall"]
-shape = SubResource("RectangleShape2D_wall")
-
-[node name="Visual" type="ColorRect" parent="World/LeftWall"]
-offset_left = -16.0
-offset_top = -80.0
-offset_right = 16.0
-offset_bottom = 80.0
-color = Color(0.28, 0.3, 0.22, 1)
+shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="RightWall" type="StaticBody2D" parent="World"]
-position = Vector2(1264, 568)
+position = Vector2(792.0, 250.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/RightWall"]
-shape = SubResource("RectangleShape2D_wall")
-
-[node name="Visual" type="ColorRect" parent="World/RightWall"]
-offset_left = -16.0
-offset_top = -80.0
-offset_right = 16.0
-offset_bottom = 80.0
-color = Color(0.28, 0.3, 0.22, 1)
+shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="TentA" type="StaticBody2D" parent="World"]
-position = Vector2(220, 600)
+position = Vector2(150.0, 110.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/TentA"]
-shape = SubResource("RectangleShape2D_prop")
+shape = SubResource("RectangleShape2D_tent")
 
-[node name="Visual" type="ColorRect" parent="World/TentA"]
-offset_left = -40.0
-offset_top = -72.0
-offset_right = 40.0
-offset_bottom = 24.0
-color = Color(0.45, 0.38, 0.28, 1)
-
-[node name="Roof" type="ColorRect" parent="World/TentA"]
-offset_left = -48.0
-offset_top = -96.0
-offset_right = 48.0
-offset_bottom = -56.0
-color = Color(0.55, 0.32, 0.22, 1)
+[node name="Sprite" type="Sprite2D" parent="World/TentA"]
+texture = ExtResource("13_tent")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 32)
 
 [node name="TentB" type="StaticBody2D" parent="World"]
-position = Vector2(420, 600)
+position = Vector2(260.0, 110.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/TentB"]
-shape = SubResource("RectangleShape2D_prop")
+shape = SubResource("RectangleShape2D_tent")
 
-[node name="Visual" type="ColorRect" parent="World/TentB"]
-offset_left = -40.0
-offset_top = -72.0
-offset_right = 40.0
-offset_bottom = 24.0
-color = Color(0.42, 0.4, 0.3, 1)
+[node name="Sprite" type="Sprite2D" parent="World/TentB"]
+texture = ExtResource("13_tent")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 32)
 
-[node name="Roof" type="ColorRect" parent="World/TentB"]
-offset_left = -48.0
-offset_top = -96.0
-offset_right = 48.0
-offset_bottom = -56.0
-color = Color(0.5, 0.35, 0.25, 1)
+[node name="TentC" type="StaticBody2D" parent="World"]
+position = Vector2(600.0, 400.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/TentC"]
+shape = SubResource("RectangleShape2D_tent")
+
+[node name="Sprite" type="Sprite2D" parent="World/TentC"]
+texture = ExtResource("13_tent")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 32)
 
 [node name="Campfire" type="StaticBody2D" parent="World"]
-position = Vector2(640, 620)
+position = Vector2(400.0, 200.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Campfire"]
 shape = SubResource("RectangleShape2D_fire")
 
-[node name="Embers" type="ColorRect" parent="World/Campfire"]
-offset_left = -20.0
-offset_top = -28.0
-offset_right = 20.0
-offset_bottom = 12.0
-color = Color(0.25, 0.2, 0.15, 1)
-
-[node name="Flame" type="ColorRect" parent="World/Campfire"]
-offset_left = -10.0
-offset_top = -48.0
-offset_right = 10.0
-offset_bottom = -8.0
-color = Color(0.95, 0.45, 0.12, 1)
+[node name="Flame" type="AnimatedSprite2D" parent="World/Campfire"]
+position = Vector2(0, -2)
+sprite_frames = ExtResource("15_campfire")
+autoplay = "default"
 
 [node name="InteractZone" type="Area2D" parent="World/Campfire"]
 collision_layer = 0
@@ -167,34 +160,40 @@ monitoring = true
 script = ExtResource("9_shrine")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Campfire/InteractZone"]
-position = Vector2(0, -16)
 shape = SubResource("RectangleShape2D_fire_interact")
 
 [node name="Prompt" type="Label" parent="World/Campfire/InteractZone"]
 visible = false
-offset_left = -72.0
-offset_top = -84.0
-offset_right = 72.0
-offset_bottom = -64.0
+offset_left = -36.0
+offset_top = -32.0
+offset_right = 36.0
+offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.95, 0.95, 0.65, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 8
 text = "[E] Blessing"
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
 
 [node name="SupplyCrate" type="StaticBody2D" parent="World"]
-position = Vector2(820, 612)
+position = Vector2(540.0, 150.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/SupplyCrate"]
 shape = SubResource("RectangleShape2D_crate")
 
-[node name="Visual" type="ColorRect" parent="World/SupplyCrate"]
-offset_left = -28.0
-offset_top = -40.0
-offset_right = 28.0
-offset_bottom = 0.0
-color = Color(0.4, 0.3, 0.18, 1)
+[node name="Chest" type="Sprite2D" parent="World/SupplyCrate"]
+position = Vector2(-7, -1)
+texture = ExtResource("16_dungeon")
+region_enabled = true
+region_rect = Rect2(80, 112, 16, 16)
+
+[node name="Barrel" type="Sprite2D" parent="World/SupplyCrate"]
+position = Vector2(8, -1)
+texture = ExtResource("17_town")
+region_enabled = true
+region_rect = Rect2(160, 160, 16, 16)
 
 [node name="InteractZone" type="Area2D" parent="World/SupplyCrate"]
 collision_layer = 0
@@ -203,62 +202,69 @@ monitoring = true
 script = ExtResource("8_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/SupplyCrate/InteractZone"]
-position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_crate_interact")
 
 [node name="Prompt" type="Label" parent="World/SupplyCrate/InteractZone"]
 visible = false
-offset_left = -72.0
-offset_top = -72.0
-offset_right = 72.0
-offset_bottom = -52.0
+offset_left = -36.0
+offset_top = -26.0
+offset_right = 36.0
+offset_bottom = -16.0
 theme_override_colors/font_color = Color(0.95, 0.95, 0.65, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 8
 text = "[E] Check crate"
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
 
 [node name="HubSign" type="Label" parent="World"]
-offset_left = 480.0
-offset_top = 420.0
-offset_right = 800.0
-offset_bottom = 460.0
+offset_left = 320.0
+offset_top = 28.0
+offset_right = 480.0
+offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.9, 0.88, 0.75, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 14
 text = "Encampment"
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
 
 [node name="HubSubSign" type="Label" parent="World"]
-offset_left = 440.0
-offset_top = 460.0
-offset_right = 840.0
-offset_bottom = 490.0
+offset_left = 300.0
+offset_top = 48.0
+offset_right = 500.0
+offset_bottom = 63.0
 theme_override_colors/font_color = Color(0.75, 0.78, 0.65, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 8
 text = "Between chapters — rest, then go on"
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
 
 [node name="ExitLandmark" type="Node2D" parent="World"]
-position = Vector2(1100, 616)
+position = Vector2(750.0, 250.0)
 
-[node name="Pillar" type="ColorRect" parent="World/ExitLandmark"]
-offset_left = -20.0
-offset_top = -120.0
-offset_right = 20.0
-offset_bottom = 0.0
-color = Color(0.55, 0.48, 0.25, 1)
+[node name="Gate" type="Sprite2D" parent="World/ExitLandmark"]
+z_index = -1
+position = Vector2(0, -2)
+texture = ExtResource("14_gate")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 48)
 
 [node name="Sign" type="Label" parent="World/ExitLandmark"]
-offset_left = -70.0
-offset_top = -155.0
-offset_right = 70.0
-offset_bottom = -120.0
+offset_left = -45.0
+offset_top = -48.0
+offset_right = 25.0
+offset_bottom = -33.0
 theme_override_colors/font_color = Color(0.95, 0.9, 0.55, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 10
 text = "TO ADVENTURE"
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
 
 [node name="AdventureExit" type="Area2D" parent="World"]
-position = Vector2(1100, 580)
+position = Vector2(750.0, 250.0)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -268,36 +274,30 @@ target_scene = "res://scenes/adventure_stub.tscn"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/AdventureExit"]
 shape = SubResource("RectangleShape2D_portal")
 
-[node name="Visual" type="ColorRect" parent="World/AdventureExit"]
-offset_left = -48.0
-offset_top = -60.0
-offset_right = 48.0
-offset_bottom = 60.0
-color = Color(0.85, 0.7, 0.2, 0.25)
-mouse_filter = 2
-
 [node name="OverworldLandmark" type="Node2D" parent="World"]
-position = Vector2(180, 616)
+position = Vector2(50.0, 250.0)
 
-[node name="Pillar" type="ColorRect" parent="World/OverworldLandmark"]
-offset_left = -16.0
-offset_top = -100.0
-offset_right = 16.0
-offset_bottom = 0.0
-color = Color(0.4, 0.55, 0.45, 1)
+[node name="Gate" type="Sprite2D" parent="World/OverworldLandmark"]
+z_index = -1
+position = Vector2(0, -2)
+texture = ExtResource("14_gate")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 48)
 
 [node name="Sign" type="Label" parent="World/OverworldLandmark"]
-offset_left = -90.0
-offset_top = -135.0
-offset_right = 90.0
-offset_bottom = -100.0
+offset_left = -25.0
+offset_top = -48.0
+offset_right = 45.0
+offset_bottom = -33.0
 theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 9
 text = "TO MAP"
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
 
 [node name="OverworldExit" type="Area2D" parent="World"]
-position = Vector2(180, 580)
+position = Vector2(50.0, 250.0)
 collision_layer = 0
 collision_mask = 2
 monitoring = true
@@ -305,24 +305,17 @@ script = ExtResource("4_portal")
 target_scene = "res://scenes/overworld.tscn"
 request_arrival_autosave = true
 use_pending_overworld_spawn = true
-pending_overworld_spawn = Vector2(120, 616)
+pending_overworld_spawn = Vector2(320.0, 500.0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/OverworldExit"]
 shape = SubResource("RectangleShape2D_portal")
 
-[node name="Visual" type="ColorRect" parent="World/OverworldExit"]
-offset_left = -48.0
-offset_top = -60.0
-offset_right = 48.0
-offset_bottom = 60.0
-color = Color(0.35, 0.75, 0.55, 0.3)
-mouse_filter = 2
-
 [node name="HarborFriend" parent="World" instance=ExtResource("5_npc")]
-position = Vector2(520, 616)
+position = Vector2(310.0, 320.0)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(480, 616)
+position = Vector2(120.0, 260.0)
+top_down = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
 
@@ -337,13 +330,13 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -160.0
-offset_top = 72.0
-offset_right = 160.0
-offset_bottom = 108.0
+offset_left = -80.0
+offset_top = 36.0
+offset_right = 80.0
+offset_bottom = 54.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.95, 0.92, 0.55, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 11
 text = "Odd-job done!"
 horizontal_alignment = 1
 
@@ -372,32 +365,32 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -340.0
-offset_top = -210.0
-offset_right = 340.0
-offset_bottom = -24.0
+offset_left = -170.0
+offset_top = -105.0
+offset_right = 170.0
+offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
 
 [node name="Margin" type="MarginContainer" parent="UpgradeHud/UpgradePanel"]
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
 
 [node name="VBox" type="VBoxContainer" parent="UpgradeHud/UpgradePanel/Margin"]
-theme_override_constants/separation = 10
+theme_override_constants/separation = 5
 
 [node name="UpgradeTitle" type="Label" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 9
 theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
 text = "Traveler's Blessing"
 
 [node name="UpgradeBody" type="Label" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
 unique_name_in_owner = true
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 8
 text = "Accept a light blessing for the road — a lasting spring in your step."
 
 [node name="UpgradeAcceptButton" type="Button" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
@@ -414,13 +407,13 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -160.0
-offset_top = 72.0
-offset_right = 160.0
-offset_bottom = 108.0
+offset_left = -80.0
+offset_top = 36.0
+offset_right = 80.0
+offset_bottom = 54.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 11
 text = "Blessing taken!"
 horizontal_alignment = 1
 

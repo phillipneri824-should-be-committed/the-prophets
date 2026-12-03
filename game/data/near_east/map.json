@@ -1,0 +1,377 @@
+{
+ "version": 2,
+ "size": [
+  384,
+  340
+ ],
+ "tile_px": 16,
+ "warp": {
+  "x_knots_lon_tile": [
+   [
+    29.5,
+    0.0
+   ],
+   [
+    34.2,
+    66.0
+   ],
+   [
+    36.8,
+    232.0
+   ],
+   [
+    48.5,
+    384.0
+   ]
+  ],
+  "y_knots_lat_tile": [
+   [
+    38.5,
+    0.0
+   ],
+   [
+    34.8,
+    52.0
+   ],
+   [
+    30.8,
+    308.0
+   ],
+   [
+    28.5,
+    340.0
+   ]
+  ]
+ },
+ "sites": {
+  "gath_hepher": {
+   "tile": [
+    137,
+    183
+   ],
+   "spawn_tile": [
+    140,
+    184
+   ]
+  },
+  "joppa": {
+   "tile": [
+    103,
+    228
+   ],
+   "spawn_tile": [
+    103,
+    231
+   ]
+  },
+  "jerusalem": {
+   "tile": [
+    131,
+    245
+   ],
+   "spawn_tile": [
+    131,
+    242
+   ]
+  },
+  "nineveh": {
+   "tile": [
+    314,
+    30
+   ],
+   "spawn_tile": [
+    311,
+    30
+   ]
+  },
+  "tyre": {
+   "tile": [
+    131,
+    149
+   ],
+   "spawn_tile": [
+    131,
+    152
+   ]
+  },
+  "sidon": {
+   "tile": [
+    141,
+    131
+   ],
+   "spawn_tile": [
+    141,
+    134
+   ]
+  },
+  "damascus": {
+   "tile": [
+    199,
+    134
+   ],
+   "spawn_tile": [
+    202,
+    134
+   ]
+  },
+  "samaria": {
+   "tile": [
+    129,
+    213
+   ],
+   "spawn_tile": [
+    129,
+    216
+   ]
+  },
+  "bethel": {
+   "tile": [
+    131,
+    235
+   ],
+   "spawn_tile": [
+    131,
+    232
+   ]
+  },
+  "jericho": {
+   "tile": [
+    145,
+    239
+   ],
+   "spawn_tile": [
+    142,
+    240
+   ]
+  },
+  "hebron": {
+   "tile": [
+    123,
+    261
+   ],
+   "spawn_tile": [
+    123,
+    264
+   ]
+  },
+  "beersheba": {
+   "tile": [
+    103,
+    279
+   ],
+   "spawn_tile": [
+    100,
+    278
+   ]
+  },
+  "gaza": {
+   "tile": [
+    82,
+    264
+   ],
+   "spawn_tile": [
+    85,
+    263
+   ]
+  },
+  "memphis": {
+   "tile": [
+    24,
+    321
+   ],
+   "spawn_tile": [
+    27,
+    320
+   ]
+  },
+  "babylon": {
+   "tile": [
+    330,
+    196
+   ],
+   "spawn_tile": [
+    330,
+    193
+   ]
+  }
+ },
+ "labels": [
+  {
+   "text": "the Great Sea",
+   "tile": [
+    39.3,
+    128.8
+   ],
+   "size": 14,
+   "water": true
+  },
+  {
+   "text": "<- toward Tarshish",
+   "tile": [
+    5.6,
+    192.8
+   ],
+   "size": 9,
+   "water": true
+  },
+  {
+   "text": "Cyprus",
+   "tile": [
+    53.4,
+    48.5
+   ],
+   "size": 8,
+   "water": false
+  },
+  {
+   "text": "Nile",
+   "tile": [
+    19.0,
+    328.9
+   ],
+   "size": 9,
+   "water": false
+  },
+  {
+   "text": "Sinai",
+   "tile": [
+    54.8,
+    323.3
+   ],
+   "size": 10,
+   "water": false
+  },
+  {
+   "text": "Negev",
+   "tile": [
+    110.7,
+    309.4
+   ],
+   "size": 9,
+   "water": false
+  },
+  {
+   "text": "Sea of Galilee",
+   "tile": [
+    154.7,
+    169.1
+   ],
+   "size": 8,
+   "water": false
+  },
+  {
+   "text": "Jordan",
+   "tile": [
+    157.3,
+    212.0
+   ],
+   "size": 8,
+   "water": false
+  },
+  {
+   "text": "Dead Sea",
+   "tile": [
+    149.0,
+    267.7
+   ],
+   "size": 8,
+   "water": true
+  },
+  {
+   "text": "Lebanon",
+   "tile": [
+    184.1,
+    87.2
+   ],
+   "size": 9,
+   "water": false
+  },
+  {
+   "text": "Hermon",
+   "tile": [
+    171.3,
+    153.1
+   ],
+   "size": 8,
+   "water": false
+  },
+  {
+   "text": "Judean hills",
+   "tile": [
+    115.8,
+    251.7
+   ],
+   "size": 8,
+   "water": false
+  },
+  {
+   "text": "Syrian Desert",
+   "tile": [
+    264.5,
+    109.6
+   ],
+   "size": 12,
+   "water": false
+  },
+  {
+   "text": "Arabian Desert",
+   "tile": [
+    284.0,
+    313.6
+   ],
+   "size": 12,
+   "water": false
+  },
+  {
+   "text": "Euphrates",
+   "tile": [
+    277.5,
+    41.5
+   ],
+   "size": 10,
+   "water": false
+  },
+  {
+   "text": "Tigris",
+   "tile": [
+    325.5,
+    50.6
+   ],
+   "size": 10,
+   "water": false
+  },
+  {
+   "text": "Taurus",
+   "tile": [
+    63.2,
+    10.5
+   ],
+   "size": 10,
+   "water": false
+  },
+  {
+   "text": "Zagros",
+   "tile": [
+    363.2,
+    64.8
+   ],
+   "size": 10,
+   "water": false
+  },
+  {
+   "text": "Persian Gulf",
+   "tile": [
+    377.5,
+    330.3
+   ],
+   "size": 9,
+   "water": true
+  }
+ ],
+ "travel_seconds_at_walk_speed": {
+  "joppa_jerusalem_s": 5.1,
+  "joppa_nineveh_s": 46.4,
+  "joppa_memphis_s": 18.8,
+  "nineveh_babylon_s": 25.1
+ }
+}

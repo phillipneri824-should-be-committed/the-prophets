@@ -3,7 +3,7 @@ title: 'Complete one hub odd-job or side-quest'
 type: feature
 ticket: '3'
 created: '2026-12-01'
-status: built
+status: done
 baseline_revision: '173fa69265da29241a88adc337267b3414c3fe79'
 route: full
 route_source: auto

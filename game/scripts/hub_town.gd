@@ -5,8 +5,15 @@ extends Node2D
 @export var town_id: String = "encampment"
 
 
+## Tent canvas per town (regions in art/props/tent.png): Joppa favours the striped harbor canvas,
+## Jerusalem the brown highland canvas.
+const TENT_BROWN := Rect2(0, 0, 48, 32)
+const TENT_STRIPED := Rect2(48, 0, 48, 32)
+
+
 func _ready() -> void:
 	_apply_signage()
+	_apply_town_look()
 	_apply_overworld_return_portal()
 	_wire_odd_job()
 	_wire_upgrade()
@@ -58,6 +65,17 @@ func _apply_signage() -> void:
 				sub.text = "Between chapters — rest, then go on"
 
 
+## Light per-town differences (R4): tent canvas here; ground and street come from Tiles.
+func _apply_town_look() -> void:
+	var striped_first := town_id == "joppa"
+	for tent_name in ["TentA", "TentB", "TentC"]:
+		var sprite := get_node_or_null("World/%s/Sprite" % tent_name) as Sprite2D
+		if sprite == null:
+			continue
+		var middle: bool = tent_name == "TentB"
+		sprite.region_rect = TENT_STRIPED if striped_first != middle else TENT_BROWN
+
+
 func _apply_overworld_return_portal() -> void:
 	var portal := $World/OverworldExit
 	if portal == null:
@@ -67,11 +85,8 @@ func _apply_overworld_return_portal() -> void:
 	portal.set("request_arrival_autosave", true)
 
 
+## Return spawn on the Near East overworld: open ground just outside the town's site (story 5.1).
 func _overworld_spawn_for_town() -> Vector2:
-	match town_id:
-		"joppa":
-			return Vector2(260, 616)
-		"jerusalem":
-			return Vector2(3520, 616)
-		_:
-			return Vector2(280, 616)
+	if SiteRegistry.has_site(town_id):
+		return WorldMap.return_spawn(town_id)
+	return WorldMap.return_spawn("joppa")

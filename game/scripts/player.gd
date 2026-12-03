@@ -1,29 +1,46 @@
 extends CharacterBody2D
 
-const MOVE_SPEED := 220.0
+const MOVE_SPEED := 110.0
 const SPEED_BLESSING_MULT := 1.15
-const JUMP_VELOCITY := -420.0
+const JUMP_VELOCITY := -210.0
 const ATTACK_DURATION := 0.2
-const ATTACK_REACH := 28.0
+const ATTACK_REACH := 14.0
+
+## Overworld / hub towns: walk a top-down plane in eight directions (WASD), no gravity.
+## Adventure chapters leave this off and keep side-scroller physics.
+@export var top_down := false
+## Open question (epic R4): jumping on map/town planes is undecided — stubbed OFF.
+## When true on a top-down plane, jump plays a short cosmetic hop (no physics change).
+@export var allow_plane_jump := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var _facing := 1.0
+var _facing_dir := Vector2.RIGHT
+var _hop_tween: Tween
 var _attacking := false
 var _hit_this_swing: Dictionary = {}
 var _speed_blessed := false
 
 @onready var _attack_hitbox: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
+@onready var _sprite: AnimatedSprite2D = get_node_or_null("Sprite") as AnimatedSprite2D
 
 
 func _ready() -> void:
 	_attack_hitbox.monitoring = false
 	_attack_shape.disabled = true
 	_attack_hitbox.area_entered.connect(_on_attack_area_entered)
+	if top_down:
+		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_sync_attack_hitbox_pose()
+	_update_animation()
 
 
 func _physics_process(delta: float) -> void:
+	if top_down:
+		_physics_top_down()
+		return
+
 	if not is_on_floor():
 		velocity.y += _gravity * delta
 
@@ -34,6 +51,7 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("move_left", "move_right")
 	if direction != 0.0:
 		_facing = signf(direction)
+		_facing_dir = Vector2(_facing, 0.0)
 		velocity.x = direction * speed
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, speed)
@@ -44,6 +62,87 @@ func _physics_process(delta: float) -> void:
 		try_attack()
 
 	move_and_slide()
+	_update_animation()
+
+
+func _physics_top_down() -> void:
+	var speed := get_move_speed()
+	# get_vector clamps to unit length, so diagonals match cardinal speed.
+	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir != Vector2.ZERO:
+		_facing_dir = _snap_8(dir)
+		if absf(dir.x) > 0.01:
+			_facing = signf(dir.x)
+		velocity = dir * speed
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, speed)
+
+	if allow_plane_jump and Input.is_action_just_pressed("jump"):
+		_plane_hop()
+
+	_sync_attack_hitbox_pose()
+
+	if Input.is_action_just_pressed("attack"):
+		try_attack()
+
+	move_and_slide()
+	_update_animation()
+
+
+func get_facing_dir() -> Vector2:
+	return _facing_dir
+
+
+static func _snap_8(dir: Vector2) -> Vector2:
+	var step := PI / 4.0
+	return Vector2.RIGHT.rotated(roundf(dir.angle() / step) * step)
+
+
+## Drawn facing for the top-down plane (docs/art-standards.md §4): four facings, and
+## diagonals show the horizontal one. Left is "right" mirrored, so this returns right/up/down.
+static func plane_facing_name(dir: Vector2) -> String:
+	if absf(dir.x) > 0.01:
+		return "right"
+	return "up" if dir.y < 0.0 else "down"
+
+
+## Picks the standards-named animation from movement state. Visual only: no physics here.
+func _update_animation() -> void:
+	if _sprite == null:
+		return
+	var anim: String
+	if top_down:
+		var moving := velocity.length() > 1.0
+		anim = ("walk_" if moving else "idle_") + plane_facing_name(_facing_dir)
+		_sprite.flip_h = _facing_dir.x < -0.01
+	else:
+		if _attacking:
+			anim = "attack"
+		elif not is_on_floor():
+			anim = "jump" if velocity.y < 0.0 else "fall"
+		elif absf(velocity.x) > 1.0:
+			anim = "run"
+		else:
+			anim = "idle"
+		_sprite.flip_h = _facing < 0.0
+	# Restart only on a change, or if a looping animation was never started. One-shots
+	# (jump, fall, attack) hold their last frame instead of replaying.
+	var looping := _sprite.sprite_frames.get_animation_loop(anim)
+	if _sprite.animation != StringName(anim) or (looping and not _sprite.is_playing()):
+		_sprite.play(anim)
+
+
+## Cosmetic hop on map planes (only when allow_plane_jump). Collision unchanged.
+func _plane_hop() -> void:
+	var visual := get_node_or_null("Sprite") as Node2D
+	if visual == null:
+		return
+	if _hop_tween != null and _hop_tween.is_running():
+		return
+	var base_y := visual.position.y
+	_hop_tween = create_tween()
+	_hop_tween.tween_property(visual, "position:y", base_y - 7.0, 0.12)
+	_hop_tween.tween_property(visual, "position:y", base_y, 0.12)
 
 
 func get_move_speed() -> float:
@@ -79,7 +178,10 @@ func try_attack() -> bool:
 
 
 func _sync_attack_hitbox_pose() -> void:
-	_attack_hitbox.position = Vector2(_facing * ATTACK_REACH, -22.0)
+	if top_down:
+		_attack_hitbox.position = Vector2(0.0, -11.0) + _facing_dir * ATTACK_REACH
+	else:
+		_attack_hitbox.position = Vector2(_facing * ATTACK_REACH, -11.0)
 
 
 func _cancel_attack() -> void:
