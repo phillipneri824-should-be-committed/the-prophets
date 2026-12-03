@@ -130,6 +130,14 @@ Town art (Joppa and Jerusalem painted with the shared TileSet and palisade, in-h
 
 Expect exit code **0** and `smoke_verify_town_art: OK`.
 
+World map (the squashed Near East overworld painted from `game/data/near_east`, every required site placed in the right relative position, sea, open desert and mountains blocking, spawns on open ground, Joppa → Jerusalem and Joppa → Nineveh walking times within R4; see `docs/world-map.md`):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_world_map.gd
+```
+
+Expect exit code **0** and `smoke_verify_world_map: OK`.
+
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 
 ### Export Windows desktop build
