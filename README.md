@@ -138,6 +138,14 @@ World map (the squashed Near East overworld painted from `game/data/near_east`, 
 
 Expect exit code **0** and `smoke_verify_world_map: OK`.
 
+Overworld sites (every site built from the registry `game/data/sites.json`, locked sites show their name and a friendly "not yet" with no travel, the gate arrow follows the active gate, charge and active gate kept apart, visited state through autosave, a named slot and Continue, older saves load with defaults):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_sites.gd
+```
+
+Expect exit code **0** and `smoke_verify_sites: OK`. It borrows save slot 5 and puts it back.
+
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 
 ### Export Windows desktop build

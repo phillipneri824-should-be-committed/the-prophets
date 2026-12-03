@@ -45,9 +45,6 @@
  },
  "sites": {
   "gath_hepher": {
-   "label": "Gath-hepher",
-   "group": "jonah",
-   "marker": 0,
    "tile": [
     137,
     183
@@ -58,9 +55,6 @@
    ]
   },
   "joppa": {
-   "label": "Joppa",
-   "group": "jonah",
-   "marker": 2,
    "tile": [
     103,
     228
@@ -71,9 +65,6 @@
    ]
   },
   "jerusalem": {
-   "label": "Jerusalem",
-   "group": "jonah",
-   "marker": 1,
    "tile": [
     131,
     245
@@ -84,9 +75,6 @@
    ]
   },
   "nineveh": {
-   "label": "Nineveh",
-   "group": "jonah",
-   "marker": 1,
    "tile": [
     314,
     30
@@ -97,9 +85,6 @@
    ]
   },
   "tyre": {
-   "label": "Tyre",
-   "group": "major",
-   "marker": 2,
    "tile": [
     131,
     149
@@ -110,9 +95,6 @@
    ]
   },
   "sidon": {
-   "label": "Sidon",
-   "group": "major",
-   "marker": 2,
    "tile": [
     141,
     131
@@ -123,9 +105,6 @@
    ]
   },
   "damascus": {
-   "label": "Damascus",
-   "group": "major",
-   "marker": 1,
    "tile": [
     199,
     134
@@ -136,9 +115,6 @@
    ]
   },
   "samaria": {
-   "label": "Samaria",
-   "group": "major",
-   "marker": 0,
    "tile": [
     129,
     213
@@ -149,9 +125,6 @@
    ]
   },
   "bethel": {
-   "label": "Bethel",
-   "group": "major",
-   "marker": 0,
    "tile": [
     131,
     235
@@ -162,9 +135,6 @@
    ]
   },
   "jericho": {
-   "label": "Jericho",
-   "group": "major",
-   "marker": 0,
    "tile": [
     145,
     239
@@ -175,9 +145,6 @@
    ]
   },
   "hebron": {
-   "label": "Hebron",
-   "group": "major",
-   "marker": 0,
    "tile": [
     123,
     261
@@ -188,9 +155,6 @@
    ]
   },
   "beersheba": {
-   "label": "Beersheba",
-   "group": "major",
-   "marker": 0,
    "tile": [
     103,
     279
@@ -201,9 +165,6 @@
    ]
   },
   "gaza": {
-   "label": "Gaza",
-   "group": "major",
-   "marker": 2,
    "tile": [
     82,
     264
@@ -214,9 +175,6 @@
    ]
   },
   "memphis": {
-   "label": "Memphis",
-   "group": "major",
-   "marker": 1,
    "tile": [
     24,
     321
@@ -227,9 +185,6 @@
    ]
   },
   "babylon": {
-   "label": "Babylon",
-   "group": "major",
-   "marker": 1,
    "tile": [
     330,
     196

@@ -63,8 +63,8 @@ func _check_data() -> bool:
 		var s := WorldMap.site(id)
 		if s.is_empty():
 			return _fail("missing site %s" % id)
-		if str(s.get("label", "")).is_empty():
-			return _fail("site %s has no label" % id)
+		if not SiteRegistry.has_site(id) or SiteRegistry.display_name(id).is_empty():
+			return _fail("site %s is not named in the registry" % id)
 		if not WorldMap.is_clear(Vector2i(int(s.tile[0]), int(s.tile[1]))):
 			return _fail("site %s marker sits on blocked ground" % id)
 		var spawn := WorldMap.return_spawn(id)
@@ -184,14 +184,12 @@ func _check_scene() -> bool:
 		var node := ow.get_node_or_null("World/Map/Sites/%s" % str(id).to_pascal_case())
 		if node == null or node.get_node_or_null("Label") == null:
 			return _fail("site %s has no marker or label in the scene" % id)
-	for pair in [["Joppa", "joppa"], ["Jerusalem", "jerusalem"]]:
-		var portal := ow.get_node_or_null("World/%sEnter" % pair[0]) as Node2D
-		var marker := ow.get_node_or_null("World/Gates/%sMarker" % pair[0]) as Node2D
-		var want := WorldMap.site_position(pair[1])
-		if portal == null or marker == null:
-			return _fail("missing %s gate nodes" % pair[0])
-		if portal.global_position != want or marker.global_position != want:
-			return _fail("%s gate not on its site" % pair[0])
+	for id in ["joppa", "jerusalem"]:
+		var portal := ow.get_node_or_null("World/Map/Sites/%s/Portal" % id.to_pascal_case()) as Node2D
+		if portal == null:
+			return _fail("missing %s portal" % id)
+		if portal.global_position != WorldMap.site_position(id):
+			return _fail("%s portal not on its site" % id)
 
 	var player := ow.get_node_or_null("Player") as CharacterBody2D
 	if player == null or player.global_position.distance_to(WorldMap.return_spawn("joppa")) > 1.0:

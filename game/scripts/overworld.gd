@@ -1,8 +1,9 @@
 extends Node2D
 
-## The squashed Near East overworld (story 5.1). World/Map paints the terrain and sites from
-## res://data/near_east (see WorldMap and docs/world-map.md). Joppa and Jerusalem are enterable;
-## the other sites are labels and markers until the site registry (story 5.2).
+## The squashed Near East overworld (story 5.1). World/Map paints the terrain from
+## res://data/near_east and builds every site from the registry, res://data/sites.json (story 5.2):
+## active sites get a portal, locked ones a "not yet" bubble. The gate arrow follows guidance's
+## active gate (SaveGame.active_gate_id). See WorldMap, SiteRegistry and docs/world-map.md.
 ## Top-down plane: the player walks eight directions (see player.gd top_down).
 
 
@@ -32,12 +33,24 @@ func _ready() -> void:
 
 	SaveGame.initialize_start_checkpoint(player.global_position, "overworld")
 
-	var gate := $World/Gates/JerusalemMarker as Node2D
-	var hud := $GateArrowHud
-	if hud != null and hud.has_method("set_gate_target"):
-		hud.call("set_gate_target", gate)
+	SaveGame.guidance_changed.connect(point_gate_arrow)
+	point_gate_arrow()
 
 	SaveGame.try_entry_autosave(player)
+
+
+## The active gate's site node (World/Map/Sites/<PascalId>), or null.
+func active_gate_node() -> Node2D:
+	var map := get_node_or_null("World/Map")
+	if map == null or not map.has_method("site_node"):
+		return null
+	return map.call("site_node", SaveGame.active_gate_id()) as Node2D
+
+
+func point_gate_arrow() -> void:
+	var hud := get_node_or_null("GateArrowHud")
+	if hud != null and hud.has_method("set_gate_target"):
+		hud.call("set_gate_target", active_gate_node())
 
 
 ## Called by SaveGame after a save is applied here: saves from before this map (no

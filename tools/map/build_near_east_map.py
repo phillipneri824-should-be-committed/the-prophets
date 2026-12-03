@@ -13,7 +13,10 @@ Writes (game/data/near_east/):
     ground.png   one pixel per tile: R = source + 1, plus 128 if the cell blocks walking
                  (sea, lakes, open desert, mountains); G = atlas x, B = atlas y
     relief.png   same encoding, no flag: hills and mountains drawn over the ground
-    map.json     size, scale, sites (tile, return spawn), region labels, measured travel times
+    map.json     size, scale, where each site landed (tile, return spawn), region labels,
+                 measured travel times
+
+Sites are read from the registry, game/data/sites.json (story 5.2): add a row there and rerun.
 
 Run from the repo root:
     uv run tools/map/build_near_east_map.py [--preview PATH]
@@ -191,27 +194,17 @@ ROADS = [
     [(43.15, 36.36), (43.2, 35.9), (43.28, 35.46), (43.8, 34.5), (44.25, 33.5), (44.42, 32.54)],
 ]
 
-SITES = {
-    # id: (label, lon, lat, group)
-    "gath_hepher": ("Gath-hepher", 35.32, 32.74, "jonah"),
-    "joppa": ("Joppa", 34.78, 32.05, "jonah"),
-    "jerusalem": ("Jerusalem", 35.23, 31.78, "jonah"),
-    "nineveh": ("Nineveh", 43.15, 36.36, "jonah"),
-    "tyre": ("Tyre", 35.22, 33.27, "major"),
-    "sidon": ("Sidon", 35.39, 33.56, "major"),
-    "damascus": ("Damascus", 36.29, 33.51, "major"),
-    "samaria": ("Samaria", 35.19, 32.28, "major"),
-    "bethel": ("Bethel", 35.22, 31.93, "major"),
-    "jericho": ("Jericho", 35.44, 31.87, "major"),
-    "hebron": ("Hebron", 35.1, 31.53, "major"),
-    "beersheba": ("Beersheba", 34.79, 31.25, "major"),
-    "gaza": ("Gaza", 34.46, 31.48, "major"),
-    "memphis": ("Memphis", 31.25, 29.85, "major"),
-    "babylon": ("Babylon", 44.42, 32.54, "major"),
-}
-# Marker style per site: 0 town, 1 great city, 2 port.
-MARKER = {"joppa": 2, "tyre": 2, "sidon": 2, "gaza": 2, "jerusalem": 1, "nineveh": 1,
-          "babylon": 1, "memphis": 1, "damascus": 1}
+# Sites come from the registry (story 5.2): name, lon/lat, group, marker, state, scene.
+REGISTRY = Path(__file__).resolve().parents[2] / "game/data/sites.json"
+
+
+def load_sites() -> list[dict]:
+    rows = json.loads(REGISTRY.read_text(encoding="utf-8"))["sites"]
+    ids = [r["id"] for r in rows]
+    if len(ids) != len(set(ids)):
+        raise SystemExit("game/data/sites.json: duplicate site id")
+    return rows
+
 
 REGION_LABELS = [
     ("the Great Sea", 32.3, 33.6, 14),
@@ -529,13 +522,15 @@ def main() -> int:
     kind, relief = classify()
     ground, rel = tiles(kind, relief)
 
+    # map.json keeps only where each registry site landed; names and states stay in the registry.
+    rows = load_sites()
+    group = {r["id"]: r.get("group", "") for r in rows}
     sites = {}
-    for sid, (label, lon, lat, group) in SITES.items():
-        tx, ty = to_tile(lon, lat)
+    for r in rows:
+        tx, ty = to_tile(float(r["lon"]), float(r["lat"]))
         cx, cy = nearest_clear(kind, relief, int(tx), int(ty))
         sx, sy = nearest_clear(kind, relief, cx, cy, min_r=3, prefer_road=True)
-        sites[sid] = {"label": label, "group": group, "marker": MARKER.get(sid, 0),
-                      "tile": [cx, cy], "spawn_tile": [sx, sy]}
+        sites[r["id"]] = {"tile": [cx, cy], "spawn_tile": [sx, sy]}
 
     def secs(a: str, b: str) -> float:
         d = path_tiles(kind, relief, tuple(sites[a]["tile"]), tuple(sites[b]["tile"]))
@@ -585,11 +580,11 @@ def main() -> int:
                 elif relief[y][x] == "snow":
                     c = (255, 255, 255)
                 px[x, y] = c
-        for s in sites.values():
+        for sid, s in sites.items():
             x, y = s["tile"]
             for oy in (-1, 0, 1):
                 for ox in (-1, 0, 1):
-                    px[x + ox, y + oy] = (232, 69, 55) if s["group"] == "jonah" else (38, 43, 68)
+                    px[x + ox, y + oy] = (232, 69, 55) if group[sid] == "jonah" else (38, 43, 68)
         img.resize((W * 3, H * 3), Image.NEAREST).save(args.preview)
     return 0
 

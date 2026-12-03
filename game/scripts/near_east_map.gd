@@ -8,10 +8,14 @@ extends Node2D
 ## - Ground and Relief are visual TileMapLayers (terrain TileSet from 4.2), collision off.
 ## - Blocking cells (sea, lakes, open desert, mountains) become merged rectangles on one
 ##   StaticBody2D, plus walls round the map edge: far fewer shapes than per-tile collision.
-## - Site markers and labels come from map.json. The active town gates and their portals
-##   (../Gates/<Name>Marker, ../<Name>Enter) are moved onto their sites.
+## - Sites come from the registry (SiteRegistry, res://data/sites.json; story 5.2): each is
+##   Sites/<PascalId> with a Marker and a Label, plus a Portal (ScenePortal) when it is enterable or
+##   a NotYet area (locked_site.gd) when it is locked. Placement comes from WorldMap.
 
-const TOWN_GATES := {"joppa": "Joppa", "jerusalem": "Jerusalem"}
+const PORTAL_SCRIPT := preload("res://scripts/scene_portal.gd")
+const LOCKED_SCRIPT := preload("res://scripts/locked_site.gd")
+const PORTAL_SIZE := Vector2(32, 32)
+const LOCKED_TINT := Color(0.82, 0.82, 0.86, 1)
 const MARKER_TEX := preload("res://art/props/site_markers.png")
 const OUTLINE := Color(0.25, 0.15, 0.19, 1)
 const LAND_TEXT := Color(1.0, 0.96, 0.84, 1)
@@ -54,7 +58,19 @@ func paint() -> void:
 	_build_blockers()
 	_build_sites()
 	_build_region_labels()
-	_place_town_gates()
+
+
+## The site's node (Sites/<PascalId>), or null.
+func site_node(id: String) -> Node2D:
+	return get_node_or_null("Sites/%s" % id.to_pascal_case()) as Node2D
+
+
+## Saved progress when the game runs; registry defaults in the editor.
+func _site_state(id: String) -> String:
+	var save := get_node_or_null("/root/SaveGame")
+	if save != null and save.has_method("site_state"):
+		return str(save.call("site_state", id))
+	return SiteRegistry.state(id)
 
 
 func _paint_layer(layer: TileMapLayer, img: Image) -> int:
@@ -148,24 +164,57 @@ func _build_sites() -> void:
 	var holder := _holder("Sites")
 	holder.z_index = 2
 	for id in WorldMap.site_ids():
-		var s := WorldMap.site(id)
-		var pos := WorldMap.site_position(id)
+		var sid := str(id)
+		var state := _site_state(sid)
 		var site := Node2D.new()
-		site.name = str(id).to_pascal_case()
-		site.position = pos
+		site.name = sid.to_pascal_case()
+		site.position = WorldMap.site_position(sid)
+		site.set_meta("site_id", sid)
+		site.set_meta("site_state", state)
 		holder.add_child(site)
 		var sprite := Sprite2D.new()
 		sprite.name = "Marker"
 		sprite.texture = MARKER_TEX
 		sprite.hframes = 3
-		sprite.frame = int(s.get("marker", 0))
+		sprite.frame = SiteRegistry.marker_frame(sid)
 		sprite.offset = Vector2(0, -4)
+		if state == SiteRegistry.LOCKED:
+			sprite.modulate = LOCKED_TINT
 		site.add_child(sprite)
-		var jonah := str(s.get("group", "")) == "jonah"
-		var label := _label(str(s.label), 10 if jonah else 8, JONAH_TEXT if jonah else LAND_TEXT)
+		var jonah := SiteRegistry.group(sid) == "jonah"
+		var name_text := SiteRegistry.display_name(sid)
+		var label := _label(name_text, 10 if jonah else 8, JONAH_TEXT if jonah else LAND_TEXT)
 		label.name = "Label"
 		label.position = Vector2(-label.size.x * 0.5, -14 - label.size.y)
 		site.add_child(label)
+		if Engine.is_editor_hint():
+			continue  # Portal and NotYet scripts are game-only.
+		if state == SiteRegistry.LOCKED:
+			var locked := Area2D.new()
+			locked.name = "NotYet"
+			locked.set_script(LOCKED_SCRIPT)
+			locked.call("setup", sid, name_text, SiteRegistry.not_yet_text(sid))
+			site.add_child(locked)
+		else:
+			site.add_child(_portal(sid))
+
+
+func _portal(id: String) -> Area2D:
+	var portal := Area2D.new()
+	portal.name = "Portal"
+	portal.collision_layer = 0
+	portal.collision_mask = 2
+	portal.set_script(PORTAL_SCRIPT)
+	portal.set("target_scene", SiteRegistry.scene(id))
+	portal.set("request_arrival_autosave", true)
+	portal.set("site_id", id)
+	var shape := RectangleShape2D.new()
+	shape.size = PORTAL_SIZE
+	var cs := CollisionShape2D.new()
+	cs.name = "CollisionShape2D"
+	cs.shape = shape
+	portal.add_child(cs)
+	return portal
 
 
 func _build_region_labels() -> void:
@@ -180,17 +229,3 @@ func _build_region_labels() -> void:
 		var pos := Vector2(float(tile[0]), float(tile[1])) * WorldMap.TILE
 		label.position = pos - label.size * 0.5
 		holder.add_child(label)
-
-
-func _place_town_gates() -> void:
-	var world := get_parent()
-	if world == null:
-		return
-	for id in TOWN_GATES:
-		var pos := WorldMap.site_position(id)
-		var marker := world.get_node_or_null("Gates/%sMarker" % TOWN_GATES[id]) as Node2D
-		if marker != null:
-			marker.position = pos
-		var portal := world.get_node_or_null("%sEnter" % TOWN_GATES[id]) as Node2D
-		if portal != null:
-			portal.position = pos

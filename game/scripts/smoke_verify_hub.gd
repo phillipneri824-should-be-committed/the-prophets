@@ -119,7 +119,7 @@ func _smoke_joppa_round_trip(save: Node) -> bool:
 
 	ow = current_scene
 	var player := ow.get_node_or_null("Player") as CharacterBody2D
-	var portal := ow.get_node_or_null("World/JoppaEnter") as Area2D
+	var portal := ow.get_node_or_null("World/Map/Sites/Joppa/Portal") as Area2D
 	if player == null or portal == null:
 		push_error("smoke_verify_hub: missing Joppa portal or player")
 		quit(1)
@@ -183,7 +183,7 @@ func _smoke_jerusalem_round_trip(save: Node) -> bool:
 		return false
 
 	var player := current_scene.get_node_or_null("Player") as CharacterBody2D
-	var portal := current_scene.get_node_or_null("World/JerusalemEnter") as Area2D
+	var portal := current_scene.get_node_or_null("World/Map/Sites/Jerusalem/Portal") as Area2D
 	if player == null or portal == null:
 		push_error("smoke_verify_hub: missing Jerusalem portal")
 		quit(1)

@@ -87,6 +87,6 @@ func _apply_overworld_return_portal() -> void:
 
 ## Return spawn on the Near East overworld: open ground just outside the town's site (story 5.1).
 func _overworld_spawn_for_town() -> Vector2:
-	if not WorldMap.site(town_id).is_empty():
+	if SiteRegistry.has_site(town_id):
 		return WorldMap.return_spawn(town_id)
 	return WorldMap.return_spawn("joppa")
