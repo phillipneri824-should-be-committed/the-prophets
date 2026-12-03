@@ -119,7 +119,7 @@ game/art/
 | 0 | `kenney_tiny_town.png` | grass, dirt roads, trees, houses, fences, props |
 | 1 | `kenney_tiny_dungeon.png` | stone walls, floors, sandy floor, props |
 | 2 | `tiny_dungeon_extras.png` | wall joins (1 px spacing) |
-| 3 | `prophets_terrain.png` (in-house) | shallow and deep water, sand, dunes, hill, mountains, coast 9-slice and inner corners, rivers |
+| 3 | `prophets_terrain.png` (in-house) | shallow and deep water, sand, dunes, hill, mountains, coast 9-slice and inner corners, rivers, cobbled street (6,1) |
 
 Source ids are stable, because scenes paint with them. Add new sheets as new ids.
 
@@ -134,6 +134,15 @@ uv run tools/art/draw_prophets_terrain.py
 ```
 
 `smoke_verify_art.gd` checks the TileSet, collision and licenses.
+
+### Hub towns (story 4.4)
+
+- `game/scripts/town_tiles.gd` (a `@tool` script on `HubTown/Tiles`) paints the `Ground` and `Palisade` TileMapLayers from code, so the editor shows the dressed town too. Use its **Repaint In Editor** checkbox after changing it.
+- The tile layers are **visual only** (`collision_enabled = false`). The walls, tents, campfire and crate keep their own StaticBody2D colliders, so the town pattern doesn't move when the art changes.
+- Joppa is sand with tufts and a cobbled street. Jerusalem is grass with flowers and a dirt road. `hub_town.gd` also swaps the tent canvas per `town_id`.
+- In-house props (tents, animated campfire, gates) and Harbor Friend come from `tools/art/draw_hub_art.py`. `game/tools/build_hub_frames.gd` builds their SpriteFrames (`campfire.tres`, `harbor_friend.tres`).
+- The supply crate is Kenney art: a Tiny Dungeon chest (5,7) and a Tiny Town barrel (10,10).
+- The campfire uses warm yellows and orange only, never the demon ember red (§6).
 
 ## 9. Godot import preset
 

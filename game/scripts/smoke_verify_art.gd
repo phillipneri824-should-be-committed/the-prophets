@@ -50,6 +50,7 @@ func _run():
 		[PROPHETS, Vector2i(2, 0), "sand"],
 		[PROPHETS, Vector2i(0, 0), "shallow ford"],
 		[PROPHETS, Vector2i(4, 0), "hill"],
+		[PROPHETS, Vector2i(6, 1), "cobbled street"],
 	]
 	for b in blocking:
 		if _polygons(ts, b[0], b[1]) == 0:
