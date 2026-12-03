@@ -16,7 +16,7 @@ The campfire uses warm yellows and orange only. Saturated ember red is reserved 
 Run from the repo root:
     uv run tools/art/draw_hub_art.py
 
-After changing a sheet, rebuild the SpriteFrames (see game/tools/build_hub_frames.gd).
+After changing a sheet, rebuild the SpriteFrames (see game/tools/build_sprite_frames.gd).
 """
 
 from __future__ import annotations

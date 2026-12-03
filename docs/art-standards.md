@@ -86,11 +86,18 @@ uv run tools/art/draw_player.py
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://tools/build_player_frames.gd
 ```
 
+### Demon and innocent (story 4.5)
+
+- The core-loop demon is an **imp**: a floating horned blob with one big glowing eye, a goofy grin and an ember-tipped tail. It is 24 × 32 frames, drawn facing right. Animations: `idle` ×4 (bob and tail sway), `hit` ×2 (white flash, squash), `defeat` ×4 (a puff of smoke, never gore).
+- The innocent is a **sheep**: 16 × 16, `idle` ×2 (chewing) and `react` ×2 (a startled hop), in friendly whites and greys only.
+- Neither carries a text label. They must read on silhouette and colour alone.
+- `tools/art/draw_combat_art.py` draws both. `game/tools/build_sprite_frames.gd` builds their SpriteFrames, along with the hub props and Harbor Friend.
+
 ## 6. Palette
 
 - One shared master palette for the whole game: **the 46 colours of Kenney Tiny Town/Tiny Dungeon** plus **deep water `#12508A`**, an in-house addition. Read colours off the pack sheets. Add a new colour only with a note here.
 - Key colours: outline `#3F2631`; shallow water `#0099DB` and highlight `#75E3FF`; sand `#EAA56C`, light `#F7C282` and dark `#CF8254`; grass `#84C669`, `#65A556` and `#479F4A`; rock `#C0CBDC`, `#8B9BB4` and `#5A6988`.
-- **Reserved demon accents:** saturated magenta, acid green and ember orange-red glows are for demons only. People, animals and friendly props never use them.
+- **Reserved demon accents:** saturated magenta, acid green and ember orange-red glows are for demons only. People, animals and friendly props never use them. The exact colours are magenta `#D176D0`, acid green `#43E1B3` / `#69FFD4`, and ember `#E84537` / `#FF706D`. `smoke_verify_combat` checks that the demon sheet uses them and that the player, Harbor Friend and sheep sheets don't.
 - Friendly people use warm, earthy robes and skin tones with readable contrast against sand and grass.
 - Every sprite has a 1 px darker outline, or enough edge contrast to separate it from the ground.
 
@@ -140,7 +147,7 @@ uv run tools/art/draw_prophets_terrain.py
 - `game/scripts/town_tiles.gd` (a `@tool` script on `HubTown/Tiles`) paints the `Ground` and `Palisade` TileMapLayers from code, so the editor shows the dressed town too. Use its **Repaint In Editor** checkbox after changing it.
 - The tile layers are **visual only** (`collision_enabled = false`). The walls, tents, campfire and crate keep their own StaticBody2D colliders, so the town pattern doesn't move when the art changes.
 - Joppa is sand with tufts and a cobbled street. Jerusalem is grass with flowers and a dirt road. `hub_town.gd` also swaps the tent canvas per `town_id`.
-- In-house props (tents, animated campfire, gates) and Harbor Friend come from `tools/art/draw_hub_art.py`. `game/tools/build_hub_frames.gd` builds their SpriteFrames (`campfire.tres`, `harbor_friend.tres`).
+- In-house props (tents, animated campfire, gates) and Harbor Friend come from `tools/art/draw_hub_art.py`. `game/tools/build_sprite_frames.gd` builds their SpriteFrames (`campfire.tres`, `harbor_friend.tres`).
 - The supply crate is Kenney art: a Tiny Dungeon chest (5,7) and a Tiny Town barrel (10,10).
 - The campfire uses warm yellows and orange only, never the demon ember red (§6).
 

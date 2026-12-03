@@ -1,7 +1,18 @@
 extends SceneTree
 
 ## Headless smoke: light attack hits demon (defeat) and innocent (react, still present).
+## Story 4.5: both read without labels: the demon's sprite carries the reserved demon accents,
+## friendly sprites never do; demon plays hit then defeat, innocent plays react.
 ## Run: Godot_console.exe --path game --headless -s res://scripts/smoke_verify_combat.gd
+
+## Reserved demon accents (docs/art-standards.md §6): magenta, acid green, ember red.
+const DEMON_ACCENTS := ["d176d0", "43e1b3", "69ffd4", "e84537", "ff706d"]
+const FRIENDLY_SHEETS := [
+	"res://art/characters/innocents/sheep.png",
+	"res://art/characters/npcs/harbor_friend.png",
+	"res://art/characters/player/player.png",
+]
+const DEMON_SHEET := "res://art/characters/demons/imp.png"
 
 
 func _initialize() -> void:
@@ -48,21 +59,14 @@ func _run() -> void:
 		quit(1)
 		return
 
-	# Visual-read proxy: distinct non-human vs animal labels (no tutorial lecture).
-	var demon_sign := demon.get_node_or_null("Sign") as Label
-	var innocent_sign := innocent.get_node_or_null("Sign") as Label
-	if demon_sign == null or demon_sign.text != "DEMON":
-		push_error("smoke_verify_combat: Demon must show DEMON label for non-human read")
+	# Visual read without labels (story 4.5, C2): sprites, animations and reserved accents.
+	var visual_error := _check_visuals(demon, innocent)
+	if visual_error != "":
+		push_error("smoke_verify_combat: %s" % visual_error)
 		quit(1)
 		return
-	if innocent_sign == null or innocent_sign.text != "SHEEP":
-		push_error("smoke_verify_combat: Innocent must show SHEEP label")
-		quit(1)
-		return
-	if demon.get_node_or_null("HornL") == null or demon.get_node_or_null("Glow") == null:
-		push_error("smoke_verify_combat: Demon missing supernatural silhouette parts")
-		quit(1)
-		return
+	var demon_sprite := demon.get_node("Sprite") as AnimatedSprite2D
+	var innocent_sprite := innocent.get_node("Sprite") as AnimatedSprite2D
 
 	# Pause during attack: try_attack ignored while tree paused; resume safe.
 	player.global_position = Vector2(305, 250)
@@ -92,9 +96,16 @@ func _run() -> void:
 	Input.action_press("attack")
 	await physics_frame
 	Input.action_release("attack")
-	# Attack window + defeat tween.
+	# Attack window + hit flash + defeat puff.
+	var demon_anims := {}
 	for _i in 36:
 		await physics_frame
+		if is_instance_valid(demon_sprite):
+			demon_anims[String(demon_sprite.animation)] = true
+	if not (demon_anims.has("hit") and demon_anims.has("defeat")):
+		push_error("smoke_verify_combat: demon should play hit then defeat (saw %s)" % demon_anims.keys())
+		quit(1)
+		return
 
 	if is_instance_valid(demon) and demon.get_parent() != null:
 		push_error("smoke_verify_combat: demon should be defeated/banished after hit")
@@ -119,8 +130,18 @@ func _run() -> void:
 	Input.action_press("attack")
 	await physics_frame
 	Input.action_release("attack")
+	var innocent_anims := {}
 	for _i in 24:
 		await physics_frame
+		innocent_anims[String(innocent_sprite.animation)] = true
+	if not innocent_anims.has("react") or innocent_anims.has("defeat") or innocent_anims.has("hit"):
+		push_error("smoke_verify_combat: innocent should play only react (saw %s)" % innocent_anims.keys())
+		quit(1)
+		return
+	if String(innocent_sprite.animation) != "idle":
+		push_error("smoke_verify_combat: innocent should return to idle after react")
+		quit(1)
+		return
 
 	if not is_instance_valid(innocent) or innocent.get_parent() == null:
 		push_error("smoke_verify_combat: innocent must not be removed by attack")
@@ -193,3 +214,53 @@ func _run() -> void:
 
 	print("smoke_verify_combat: OK (demon defeat + innocent react + soft-fail intact)")
 	quit(0)
+
+
+## Returns "" when both read correctly without labels, else the problem.
+func _check_visuals(demon: Area2D, innocent: Area2D) -> String:
+	for node in [demon, innocent]:
+		if node.get_node_or_null("Sign") != null:
+			return "%s should read without a text label" % node.name
+		for child in node.get_children():
+			if child is ColorRect:
+				return "%s still has placeholder rect %s" % [node.name, child.name]
+	var ds := demon.get_node_or_null("Sprite") as AnimatedSprite2D
+	if ds == null:
+		return "Demon needs an AnimatedSprite2D"
+	for anim in ["idle", "hit", "defeat"]:
+		if not ds.sprite_frames.has_animation(anim):
+			return "Demon missing %s animation" % anim
+	if ds.sprite_frames.get_frame_count(&"idle") < 2 or ds.sprite_frames.get_frame_count(&"defeat") < 3:
+		return "Demon idle needs 2+ frames and defeat 3+"
+	var frame_size := ds.sprite_frames.get_frame_texture(&"idle", 0).get_size()
+	if frame_size.x < 24 or frame_size.y < 24 or frame_size.x > 32 or frame_size.y > 32:
+		return "Demon frame should be 24-32 px per side (got %s)" % frame_size
+	var isp := innocent.get_node_or_null("Sprite") as AnimatedSprite2D
+	if isp == null or not isp.sprite_frames.has_animation(&"idle") or not isp.sprite_frames.has_animation(&"react"):
+		return "Innocent needs an AnimatedSprite2D with idle and react"
+	if isp.sprite_frames.has_animation(&"defeat") or isp.sprite_frames.has_animation(&"hit"):
+		return "Innocent must not have demon-style hit/defeat animations"
+	if _accents_in(DEMON_SHEET).size() < 2:
+		return "Demon sheet should use the reserved demon accents"
+	for path in FRIENDLY_SHEETS:
+		var found := _accents_in(path)
+		if not found.is_empty():
+			return "%s uses reserved demon accents %s" % [path, found]
+	return ""
+
+
+func _accents_in(path: String) -> Array:
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return ["<missing %s>" % path]
+	var img := tex.get_image()
+	var found := {}
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			var hex := c.to_html(false).to_lower()
+			if hex in DEMON_ACCENTS:
+				found[hex] = true
+	return found.keys()

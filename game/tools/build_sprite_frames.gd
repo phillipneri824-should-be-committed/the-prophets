@@ -1,10 +1,12 @@
 extends SceneTree
 
-## Builds the SpriteFrames for the in-house hub art (story 4.4) from the sheets drawn by
-## tools/art/draw_hub_art.py. Rebuild after changing a sheet or the table:
-##   uv run tools/art/draw_hub_art.py
+## Builds SpriteFrames for in-house single-row strips: hub props and Harbor Friend (story 4.4,
+## tools/art/draw_hub_art.py) and the demon and innocent (story 4.5, tools/art/draw_combat_art.py).
+## The player has its own multi-row builder (build_player_frames.gd). Rebuild after changing a
+## sheet or the table:
+##   uv run tools/art/draw_hub_art.py; uv run tools/art/draw_combat_art.py
 ##   Godot_console.exe --path game --headless --import
-##   Godot_console.exe --path game --headless -s res://tools/build_hub_frames.gd
+##   Godot_console.exe --path game --headless -s res://tools/build_sprite_frames.gd
 
 ## out: [sheet, frame size, {animation: [first frame, count, fps, loop]}]
 const SETS := {
@@ -16,6 +18,14 @@ const SETS := {
 		"res://art/characters/npcs/harbor_friend.png", Vector2i(16, 16),
 		{"idle_down": [0, 2, 4.0, true], "react": [2, 2, 10.0, false]},
 	],
+	"res://art/characters/demons/imp.tres": [
+		"res://art/characters/demons/imp.png", Vector2i(24, 32),
+		{"idle": [0, 4, 6.0, true], "hit": [4, 2, 12.0, false], "defeat": [6, 4, 16.0, false]},
+	],
+	"res://art/characters/innocents/sheep.tres": [
+		"res://art/characters/innocents/sheep.png", Vector2i(16, 16),
+		{"idle": [0, 2, 4.0, true], "react": [2, 2, 10.0, false]},
+	],
 }
 
 
@@ -24,7 +34,7 @@ func _initialize() -> void:
 		var spec: Array = SETS[out]
 		var tex := load(spec[0]) as Texture2D
 		if tex == null:
-			push_error("build_hub_frames: cannot load %s (run --import first)" % spec[0])
+			push_error("build_sprite_frames: cannot load %s (run --import first)" % spec[0])
 			quit(1)
 			return
 		var size: Vector2i = spec[1]
@@ -43,8 +53,8 @@ func _initialize() -> void:
 				frames.add_frame(anim_name, atlas)
 		var err := ResourceSaver.save(frames, out)
 		if err != OK:
-			push_error("build_hub_frames: save %s failed (%s)" % [out, error_string(err)])
+			push_error("build_sprite_frames: save %s failed (%s)" % [out, error_string(err)])
 			quit(1)
 			return
-		print("build_hub_frames: wrote %s (%d animations)" % [out, anims.size()])
+		print("build_sprite_frames: wrote %s (%d animations)" % [out, anims.size()])
 	quit(0)
