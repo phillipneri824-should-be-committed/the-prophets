@@ -13,6 +13,7 @@ Writes (game/data/near_east/):
     ground.png   one pixel per tile: R = source + 1, plus 128 if the cell blocks walking
                  (sea, lakes, open desert, mountains); G = atlas x, B = atlas y
     relief.png   same encoding, no flag: hills and mountains drawn over the ground
+    overview.png one pixel per tile in flat colours, for the whole-map view (story 5.3)
     map.json     size, scale, where each site landed (tile, return spawn), region labels,
                  measured travel times
 
@@ -514,6 +515,23 @@ PREVIEW = {SEA: (18, 80, 138), LAKE: (0, 153, 219), RIVER: (117, 227, 255), GRAS
            SAND_K: (234, 165, 108), DUNE: (207, 130, 84), ROAD: (118, 59, 54)}
 
 
+def overview(kind, relief) -> Image.Image:
+    """One pixel per tile in flat terrain colours: the whole-map view's picture (story 5.3)."""
+    img = Image.new("RGB", (W, H))
+    px = img.load()
+    for y in range(H):
+        for x in range(W):
+            c = PREVIEW[kind[y][x]]
+            if relief[y][x] == "hill":
+                c = (101, 165, 86)
+            elif relief[y][x] == "mountain":
+                c = (139, 155, 180)
+            elif relief[y][x] == "snow":
+                c = (255, 255, 255)
+            px[x, y] = c
+    return img
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path, help="also write a colour preview PNG here")
@@ -567,19 +585,11 @@ def main() -> int:
     print(f"wrote {OUT_DIR} ({W}x{H} tiles)")
     print("travel:", travel)
 
+    overview(kind, relief).save(OUT_DIR / "overview.png")
+
     if args.preview:
-        img = Image.new("RGB", (W, H))
+        img = overview(kind, relief)
         px = img.load()
-        for y in range(H):
-            for x in range(W):
-                c = PREVIEW[kind[y][x]]
-                if relief[y][x] == "hill":
-                    c = (101, 165, 86)
-                elif relief[y][x] == "mountain":
-                    c = (139, 155, 180)
-                elif relief[y][x] == "snow":
-                    c = (255, 255, 255)
-                px[x, y] = c
         for sid, s in sites.items():
             x, y = s["tile"]
             for oy in (-1, 0, 1):

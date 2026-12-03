@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/gate_arrow_hud.gd" id="5_arrow"]
 [ext_resource type="Script" path="res://scripts/near_east_map.gd" id="6_map"]
 [ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="7_terrain"]
+[ext_resource type="Script" path="res://scripts/whole_map_view.gd" id="8_mapview"]
 
 [node name="Overworld" type="Node2D"]
 script = ExtResource("2_ow")
@@ -46,3 +47,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.85, 0.35, 1)
 theme_override_font_sizes/font_size = 18
 text = "➜"
+
+[node name="WholeMapView" type="CanvasLayer" parent="."]
+script = ExtResource("8_mapview")

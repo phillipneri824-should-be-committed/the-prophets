@@ -24,7 +24,8 @@ The game renders as chunky pixel art at a **640×360** internal resolution, scal
    - **Overworld and towns (top-down):** **W A S D** or the arrow keys walk in eight directions, diagonals included. Jumping on the map and in towns is off for now (an open design question; `allow_plane_jump` on the Player toggles a cosmetic hop).
    - **Adventures (side-scroller):** **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump.
    - Everywhere: **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** / interact.
-5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward Jerusalem (day-one gate).
+   - **Overworld only:** **M** (or gamepad **Back**) opens the whole map: you are here, every site's name, and the next stop ringed in gold. **M** or **Esc** closes it.
+5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Jerusalem for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -145,6 +146,14 @@ Overworld sites (every site built from the registry `game/data/sites.json`, lock
 ```
 
 Expect exit code **0** and `smoke_verify_sites: OK`. It borrows save slot 5 and puts it back.
+
+Whole-map view (the map key opens it on the overworld with you-are-here, every registry site named without overlaps, and the active gate ringed; the map key or Esc closes it back to walking; it does nothing in towns, the adventure, dialogue or the pause menu, follows guidance, and never writes a save):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_map_view.gd
+```
+
+Expect exit code **0** and `smoke_verify_map_view: OK`.
 
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 

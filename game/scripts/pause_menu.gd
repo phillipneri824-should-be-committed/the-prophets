@@ -49,8 +49,21 @@ func _find_hub_upgrade() -> Node:
 	return null
 
 
+func _find_map_view() -> Node:
+	var scene := get_tree().current_scene
+	if scene != null:
+		return scene.get_node_or_null("WholeMapView")
+	return null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		# Esc closes the whole-map view (story 5.3) rather than opening the menu over it.
+		var map_view := _find_map_view()
+		if map_view != null and map_view.has_method("is_open") and bool(map_view.call("is_open")):
+			map_view.call("close_map")
+			get_viewport().set_input_as_handled()
+			return
 		var dialogue := _find_dialogue_ui()
 		if dialogue != null and dialogue.has_method("is_open") and dialogue.is_open():
 			if dialogue.has_method("close_dialogue"):
