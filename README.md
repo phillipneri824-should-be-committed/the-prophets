@@ -122,6 +122,14 @@ Player animation (SpriteFrames meet the standards, eight directions show the rig
 
 Expect exit code **0** and `smoke_verify_player_anim: OK`.
 
+Town art (Joppa and Jerusalem painted with the shared TileSet and palisade, in-house props, animated campfire, Harbor Friend idle and harmless react, light per-town differences, every town collider intact):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_town_art.gd
+```
+
+Expect exit code **0** and `smoke_verify_town_art: OK`.
+
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
 
 ### Export Windows desktop build

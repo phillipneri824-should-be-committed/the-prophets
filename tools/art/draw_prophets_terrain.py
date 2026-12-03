@@ -19,6 +19,7 @@ Sheet layout (8 x 4 tiles, packed, no spacing). Tile coords are col,row:
                            bottom-left / bottom-right corner
     5,1 river running north-south (banks west/east)
     5,2 river running east-west (banks north/south)
+    6,1 cobbled street (story 4.4): grey cobbles with sand joints
 
 After changing a tile, rebuild the TileSet (see game/tools/build_terrain_tileset.gd).
 """
@@ -223,6 +224,29 @@ def mountain(snow: bool) -> Tile:
     return t
 
 
+# Cobble rows: (top y, bottom y, [(x0, x1), ...]) in tile pixels; x ranges may wrap past 15.
+COBBLE_ROWS = [
+    (1, 4, [(1, 6), (8, 14)]),
+    (6, 9, [(12, 18), (4, 10)]),
+    (11, 14, [(1, 6), (8, 14)]),
+]
+
+
+def cobbles() -> Tile:
+    """Seamless street: rounded grey stones on dark-sand joints."""
+    t = new_tile("c")
+    for y0, y1, spans in COBBLE_ROWS:
+        for x0, x1 in spans:
+            for y in range(y0, y1 + 1):
+                for xx in range(x0, x1 + 1):
+                    corner = (xx in (x0, x1)) and (y in (y0, y1))
+                    if corner:
+                        continue
+                    shade = xx == x1 or y == y1
+                    t[y][xx % TILE] = "m" if shade else "M"
+    return t
+
+
 def build_tiles() -> dict[tuple[int, int], Tile]:
     shallow = new_tile()
     add_water(shallow, "w", "W")
@@ -242,6 +266,7 @@ def build_tiles() -> dict[tuple[int, int], Tile]:
         (3, 1): inner_corner(0, 0), (4, 1): inner_corner(15, 0),
         (3, 2): inner_corner(0, 15), (4, 2): inner_corner(15, 15),
         (5, 1): river(True), (5, 2): river(False),
+        (6, 1): cobbles(),
     }
 
 

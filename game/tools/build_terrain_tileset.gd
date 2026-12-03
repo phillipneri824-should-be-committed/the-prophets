@@ -10,7 +10,7 @@ extends SceneTree
 ##   1 kenney_tiny_dungeon  Kenney Tiny Dungeon (CC0): stone walls, floors, sand floor, props
 ##   2 tiny_dungeon_extras  trunksbomb's Tiny Dungeon Extras (CC0): wall joins; 1 px spacing
 ##   3 prophets_terrain     in-house (tools/art/draw_prophets_terrain.py): water, coast, rivers,
-##                          dunes, hills, mountains
+##                          dunes, hills, mountains, cobbled street
 ##
 ## Physics layer 0 is world collision (layer 1), matching the StaticBody2D walls the scenes use.
 ## Custom data layer "kind" (String) names the in-house terrain kinds.
@@ -105,6 +105,7 @@ func _kind_table() -> Dictionary:
 		Vector2i(0, 3): "coast", Vector2i(1, 3): "coast", Vector2i(2, 3): "coast",
 		Vector2i(3, 1): "coast", Vector2i(4, 1): "coast", Vector2i(3, 2): "coast", Vector2i(4, 2): "coast",
 		Vector2i(5, 1): "river", Vector2i(5, 2): "river",
+		Vector2i(6, 1): "street",
 	}
 
 

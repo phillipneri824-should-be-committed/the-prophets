@@ -63,6 +63,9 @@ func react_to_hit() -> void:
 	var bang := get_node_or_null("Bang") as Label
 	if bang:
 		bang.visible = true
+	var sprite := get_node_or_null("Sprite") as AnimatedSprite2D
+	if sprite != null and sprite.sprite_frames.has_animation(&"react"):
+		sprite.play(&"react")
 
 	var base_y := position.y
 	var tween := create_tween()
@@ -72,6 +75,8 @@ func react_to_hit() -> void:
 
 	if bang:
 		bang.visible = false
+	if sprite != null and sprite.sprite_frames.has_animation(&"idle_down"):
+		sprite.play(&"idle_down")
 	_reacting = false
 
 
