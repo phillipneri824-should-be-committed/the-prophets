@@ -10,6 +10,9 @@ extends Area2D
 @export var use_pending_overworld_spawn: bool = false
 ## Ignore overlaps briefly after the scene loads so spawn-on-portal does not bounce immediately.
 @export var arm_delay_sec: float = 0.35
+## Overworld site this portal enters (story 5.2): marked visited before travel, so the arrival
+## autosave in the town already records it.
+@export var site_id: String = ""
 
 var _armed := false
 var _travel_queued := false
@@ -61,6 +64,8 @@ func _travel_deferred() -> void:
 	if tree == null:
 		_travel_queued = false
 		return
+	if not site_id.is_empty():
+		SaveGame.mark_site_visited(site_id)
 	if request_arrival_autosave:
 		SaveGame.request_arrival_autosave()
 	if use_pending_overworld_spawn:

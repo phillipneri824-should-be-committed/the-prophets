@@ -8,11 +8,11 @@ The overworld is one top-down map of the ancient Near East, from the Nile to the
 
 The map is made from data. Nothing is hand-painted in the editor.
 
-1. `tools/map/build_near_east_map.py` holds the geography in real longitude and latitude: coastlines, lakes, rivers, mountain ranges, hills, fertile land, open desert, roads and sites. It warps everything onto the tile grid, decides what kind of terrain each tile is, autotiles the coasts and writes:
+1. `tools/map/build_near_east_map.py` holds the geography in real longitude and latitude: coastlines, lakes, rivers, mountain ranges, hills, fertile land, open desert and roads. It reads the sites from the registry, `game/data/sites.json` (see [Sites](#sites)). It warps everything onto the tile grid, decides what kind of terrain each tile is, autotiles the coasts and writes:
    - `game/data/near_east/ground.png` and `relief.png`: one pixel per tile. R = TileSet source + 1, G = atlas x, B = atlas y. In `ground.png`, R also gets +128 when the cell blocks walking.
-   - `game/data/near_east/map.json`: size, the warp, each site's marker tile and return-spawn tile, region labels, and the walking times measured by the generator.
-2. `game/scripts/near_east_map.gd` (a `@tool` script on `Overworld/World/Map`) paints the `Ground` and `Relief` TileMapLayers from those images, in game and in the editor. It turns the blocked cells into merged rectangles on one StaticBody2D (about 640 shapes rather than about 77,000 per-tile ones) and adds walls round the map edge. It places site markers and labels from the JSON, and moves the Joppa and Jerusalem gates and portals onto their sites.
-3. `game/scripts/world_map.gd` (`WorldMap`) is the shared lookup. It provides site positions, return spawns, `is_blocked`, `is_standable` and `safe_position`. The overworld, the hub towns' return spawns, saves and the smokes all use it.
+   - `game/data/near_east/map.json`: size, the warp, where each registry site landed (marker tile and return-spawn tile), region labels, and the walking times measured by the generator.
+2. `game/scripts/near_east_map.gd` (a `@tool` script on `Overworld/World/Map`) paints the `Ground` and `Relief` TileMapLayers from those images, in game and in the editor. It turns the blocked cells into merged rectangles on one StaticBody2D (about 640 shapes rather than about 77,000 per-tile ones) and adds walls round the map edge. It builds every site from the registry: marker, label, and a portal or a "not yet" area.
+3. `game/scripts/world_map.gd` (`WorldMap`) is the shared lookup for placement, and `game/scripts/site_registry.gd` (`SiteRegistry`) for names and states. It provides site positions, return spawns, `is_blocked`, `is_standable` and `safe_position`. The overworld, the hub towns' return spawns, saves and the smokes all use it.
 
 After changing the geography:
 
@@ -73,16 +73,45 @@ Blocking comes from the map data (`ground.png` flag), not from the TileSet's per
 
 ## Sites
 
-The Jonah sites are Gath-hepher, Joppa, Jerusalem and Nineveh, plus the sea edge "toward Tarshish" in the far west. The other sites are Tyre, Sidon, Damascus, Samaria, Bethel, Jericho, Hebron, Beersheba, Gaza, Memphis and Babylon. Only Joppa and Jerusalem are enterable. The site registry, locked sites and "not yet" are story 5.2.
+Every site is one row of the registry, **`game/data/sites.json`** (story 5.2):
+
+| Field | Meaning |
+|-------|---------|
+| `id` | key, also the node name `World/Map/Sites/<PascalId>` and the save key |
+| `name` | label on the map, plain spelling |
+| `lon`, `lat` | real position; the generator snaps it to open ground |
+| `group` | `jonah` (gold label) or `major` |
+| `marker` | `town`, `city` or `port` (frame of `site_markers.png`) |
+| `scene` | town scene, if it can be entered |
+| `state` | default: `active` (enterable) or `locked` |
+| `not_yet` | optional friendly line for a locked site; else the file's `not_yet`, with `{name}` filled in |
+
+The file also names the **`active_gate`**, the site the guidance arrow points at (Jerusalem today).
+
+States in play:
+
+- **active**: has a scene that exists. Gets a 32 × 32 portal. Joppa and Jerusalem.
+- **locked**: no travel. Walking onto or next to it shows its name and the not-yet line in a bubble, which goes when the player walks off. Every other site, Nineveh included, until the Jonah epic builds it.
+- **visited**: an active site the player has entered. Saved as `visited_sites` in every payload.
+
+There are no unlocking rules yet. Story progress unlocks sites in later epics.
+
+**Adding a site** is one row. Rerun the generator to place it exactly (and to record its return spawn). Until then, `WorldMap` warps its lon/lat at run time and snaps it to the nearest open block, so the row still shows. `smoke_verify_sites` tries this with a made-up row.
+
+The Jonah sites are Gath-hepher, Joppa, Jerusalem and Nineveh, plus the sea edge "toward Tarshish" in the far west (a region label, not a site). The other sites are Tyre, Sidon, Damascus, Samaria, Bethel, Jericho, Hebron, Beersheba, Gaza, Memphis and Babylon.
 
 Each site has two tiles:
 
 - a **marker tile**: the 2 × 2 open block nearest its real position, where the marker and portal sit
 - a **return-spawn tile**: open ground at least 3 tiles away, on a road if there is one, so leaving a town never drops the player into the portal
 
+## Guidance
+
+The arrow in the upper left points at the **active gate**: `SaveGame.active_gate_id()`. That is a story override (`set_active_gate`), if it names an enterable site, and otherwise the registry's `active_gate`. The **charge** (what the player is called to do, `set_charge`) is a separate field (hub epic C8). Both are saved under `guidance`, and both are empty by default. Changing either emits `guidance_changed`, and the overworld re-points the arrow.
+
 ## Saves
 
-Payloads now carry `"overworld_map": 2`. When a save is applied, the level can re-home the position through `adjust_loaded_position` (`overworld.gd`):
+Payloads carry `"overworld_map": 2`, `"visited_sites"` (sorted ids) and `"guidance"` (`charge`, `active_gate` override). Saves without the last two load with nothing visited and default guidance. When a save is applied, the level can re-home the position through `adjust_loaded_position` (`overworld.gd`):
 
 - An overworld save from before this map (no key) lands at Joppa's return spawn.
 - A current save whose position is blocked moves to the nearest open ground (`WorldMap.safe_position`). If there is none within 24 tiles, it goes to Joppa.
@@ -95,4 +124,5 @@ Payloads now carry `"overworld_map": 2`. When a save is applied, the level can r
 - **Rivers** are shallow water lines, so they can be forded anywhere. The straight river-channel tiles (5,1) and (5,2) do not fit diagonal rivers. Diagonal and corner river tiles would allow real fords.
 - **Relief** repeats one hill tile and one mountain tile, so ranges read as rows of identical peaks. Two or three variants each, plus a mountain edge, would soften this.
 - **Tarshish** is a label at the west sea edge. A sign or ship-route marker can come with the Jonah ship beat.
-- The **whole-map view** (story 5.3) and the **site registry and locked sites** (story 5.2) build on `WorldMap` and `map.json`.
+- The **whole-map view** (story 5.3) builds on `WorldMap`, `SiteRegistry` and guidance.
+- **Visited** sites look the same as active ones on the map. A small mark can come with the whole-map view.
