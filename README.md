@@ -66,7 +66,7 @@ Overworld, town round-trips, gate arrow, autosave/Continue, and adventure stub e
 
 Expect exit code **0** and `smoke_verify_hub: OK`.
 
-Combat targeting smoke (demon defeat + innocent non-harm):
+Combat targeting smoke (demon hit + defeat puff, innocent harmless react, both read without labels: reserved demon accents only on the demon sprite):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_combat.gd
