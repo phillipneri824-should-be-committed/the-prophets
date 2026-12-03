@@ -163,7 +163,7 @@ func _smoke_joppa_round_trip(save: Node) -> bool:
 		return false
 
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or player.global_position.distance_to(Vector2(320, 500)) > 24.0:
+	if player == null or player.global_position.distance_to(WorldMap.return_spawn("joppa")) > 24.0:
 		push_error(
 			"smoke_verify_hub: should return near Joppa marker (pos=%s)"
 			% player.global_position
@@ -210,7 +210,7 @@ func _smoke_jerusalem_round_trip(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
-	if player == null or player.global_position.distance_to(Vector2(1120, 350)) > 24.0:
+	if player == null or player.global_position.distance_to(WorldMap.return_spawn("jerusalem")) > 24.0:
 		push_error("smoke_verify_hub: should return near Jerusalem marker")
 		quit(1)
 		return false
@@ -239,8 +239,8 @@ func _smoke_continue_and_legacy(save: Node) -> bool:
 		return false
 
 	var autosave_path: String = save.get("AUTOSAVE_PATH")
-	# Legacy save: no scene_path and no world_units, so positions are in the old
-	# 1280x720 units (2x). Loading must scale them back to art-pixel units.
+	# Legacy save: no scene_path, no world_units and no overworld_map. Its position belongs to
+	# the old two-town overworld, so Continue must re-home the player at Joppa (story 5.1, R6).
 	var legacy := {
 		"player_x": (saved_pos.x + 20.0) * 2.0,
 		"player_y": saved_pos.y * 2.0,
@@ -263,11 +263,32 @@ func _smoke_continue_and_legacy(save: Node) -> bool:
 		quit(1)
 		return false
 	player = current_scene.get_node_or_null("Player") as CharacterBody2D
+	if player == null or player.global_position.distance_to(WorldMap.return_spawn("joppa")) > 1.0:
+		push_error("smoke_verify_hub: legacy overworld Continue should land at Joppa's safe spawn")
+		quit(1)
+		return false
+
+	# A current save whose position now falls in the sea loads on open ground nearby.
+	var wet := save.call("capture_payload", player) as Dictionary
+	var sea := WorldMap.site_position("joppa") + Vector2(-WorldMap.TILE * 6, 0)
+	if WorldMap.is_standable(sea):
+		push_error("smoke_verify_hub: expected the sea west of Joppa to be blocked")
+		quit(1)
+		return false
+	wet["player_x"] = sea.x
+	wet["player_y"] = sea.y
+	w = FileAccess.open(autosave_path, FileAccess.WRITE)
+	w.store_string(JSON.stringify(wet))
+	w = null
+	cont_err = await save.call("continue_from_autosave", player)
+	player = current_scene.get_node_or_null("Player") as CharacterBody2D
 	if (
-		player == null
-		or player.global_position.distance_to(saved_pos + Vector2(20.0, 0.0)) > 6.0
+		cont_err != ""
+		or player == null
+		or not WorldMap.is_standable(player.global_position)
+		or player.global_position.distance_to(sea) > WorldMap.TILE * 12
 	):
-		push_error("smoke_verify_hub: legacy Continue should apply in-place, migrated to art-pixel units")
+		push_error("smoke_verify_hub: a save in the sea should load on nearby open ground")
 		quit(1)
 		return false
 

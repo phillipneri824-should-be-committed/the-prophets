@@ -151,6 +151,13 @@ uv run tools/art/draw_prophets_terrain.py
 - The supply crate is Kenney art: a Tiny Dungeon chest (5,7) and a Tiny Town barrel (10,10).
 - The campfire uses warm yellows and orange only, never the demon ember red (§6).
 
+### Overworld (story 5.1)
+
+- `game/scripts/near_east_map.gd` paints the overworld's `Ground` and `Relief` TileMapLayers from the generated `game/data/near_east/` images. The layers are visual only, like the towns.
+- Blocking comes from the map data, not the TileSet: sea and coast, lakes, open desert (dunes) and mountains block, and the painter merges them into rectangles. Rivers are shallow water, so they are fords.
+- Site markers are 16 × 16 in-house frames (town, great city, port) from `tools/art/draw_map_markers.py`. Labels use the town labels' outline colour.
+- See `docs/world-map.md` for the scale, the warp and the TileSet gaps the map found.
+
 ## 9. Godot import preset
 
 For every PNG under `game/art/`:

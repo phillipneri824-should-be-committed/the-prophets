@@ -160,6 +160,7 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"scene_path": _resolve_scene_path(player),
 		"speed_blessing": _speed_blessing,
 		"world_units": WORLD_UNITS_VERSION,
+		"overworld_map": WorldMap.VERSION,
 	}
 
 
@@ -177,10 +178,24 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 		units_scale = LEGACY_UNITS_SCALE
 	_checkpoint_position = Vector2(float(data.checkpoint_x), float(data.checkpoint_y)) * units_scale
 	player.global_position = Vector2(float(data.player_x), float(data.player_y)) * units_scale
+	# The level may re-home positions its layout no longer allows (story 5.1: the new overworld).
+	var level := _level_for(player)
+	if level != null and level.has_method("adjust_loaded_position"):
+		player.global_position = level.call("adjust_loaded_position", player.global_position, data)
+		_checkpoint_position = level.call("adjust_loaded_position", _checkpoint_position, data)
 	player.velocity = Vector2.ZERO
 	_speed_blessing = bool(data.get("speed_blessing", false))
 	_sync_speed_blessing_to_player(player)
 	return true
+
+
+func _level_for(player: CharacterBody2D) -> Node:
+	var n: Node = player.get_parent()
+	while n != null:
+		if n.has_method("adjust_loaded_position"):
+			return n
+		n = n.get_parent()
+	return null
 
 
 func _write_json(path: String, data: Dictionary) -> bool:
