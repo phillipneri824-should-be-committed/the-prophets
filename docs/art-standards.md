@@ -10,6 +10,7 @@ Numbers marked **(calibration)** are a starting point that kids' playtests may c
 - **Demons are unmistakably non-human** (initiative C2). People and animals are never drawn like enemies.
 - **Scary-silly, never frightening.** No gore. Defeat is a puff, a fade or a squash.
 - **Original look.** Nothing that imitates another game's characters, art or style.
+- **Base style: Kenney Tiny** (story 4.2). The first-pass art uses Kenney's Tiny Town and Tiny Dungeon packs: flat colours, a 1 px dark outline, and little or no dithering. In-house art matches that style.
 
 ## 2. Grid, resolution and scaling
 
@@ -44,7 +45,7 @@ The frame is the PNG cell. The body is the visible pixels inside it. Anchor ever
 
 | Class | Frame (w × h) | Notes |
 |-------|---------------|-------|
-| Person (player, NPCs, innocents) | **16 × 24** (calibration) | Body about 12–14 px wide. The head takes a third of the height for chunky readability. |
+| Person (player, NPCs, innocents) | **16 × 16** (calibration) | Kenney Tiny scale. Body about 10–12 px wide, the head about half the height. Was 16 × 24 before 4.2 chose the pack. |
 | Animal, small (sheep, dog) | 16 × 16 | |
 | Animal, large (camel, donkey) | 24 × 24 or 32 × 24 | |
 | Demon | **24 × 24 to 32 × 32** | Deliberately larger and odd-shaped next to people. |
@@ -77,7 +78,8 @@ FPS values are calibration. Frame counts are the minimum. More frames are fine i
 
 ## 6. Palette
 
-- One shared master palette for the whole game. 32–48 colours is the target (calibration). Story 4.2 sets it from the chosen pack.
+- One shared master palette for the whole game: **the 46 colours of Kenney Tiny Town/Tiny Dungeon** plus **deep water `#12508A`**, an in-house addition. Read colours off the pack sheets. Add a new colour only with a note here.
+- Key colours: outline `#3F2631`; shallow water `#0099DB` and highlight `#75E3FF`; sand `#EAA56C`, light `#F7C282` and dark `#CF8254`; grass `#84C669`, `#65A556` and `#479F4A`; rock `#C0CBDC`, `#8B9BB4` and `#5A6988`.
 - **Reserved demon accents:** saturated magenta, acid green and ember orange-red glows are for demons only. People, animals and friendly props never use them.
 - Friendly people use warm, earthy robes and skin tones with readable contrast against sand and grass.
 - Every sprite has a 1 px darker outline, or enough edge contrast to separate it from the ground.
@@ -98,7 +100,32 @@ game/art/
 - Keep pack originals under `packs/`. Put the cuts or recolours the game uses into the class folders.
 - Godot resources (`SpriteFrames`, `TileSet`) sit next to their PNGs with matching names (`player.tres`, `terrain.tres`).
 
-## 8. Godot import preset
+## 8. Terrain TileSet
+
+`game/art/tiles/terrain/terrain.tres` is the one shared TileSet for the towns and the overworld. It has 16 × 16 tiles. Physics layer 0 collides on layer **1**, the same layer as the scenes' StaticBody2D walls. A String custom data layer `kind` names the in-house terrain.
+
+| Source id | Sheet | Contents |
+|-----------|-------|----------|
+| 0 | `kenney_tiny_town.png` | grass, dirt roads, trees, houses, fences, props |
+| 1 | `kenney_tiny_dungeon.png` | stone walls, floors, sandy floor, props |
+| 2 | `tiny_dungeon_extras.png` | wall joins (1 px spacing) |
+| 3 | `prophets_terrain.png` (in-house) | shallow and deep water, sand, dunes, hill, mountains, coast 9-slice and inner corners, rivers |
+
+Source ids are stable, because scenes paint with them. Add new sheets as new ids.
+
+Blocking: deep water, open sea and the water side of coast pieces, river channels, mountains, house and stone walls, fences, and tree trunks. Shallow water (fords), sand, grass, roads and hills are walkable. The collision tables live in `game/tools/build_terrain_tileset.gd`.
+
+Rebuild after changing a sheet or the tables:
+
+```powershell
+uv run tools/art/draw_prophets_terrain.py
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless --import
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://tools/build_terrain_tileset.gd
+```
+
+`smoke_verify_art.gd` checks the TileSet, collision and licenses.
+
+## 9. Godot import preset
 
 For every PNG under `game/art/`:
 
@@ -107,7 +134,7 @@ For every PNG under `game/art/`:
 - Compression: **Lossless**.
 - Fix alpha border: on.
 
-## 9. Licenses (asset whitelist)
+## 10. Licenses (asset whitelist)
 
 - **Allowed:** CC0 (preferred), and CC-BY 3.0/4.0 with attribution in `CREDITS.md`.
 - **Not allowed:** NC (non-commercial), ND (no-derivatives), "no redistribution" or "personal use only" terms, ripped or extracted game assets, or anything with unclear provenance.
@@ -116,7 +143,7 @@ For every PNG under `game/art/`:
 ### Adding a pack
 
 1. Get the user's OK on the pack and its license.
-2. Copy the originals into `game/art/packs/<pack_slug>/` with the license.
-3. Cut or recolour what the game uses into the class folders, following sections 3–6.
+2. Copy the originals into `game/art/packs/<pack_slug>/` with the license. If the download has no license file, write a `LICENSE.txt` recording the author, source URL, license and the date it was checked. `packs/` has a `.gdignore`, so Godot does not import the originals.
+3. Copy or cut what the game uses into the class folders, following sections 3–6 (terrain sheets go in `tiles/terrain/`, and get a new source id in section 8).
 4. Add the pack to `CREDITS.md`.
 5. Run every smoke suite.

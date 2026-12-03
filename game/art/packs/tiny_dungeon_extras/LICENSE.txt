@@ -1,0 +1,14 @@
+Tiny Dungeon Extras (Missing Walls Addon)
+
+Author:  trunksbomb
+Source:  https://opengameart.org/content/tiny-dungeon-extras-missing-walls-addon
+License: Creative Commons Zero (CC0 1.0 Universal)
+         http://creativecommons.org/publicdomain/zero/1.0/
+
+The source page links this license. The pack is built from pieces of Kenney's CC0 "Tiny
+Dungeon" (www.kenney.nl), with touch-ups so the walls join properly.
+
+File: dungeontiles_extra.png. 16x16 tiles with 1px spacing, 5 columns x 8 rows.
+
+No license file ships with the download. This file records the license stated on the source
+page (checked 2026-12-02).
