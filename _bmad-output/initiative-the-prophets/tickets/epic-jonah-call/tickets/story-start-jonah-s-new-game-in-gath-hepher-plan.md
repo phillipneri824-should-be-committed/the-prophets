@@ -3,7 +3,7 @@ title: "Start Jonah's new game in Gath-hepher"
 type: feature
 ticket: '1'
 created: '2026-12-03'
-status: built
+status: done
 baseline_revision: 'de09461c0f95993bba1c626bbd61968062c034fb'
 route: full
 route_source: pinned

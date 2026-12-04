@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storm staging — rough</title>
+<style>
+  :root {
+    --outline: #3F2631;
+    --water: #0099DB;
+    --water-deep: #12508A;
+    --sand: #EAA56C;
+    --sand-light: #F7C282;
+    --sand-dark: #CF8254;
+    --rock: #8B9BB4;
+    --rock-dark: #5A6988;
+    --rock-light: #C0CBDC;
+    --ember: #E84537;
+    --paper: #fff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #1b2426;
+    color: var(--paper);
+    font-family: "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  header, footer {
+    width: min(960px, 100%);
+    margin: 0 auto;
+    padding: 16px 16px 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0; line-height: 1.4; }
+  .note { color: #c9d4d6; font-size: 14px; }
+  .stage-wrap {
+    width: min(1320px, calc(100% - 32px));
+    margin: 16px auto 0;
+  }
+  .scaler {
+    height: 720px;
+    display: flex;
+    justify-content: center;
+  }
+  .canvas {
+    width: 640px;
+    height: 360px;
+    background: var(--water-deep);
+    border: 4px solid var(--outline);
+    position: relative;
+    overflow: hidden;
+    transform: scale(2);
+    transform-origin: top center;
+  }
+  @media (max-width: 700px) {
+    .scaler { height: 360px; }
+    .canvas { transform: none; }
+  }
+  .label {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    background: var(--paper);
+    color: var(--outline);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 6px;
+    z-index: 5;
+  }
+  .bubble {
+    position: absolute;
+    max-width: 230px;
+    background: var(--paper);
+    color: var(--outline);
+    border: 2px solid var(--outline);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+    z-index: 4;
+  }
+  .person, .imp, .fish, .crate, .ship, .hatch, .deck, .dock, .wave, .rail, .ladder, .dark {
+    position: absolute;
+  }
+  .person {
+    width: 18px;
+    height: 28px;
+    background: var(--sand);
+    border: 2px solid var(--outline);
+  }
+  .person::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--sand-light);
+    border: 2px solid var(--outline);
+    top: -10px;
+    left: 1px;
+  }
+  .person.sailor { background: var(--sand-dark); }
+  .person.flinch { transform: translateY(-3px) rotate(-8deg); }
+  .deck {
+    left: -20px;
+    right: -20px;
+    bottom: 36px;
+    height: 54px;
+    background: var(--sand-dark);
+    border-top: 3px solid var(--outline);
+    transform: rotate(-5deg);
+    transform-origin: left center;
+  }
+  .wave {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    background: var(--water);
+  }
+  .shadow {
+    left: 180px;
+    bottom: 70px;
+    width: 120px;
+    height: 18px;
+    background: var(--water-deep);
+    opacity: 0.55;
+    border-radius: 50%;
+  }
+  .crate {
+    width: 28px;
+    height: 28px;
+    background: var(--sand);
+    border: 2px solid var(--outline);
+    animation: wobble 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes wobble { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+  .ship {
+    width: 150px;
+    height: 46px;
+    background: var(--sand-dark);
+    border: 3px solid var(--outline);
+    border-radius: 0 0 24px 24px;
+  }
+  .dock {
+    background: var(--sand);
+    border: 3px solid var(--outline);
+  }
+  .water-top {
+    position: absolute;
+    inset: 0;
+    background: var(--water);
+  }
+  .hatch {
+    width: 36px;
+    height: 16px;
+    background: var(--outline);
+    border: 2px solid var(--sand-light);
+  }
+  .ladder {
+    width: 16px;
+    height: 90px;
+    border-left: 3px solid var(--outline);
+    border-right: 3px solid var(--outline);
+    background: repeating-linear-gradient(to bottom, transparent 0 10px, var(--outline) 10px 13px);
+  }
+  .imp {
+    width: 36px;
+    height: 28px;
+    background: #763B36;
+    border: 2px solid var(--outline);
+    border-radius: 40% 40% 46% 46%;
+  }
+  .imp::before, .imp::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 10px;
+    background: var(--ember);
+    top: -8px;
+    border: 2px solid var(--outline);
+  }
+  .imp::before { left: 4px; transform: rotate(-20deg); }
+  .imp::after { right: 4px; transform: rotate(20deg); }
+  .eye {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--paper);
+    border: 2px solid var(--outline);
+    border-radius: 50%;
+    left: 12px;
+    top: 6px;
+  }
+  .tail {
+    position: absolute;
+    width: 16px;
+    height: 6px;
+    background: var(--ember);
+    right: -14px;
+    bottom: 4px;
+    border: 2px solid var(--outline);
+  }
+  .fish {
+    width: 170px;
+    height: 70px;
+    background: var(--rock-dark);
+    border: 3px solid var(--outline);
+    border-radius: 50% 40% 40% 50%;
+  }
+  .mouth {
+    position: absolute;
+    width: 28px;
+    height: 36px;
+    background: var(--outline);
+    left: -8px;
+    top: 16px;
+    border-radius: 0 40% 40% 0;
+  }
+  .rail {
+    width: 8px;
+    height: 40px;
+    background: var(--outline);
+  }
+  .dark {
+    inset: 0;
+    background: var(--outline);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 16px;
+  }
+  .saved {
+    background: #262B44;
+    color: white;
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  footer { padding-bottom: 24px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .steps[hidden] { display: none; }
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    font-size: 16px;
+    background: var(--paper);
+    color: var(--outline);
+    border: 2px solid var(--paper);
+    cursor: pointer;
+  }
+  .caption { font-size: 16px; }
+  .steps button[aria-current="true"] { background: var(--sand); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rough staging</h1>
+  <p class="note">Not final art. Six places, in order. Arrow keys or the buttons move between them. On the fish, the inner buttons step through the four beats.</p>
+</header>
+<div class="stage-wrap">
+  <div class="scaler"><div class="canvas" id="canvas"></div></div>
+  <div class="row">
+    <button type="button" id="prev">Previous</button>
+    <button type="button" id="next">Next</button>
+    <p class="caption" id="caption"></p>
+  </div>
+  <div class="row steps" id="steps" hidden></div>
+</div>
+<footer>
+  <p class="note">Palette colours only. The imp is the only ember shape. Sailors are never targets.</p>
+</footer>
+<script>
+const frames = [
+  {
+    name: "1 · Dock",
+    caption: "Top-down Joppa. A sailor hails Jonah beside the ship. He boards either way.",
+    html: `
+      <div class="water-top"></div>
+      <div class="dock" style="left:40px;top:150px;width:360px;height:70px"></div>
+      <div class="ship" style="left:420px;top:162px"></div>
+      <div class="person" style="left:250px;top:168px"></div>
+      <div class="person sailor" style="left:310px;top:168px"></div>
+      <div class="bubble" style="left:300px;top:70px">This ship is bound for Tarshish. Coming aboard?</div>
+      <div class="label">Dock</div>`
+  },
+  {
+    name: "2 · Deck",
+    caption: "Side view. Jonah crosses to the sailors. The deck tilts, a wave shadow crosses, a crate wobbles.",
+    html: `
+      <div class="wave"></div>
+      <div class="deck"></div>
+      <div class="shadow"></div>
+      <div class="crate" style="left:300px;bottom:100px"></div>
+      <div class="person" style="left:80px;bottom:100px"></div>
+      <div class="person sailor" style="left:470px;bottom:108px"></div>
+      <div class="person sailor" style="left:510px;bottom:112px"></div>
+      <div class="label">Deck</div>`
+  },
+  {
+    name: "3 · Hatch",
+    caption: "He reaches the sailors. The hatch is where the devil went below.",
+    html: `
+      <div class="wave"></div>
+      <div class="deck"></div>
+      <div class="hatch" style="left:400px;bottom:78px"></div>
+      <div class="person" style="left:340px;bottom:108px"></div>
+      <div class="person sailor" style="left:460px;bottom:112px"></div>
+      <div class="person sailor" style="left:500px;bottom:116px"></div>
+      <div class="label">Hatch</div>`
+  },
+  {
+    name: "4 · Hold",
+    caption: "A short duel among the crates. The imp flashes when hit, then turns to smoke and vows.",
+    html: `
+      <div style="position:absolute;inset:0;background:#262B44"></div>
+      <div class="ladder" style="right:70px;bottom:40px"></div>
+      <div class="crate" style="left:80px;bottom:40px;animation:none"></div>
+      <div class="crate" style="left:120px;bottom:40px;animation:none"></div>
+      <div class="crate" style="left:200px;bottom:70px;animation:none"></div>
+      <div class="person" style="left:160px;bottom:80px"></div>
+      <div class="imp" style="left:360px;bottom:140px"><div class="eye"></div><div class="tail"></div></div>
+      <div class="bubble" style="left:300px;top:36px">I'll be back, with more of us. This ship is going down.</div>
+      <div class="label">Hold</div>`
+  },
+  {
+    name: "5 · Rail",
+    caption: "Back on deck. The sailors hold back. Jonah insists, then steps to the rail.",
+    html: `
+      <div class="wave"></div>
+      <div class="deck" style="transform:none"></div>
+      <div class="rail" style="right:48px;bottom:88px"></div>
+      <div class="person" style="left:430px;bottom:90px"></div>
+      <div class="person sailor" style="left:250px;bottom:90px"></div>
+      <div class="person sailor flinch" style="left:300px;bottom:90px"></div>
+      <div class="bubble" style="left:180px;top:70px">We can't throw you into the sea!</div>
+      <div class="label">Rail</div>`
+  }
+];
+
+const fishBeats = [
+  {
+    caption: "Beat 1. The sailors throw him.",
+    html: `
+      <div class="wave"></div>
+      <div class="deck" style="transform:none"></div>
+      <div class="person sailor" style="right:120px;bottom:100px"></div>
+      <div class="person" style="right:70px;bottom:130px;transform:rotate(30deg)"></div>
+      <div class="label">Fish · thrown</div>`
+  },
+  {
+    caption: "Beat 2. He hits the water.",
+    html: `
+      <div class="wave" style="height:160px"></div>
+      <div class="person" style="left:300px;bottom:40px"></div>
+      <div class="label">Fish · water</div>`
+  },
+  {
+    caption: "Beat 3. The fish rises and opens its mouth.",
+    html: `
+      <div class="wave" style="height:160px"></div>
+      <div class="person" style="left:250px;bottom:50px"></div>
+      <div class="fish" style="left:300px;bottom:40px"><div class="mouth"></div></div>
+      <div class="label">Fish · rises</div>`
+  },
+  {
+    caption: "Beat 4. The screen goes dark as he is swallowed. Saved. The inside of the fish is the next chapter.",
+    html: `
+      <div class="dark"><div class="saved">Saved</div></div>
+      <div class="label" style="background:#F7C282">Fish · dark</div>`
+  }
+];
+
+const canvas = document.getElementById("canvas");
+const caption = document.getElementById("caption");
+const steps = document.getElementById("steps");
+let index = 0;
+let beat = 0;
+
+function render() {
+  const onFish = index === frames.length;
+  steps.hidden = !onFish;
+  if (!onFish) {
+    const frame = frames[index];
+    canvas.innerHTML = frame.html;
+    caption.textContent = frame.name + " — " + frame.caption;
+    return;
+  }
+  canvas.innerHTML = fishBeats[beat].html;
+  caption.textContent = "6 · Fish — " + fishBeats[beat].caption;
+}
+
+function go(next) {
+  const max = frames.length;
+  index = Math.max(0, Math.min(max, index + next));
+  beat = 0;
+  render();
+}
+
+document.getElementById("prev").addEventListener("click", () => {
+  if (index === frames.length && beat > 0) { beat -= 1; render(); return; }
+  go(-1);
+});
+document.getElementById("next").addEventListener("click", () => {
+  if (index === frames.length && beat < fishBeats.length - 1) { beat += 1; render(); return; }
+  go(1);
+});
+
+fishBeats.forEach((_, i) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = String(i + 1);
+  button.addEventListener("click", () => { index = frames.length; beat = i; render(); });
+  steps.appendChild(button);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight" || event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    document.getElementById("next").click();
+  }
+  if (event.key === "ArrowLeft") document.getElementById("prev").click();
+});
+
+const observer = new MutationObserver(() => {
+  [...steps.children].forEach((button, i) => {
+    button.setAttribute("aria-current", index === frames.length && i === beat ? "true" : "false");
+  });
+});
+observer.observe(canvas, { childList: true });
+render();
+</script>
+</body>
+</html>
