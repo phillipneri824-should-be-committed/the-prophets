@@ -2,7 +2,7 @@ extends Node2D
 
 ## The squashed Near East overworld (story 5.1). World/Map paints the terrain from
 ## res://data/near_east and builds every site from the registry, res://data/sites.json (story 5.2):
-## active sites get a portal, locked ones a "not yet" bubble. The gate arrow follows guidance's
+## every site gets a portal, and none is ever locked (story 5.4). The gate arrow follows guidance's
 ## active gate (SaveGame.active_gate_id). The map key opens WholeMapView (story 5.3).
 ## See WorldMap, SiteRegistry and docs/world-map.md.
 ## Top-down plane: the player walks eight directions (see player.gd top_down).
