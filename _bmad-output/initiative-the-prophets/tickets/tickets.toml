@@ -28,7 +28,7 @@ after = [{ epic = 2, needs = "top-down overworld and hub town scenes to dress" }
 id = 5
 slug = "epic-near-east-map"
 title = "Squashed-scale Near East overworld"
-description = "The overworld becomes a TileMap-painted, squashed-scale ancient Near East (Egypt to Mesopotamia) with true relative geography, Jonah's sites active, other prophets' cities labeled and locked, and a whole-map view."
+description = "The overworld becomes a TileMap-painted, squashed-scale ancient Near East (Egypt to Mesopotamia) with true relative geography, Jonah's sites active, every site enterable at any time (blank default where nothing is built yet), and a whole-map view."
 covers = ["R7", "R2", "R4"]
 after = [
   { epic = 2, needs = "top-down overworld, portals, gate arrow, overworld autosave" },
@@ -72,7 +72,7 @@ after = [
 id = 9
 slug = "epic-jonah-road-to-nineveh"
 title = "Jonah: road to Nineveh"
-description = "Jonah lands on the coast, Nineveh unlocks, and he walks the long road there. On the way he can help a traveler or walk past."
+description = "Jonah lands on the coast, Nineveh's story opens, and he walks the long road there. On the way he can help a traveler or walk past."
 covers = ["R1", "R5", "R7"]
 after = [
   { epic = 8, needs = "Jonah landed on the coast as the fish chapter's hand-off" },

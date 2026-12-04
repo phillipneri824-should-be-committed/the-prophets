@@ -4,7 +4,7 @@ type: story
 title: "Start Jonah's new game in Gath-hepher"
 parent: epic-jonah-call
 covers: [R1, R2]
-after: []
+after: ["5.4"]
 refined: true
 hitl: false
 risk: high
@@ -48,31 +48,26 @@ This is the front door and the save shape every later story builds on: the call 
    **When** the player saves to a named slot, or quits, and later loads that slot or picks Continue
    **Then** the same prophet, chapter, story flags, stored replies and guidance come back, and the slot label and Continue name them ("Jonah · The call")
 
-6. **Story progress sets site states** (R2)
-   **Given** campaign progress that sets a site's state (test data in the smoke)
-   **When** the overworld is shown, and again after save and Continue
-   **Then** that site shows the state campaign progress set, not the registry default
-
-7. **New game over a save** (R2)
+6. **New game over a save** (R2)
    **Given** a Continue save exists
    **When** the player picks New game and then Jonah
    **Then** the game asks "Start a new game? Your Continue save will be replaced. Saves in your slots are kept." with No selected
    **And** No returns to the menu with the save untouched; Yes starts Jonah's new game and the named slots are still there
 
-8. **Saves that can't be read or are old** (R2)
+7. **Saves that can't be read or are old** (R2)
    **Given** a Continue save that can't be read
    **When** the player picks Continue
    **Then** "That save couldn't be loaded." shows on the title screen and New game still works
    **And** given a save from before this epic, Continue loads it into its saved scene with Jonah's story not started and the arrow pointing to Gath-hepher
 
-9. **Autosave failure** (R2)
+8. **Autosave failure** (R2)
    **Given** the autosave can't be written
    **When** the chapter-start autosave runs
    **Then** "Couldn't save" shows in the same spot and play goes on
 
 ## Boundaries
 
-- Must not change: Joppa, Jerusalem and the overworld keep their portals, odd job, upgrade, map view, locked-site "not yet" lines and named-slot saves (epic C4).
+- Must not change: Joppa, Jerusalem and the overworld keep their portals, odd job, upgrade, map view, every site's map entry (story 5.4) and named-slot saves (epic C4).
 - Must not change: the hub conversation box; story 2 replaces it.
 - No story scene yet: Gath-hepher is walkable and quiet; the call is story 3.
 - The pause menu still opens with Esc in towns and on the map, and its five named slots keep working.
@@ -91,6 +86,6 @@ This is the front door and the save shape every later story builds on: the call 
 ## Notes
 
 - Decision: 2026-12-03 — The title tagline is "walk with the called" for now (the mockup shows the old "stories you can walk into"); prophet cards keep the chapter count.
-- Assumption: Gath-hepher's registry default becomes active so it is enterable from the map; no site changes state through play in this epic, so criterion 6 is proven with test registry data in a smoke.
+- Decision: 2026-12-03 — No site is ever locked (initiative C7). Gath-hepher is enterable because every site is (story 5.4); this story replaces its blank default with the real town.
 - Decision: 2026-12-03 — The boot scene moves from the overworld to the title screen (epic R1).
 - Risk high: it changes the boot flow and the save format every later beat relies on. Extra check: load a save written by the current develop build and confirm it lands where it was saved.

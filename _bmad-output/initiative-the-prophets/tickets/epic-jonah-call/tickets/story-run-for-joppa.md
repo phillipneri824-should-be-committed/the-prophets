@@ -48,7 +48,7 @@ It closes the call: the remembered choice (R5) is proven here, and Jonah in flig
 ## Boundaries
 
 - Must not change: Joppa's content and the ship (epic-jonah-storm owns everything after Joppa).
-- Nineveh stays locked.
+- Nineveh's story doesn't start; it stays in its before-the-story state.
 - Must not change: the call scene from story 3 and the hub conversations from story 2.
 
 ## References

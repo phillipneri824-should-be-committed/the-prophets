@@ -18,7 +18,7 @@ refined: true
 
 ## Description
 
-The fourth beat of Jonah's campaign and the payoff of the Near East map. Jonah lands on the coast, Nineveh unlocks, and he walks the long road north around the desert to reach it. On the way, a traveler needs help. Helping costs something now and pays off in Nineveh, which epic-jonah-tutorial builds. It starts from the fish's hand-off (Jonah on the coast).
+The fourth beat of Jonah's campaign and the payoff of the Near East map. Jonah lands on the coast, Nineveh's story opens, and he walks the long road north around the desert to reach it. On the way, a traveler needs help. Helping costs something now and pays off in Nineveh, which epic-jonah-tutorial builds. It starts from the fish's hand-off (Jonah on the coast).
 
 ## Outcome
 
@@ -26,7 +26,7 @@ A child feels the distance from the sea to Nineveh by walking it, and chooses fo
 
 ## Requirements
 
-- **R1 (parent R7) — Road to Nineveh:** After Jonah lands, Nineveh unlocks and the guidance arrow points to it. The player walks the overworld to Nineveh; there is no cut or fast travel. Met when Nineveh unlocks and can be reached on foot with the arrow pointing to it the whole way.
+- **R1 (parent R7) — Road to Nineveh:** After Jonah lands, Nineveh's story opens and the guidance arrow points to it. Nineveh was always enterable (initiative C7), in a before-the-story state until now. The player walks the overworld to Nineveh; there is no cut or fast travel. Met when Nineveh's story opens and Nineveh can be reached on foot with the arrow pointing to it the whole way.
 - **R2 (parent R5) — Roadside mercy, the choice:** On the road to Nineveh, an optional traveler needs help. Helping costs the player something now (a detour or an item), and the campaign remembers that Jonah helped. Walking past is framed as a missed bonus. No guilt text, no karma meter. Met when both choices reach Nineveh and the save records which one was made.
 
 ## Constraints
@@ -57,4 +57,5 @@ A child feels the distance from the sea to Nineveh by walking it, and chooses fo
 ## Notes
 
 - Decision: 2026-12-03 — Split out of the Jonah tutorial epic as its own beat epic.
+- Decision: 2026-12-03 — No site is ever locked (initiative C7): Nineveh is always enterable, and this beat opens Nineveh's story rather than unlocking the site.
 - Decision: 2026-12-03 — Draft story cut, to be confirmed when this epic is sliced: walk the road to Nineveh · help or pass the traveler.
