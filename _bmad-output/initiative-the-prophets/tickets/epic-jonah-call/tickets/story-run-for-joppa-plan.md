@@ -3,7 +3,7 @@ title: "Run for Joppa"
 type: feature
 ticket: '4'
 created: '2026-12-04'
-status: built
+status: done
 baseline_revision: '44cd39c95bf86a299ca3a0b1ef4dc090b23855f1'
 route: full
 route_source: auto

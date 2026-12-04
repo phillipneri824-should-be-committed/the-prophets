@@ -3,7 +3,7 @@ title: 'Talk in speaker bubbles'
 type: feature
 ticket: '2'
 created: '2026-12-03'
-status: built
+status: done
 baseline_revision: 'c354f3c724894ce380d6eb64ac101ffcd5eaa233'
 route: full
 route_source: auto

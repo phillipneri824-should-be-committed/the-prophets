@@ -3,7 +3,7 @@ title: "Hear God's call in Gath-hepher"
 type: feature
 ticket: '3'
 created: '2026-12-04'
-status: built
+status: done
 baseline_revision: '9491ae62438965a5c7a09a869f0ef140e3bc33b4'
 route: full
 route_source: pinned
