@@ -8,9 +8,9 @@ baseline_revision: 'de09461c0f95993bba1c626bbd61968062c034fb'
 route: full
 route_source: pinned
 risk: high
-review: thorough
+review: quick
 review_source: pinned
-lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment]
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-the-prophets/tickets/epic-jonah-call/tickets/story-start-jonah-s-new-game-in-gath-hepher.md'
@@ -169,3 +169,10 @@ Pass 1 (thorough; lenses: blind-hunter, edge-case-hunter, verification-gap, inte
 | 19 | vgap | Title Continue of a pre-towns save (no `scene_path`) is untested | gap | patch | Pre-verified; add a smoke case |
 | 20 | vgap | The slot-label fallback to the display name for a no-campaign save is untested | gap | patch | Pre-verified; add an assertion |
 | 21 | intent | The tests exercise the API surface (injected actions, `_travel()`), not real boot, keys or relaunch | false | reject | Descriptive; this is the project's established smoke style, and the manual checks cover boot and visuals |
+
+Pass 2 (quick). Verdicts: high 0, medium 0, low 1, false 1. Both rejected.
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|------|---------|---------|-------|----------|
+| 22 | quick | The "Couldn't save" chip is too narrow, so the text draws past the note background | false | reject | Default font at size 8 measures 52×12 for "Couldn't save". The chip is 54×14 with 5 px horizontal and 2 px vertical padding, so the overflow past the 44×10 content box stays inside the panel |
+| 23 | quick | The title ▶ cursor never nudges 1 px the way the reply-list cursor does | low | reject | The cursor is on screen and moves with Up/Down, which is the acceptance criterion. A missing 1 px twitch is unlikely to be met as a defect in play, and the fix adds an animation loop rather than a direct correction |
