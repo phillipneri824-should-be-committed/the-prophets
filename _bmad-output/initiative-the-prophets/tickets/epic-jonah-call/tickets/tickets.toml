@@ -1,0 +1,53 @@
+# Jonah: the call — stories in build order (one lane: each builds on the one before)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Start Jonah's new game in Gath-hepher"
+description = "The game boots to a title screen; New game and Jonah open Gath-hepher, now an enterable home town, with campaign progress saved and a chapter-start autosave. Continue names the saved prophet and chapter, and saves from before this epic still load."
+verify = "Boot to the title screen, start Jonah's new game, see Gath-hepher and 'Saved'; quit and Continue shows 'Jonah · The call' and returns there; Gath-hepher enters from the map; an old save loads with the arrow on Gath-hepher; the existing smokes pass."
+covers = ["R1", "R2"]
+after = ["5.4"]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/mockups/title-and-select.html"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Talk in speaker bubbles"
+description = "Every conversation in the game, hub NPCs, odd job and upgrade included, uses the speaker bubble and reply list in place of the old conversation box. A picked reply is stored in campaign progress."
+verify = "Talk to NPCs in Joppa and Jerusalem and see bubbles over their heads with the pace controls; finish the odd job and the upgrade through the reply list; end chats with 'Shalom and farewell' and by walking away; the dialogue, odd-job and upgrade smokes pass."
+covers = ["R3", "R5"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#voice-and-tone", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/mockups/call-scene.html"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Hear God's call in Gath-hepher"
+description = "Jonah's new game plays the call as an in-world story scene: the neighbour's greeting, emotes, the light and God's words in the heaven balloon, ending in Jonah's reply list. The user approves the paraphrased call and Jonah's replies."
+verify = "Start Jonah's new game and watch the call: movement locks, lines can be sped through but not skipped, God speaks in the heaven balloon with no figure, and a reply is picked; pausing freezes the line, and quitting mid-scene replays it on Continue."
+covers = ["R3", "R4", "R5"]
+after = [2]
+hitl = true
+risk = "high"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#voice-and-tone", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#accessibility", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/mockups/call-scene.html"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Run for Joppa"
+description = "After his reply, Jonah walks west and the neighbour reacts to what he said; stepping onto the map clears the chapter with an autosave and the arrow points to Joppa. The reply still shapes the neighbour's line after quitting and Continue."
+verify = "Play the call with each reply: the neighbour's reaction differs, Jonah leaves west, 'Saved' shows on the map and the arrow points to Joppa; quit, Continue, walk back into Gath-hepher and the neighbour's line still matches the reply; the call does not replay."
+covers = ["R1", "R2", "R5"]
+after = [3]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/mockups/call-scene.html"]
+refine = true

@@ -39,6 +39,7 @@ Children (~6–12) and sitting-with parents get a stress-free adventure they wan
 - **C4 — Scripture text:** No on-screen copyrighted Bible translation until licensing is settled (public-domain or paraphrase until then). (brief Scope; forge Weak points)
 - **C5 — Defer until Jonah playfeel:** Full prophet roster, later campaign lengths, and exact mercy economy numbers wait on a playable demo and real kids playtest. (brief Scope; forge Weak points)
 - **C6 — Pilgrimage map in; sandbox RPG out:** Guided Biblical overworld is in-scope. Free-roam open-world sandbox, skill trees, theorycrafting, and turn-based RPG combat remain out. (party 2026-12-01)
+- **C7 — Every map site always open:** No overworld site is ever locked; any player can enter any site at any time. What happens there may depend on a prophet's progress, and a site with no content yet opens a blank default place. (user 2026-12-03)
 
 ## Done when
 
@@ -77,4 +78,5 @@ Children (~6–12) and sitting-with parents get a stress-free adventure they wan
 - Decision: 2026-12-02 — Hub epic replan: overworld and hub towns are true top-down 2D maps (8-dir WASD; FF/Shining Force weight); adventure chapters remain side-scroller. Jumping on map/town undecided.
 - Decision: 2026-12-02 — After the hub playtest ("so far, so good"), two epics are added ahead of Jonah, in build order: **epic-art-standards** (chunky pixel-art standards, pixel-perfect render, licensed-pack pipeline, first art pass; first pass uses free CC0/CC-BY packs with licenses in the repo) and **epic-near-east-map** (squashed-scale overworld covering the whole Near East from Egypt to Mesopotamia, true relative geography; Jonah sites active, other prophets' cities labeled and locked). Jonah now waits on both.
 - Decision: 2026-12-03 — Jonah is split into beat epics, in build order: **epic-jonah-call** (opening; owns how story scenes look and play, conversation choices, campaign progress and chapter autosaves) → **epic-jonah-storm** → **epic-jonah-great-fish** → **epic-jonah-road-to-nineveh** → **epic-jonah-tutorial** (Nineveh finale, epilogue, full playthrough and kids playtest). Reason: the user prefers small stories and expects requirements to change between beats.
+- Decision: 2026-12-03 — No overworld site is ever locked (C7). This supersedes "other prophets' cities labeled and locked" (2026-12-02) and Nineveh "unlocking". epic-near-east-map gets a follow-up story that opens every site; epic-jonah-call and epic-jonah-road-to-nineveh are reworded.
 - Decision: 2026-12-03 — Optional overworld encounters (R7 "spice") get their own thin epic, **epic-overworld-encounters**, placed after the Jonah epics. Jonah ships without them.

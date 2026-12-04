@@ -18,7 +18,7 @@ refined: true
 
 ## Description
 
-Grow the two-town calibration map into the world of the game: one squashed-scale top-down map of the ancient Near East, from Egypt and the Nile to Mesopotamia. The great seas, rivers, mountains and deserts and the major towns sit in roughly true relative positions, so walking the map teaches the lay of the land. Jonah's sites are active. Other prophets' cities appear as labeled, locked sites, so the map already holds future campaigns.
+Grow the two-town calibration map into the world of the game: one squashed-scale top-down map of the ancient Near East, from Egypt and the Nile to Mesopotamia. The great seas, rivers, mountains and deserts and the major towns sit in roughly true relative positions, so walking the map teaches the lay of the land. Jonah's sites are active. Other prophets' cities appear as labeled sites that open a blank default place until their stories are built, so the map already holds future campaigns.
 
 ## Outcome
 
@@ -32,7 +32,7 @@ A child walking from Joppa to Nineveh feels the shape of the world: the sea at t
   - Major sites: Tyre, Sidon, Damascus, Samaria, Bethel, Jericho, Hebron, Beersheba, Gaza, Memphis (Egypt), Babylon.
 
   Each sits where it belongs relative to the coast, rivers and the others.
-- **R3 (parent R7, R2) — Active vs locked sites:** A data-driven site registry marks each site active, locked or visited. Active sites are enterable (Joppa and Jerusalem today). Locked sites show their name and a friendly "not yet" when approached, never a dead end or an error. The gate arrow follows the registry's active gate.
+- **R3 (parent R7, R2; initiative C7) — Every site open, from a registry:** A data-driven site registry lists every site and marks it active or visited, never locked. Every site can be entered at any time. A site with no content yet opens a blank default place with its name and a way back to the map, never a dead end or an error. The gate arrow follows the registry's active gate.
 - **R4 (parent R7) — Squashed travel time:** Crossing the land of Israel takes well under a minute of walking. Joppa to Nineveh takes a few minutes at most. Exact numbers are a playtest calibration recorded in the map doc. Impassable terrain (deep sea, high mountains, open desert) shapes the routes the way real geography did.
 - **R5 (parent R7) — Map reading:** The player can open a whole-map view that shows "you are here", labels and the active gate, so the map teaches the lay of the land through play (no quiz).
 - **R6 (parent R4) — Saves still stress-free:** Overworld autosave and Continue work anywhere on the larger map. Visited-site state persists, and older saves still load.
@@ -47,7 +47,7 @@ A child walking from Joppa to Nineveh feels the shape of the world: the sea at t
 ## Done when
 
 - The overworld is the full Near East map, painted with standards tiles, with R1 geography and R2 sites in correct relative positions, labeled.
-- Joppa and Jerusalem are enterable from the new map and all hub smoke suites pass. Locked sites respond with "not yet". The gate arrow follows the registry.
+- Joppa and Jerusalem are enterable from the new map and all hub smoke suites pass. Every other site can be entered and opens its blank default place. The gate arrow follows the registry.
 - Joppa → Jerusalem and Joppa → Nineveh walk times meet the R4 calibration and are recorded.
 - A whole-map view with "you are here" opens and closes without breaking play. Saves and Continue work across the map.
 
@@ -66,6 +66,7 @@ A child walking from Joppa to Nineveh feels the shape of the world: the sea at t
 ## Notes
 
 - Decision: 2026-12-02 — The map covers the whole Near East (Egypt to Mesopotamia), not only Jonah's region. Non-Jonah sites are labeled and locked.
+- Decision: 2026-12-03 — No site is ever locked (initiative C7, the user's rule). This supersedes the line above. Story 2 (built, in review) shipped locked sites, so story 4 "Every site can be entered" opens them all; Jonah story 6.1 waits on it.
 - Decision: 2026-12-02 — The map is built after the art standards and the licensed TileSet (4.2) and before the Jonah tutorial epic.
 - Assumption: Map scale is about 1 tile ≈ 4–6 km near Israel. The east may compress further, with roads, so Mesopotamia stays minutes away. Recorded in the map doc and tuned by playtest.
 - Open question: Tarshish is shown only as a sea edge or sign toward the far west, not as a placed site. Revisit when the Jonah epic designs the ship beat.
