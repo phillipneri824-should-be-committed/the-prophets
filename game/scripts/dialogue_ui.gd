@@ -37,6 +37,8 @@ var _guard_left := 0.0
 var _default_speaker: Node2D = null
 var _line_speaker: Node2D = null
 var _locked_player: Node = null
+## add_farewell for the chat open now (open_dialogue's options may turn it off, story 6.3).
+var _farewell := true
 
 
 func _ready() -> void:
@@ -48,8 +50,9 @@ func is_open() -> bool:
 
 
 ## Open a chat. default_speaker is the speaking Node2D (the NPC) or just a name; the bubble
-## anchors on the node, and on Jonah when there is none.
-func open_dialogue(tree: Dictionary, default_speaker: Variant = null) -> void:
+## anchors on the node, and on Jonah when there is none. options: {"farewell": false} leaves
+## "Shalom and farewell" off this chat (story scenes, 6.3).
+func open_dialogue(tree: Dictionary, default_speaker: Variant = null, options: Dictionary = {}) -> void:
 	if tree.is_empty():
 		push_error("DialogueUI: empty tree")
 		return
@@ -58,6 +61,7 @@ func open_dialogue(tree: Dictionary, default_speaker: Variant = null) -> void:
 		push_error("DialogueUI: invalid start node")
 		return
 	_tree = tree.duplicate(true)
+	_farewell = bool(options.get("farewell", add_farewell))
 	_default_speaker = default_speaker as Node2D if default_speaker is Node2D else null
 	_open = true
 	visible = true
@@ -194,7 +198,12 @@ func _show_node(node_id: String) -> void:
 	_replies = _replies_for(node_id, choices)
 	_line_speaker = _speaker_for(node)
 	_reply_bubble.call("hide_bubble")
-	_line_bubble.call("show_line", DialogueTreeLoader.text_for(node))
+	var text := DialogueTreeLoader.text_for(node)
+	# No line: straight to the replies, input guard and all (a story scene's "ask", 6.3).
+	if text.is_empty() and not _replies.is_empty():
+		_show_replies()
+		return
+	_line_bubble.call("show_line", text)
 	_phase = Phase.TYPING if bool(_line_bubble.call("is_typing")) else Phase.LINE_DONE
 	_place_bubbles()
 
@@ -205,11 +214,11 @@ func _replies_for(node_id: String, choices: Array) -> Array[Dictionary]:
 		if typeof(choice) != TYPE_DICTIONARY:
 			continue
 		out.append(choice)
-	var own_max := MAX_OWN_REPLIES if add_farewell else MAX_REPLIES
+	var own_max := MAX_OWN_REPLIES if _farewell else MAX_REPLIES
 	if out.size() > own_max:
 		push_error("DialogueUI: node %s has %d replies; showing the first %d" % [node_id, out.size(), own_max])
 		out.resize(own_max)
-	if add_farewell:
+	if _farewell:
 		out.append({"label": FAREWELL_LABEL, "next": DialogueTreeLoader.END_ID})
 	return out
 

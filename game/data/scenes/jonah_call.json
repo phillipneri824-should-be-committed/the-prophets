@@ -1,0 +1,23 @@
+{
+	"id": "jonah_call",
+	"prophet": "jonah",
+	"chapter": "the_call",
+	"played_flag": "heard_call",
+	"actors": {"neighbour": "World/Neighbour"},
+	"steps": [
+		{"face": "jonah", "dir": "right"},
+		{"say": "neighbour", "text": "Morning, Jonah! Fine day in Gath-hepher."},
+		{"say": "jonah", "text": "It is! Not a cloud in the sky."},
+		{"face": "jonah", "dir": "up"},
+		{"emote": "jonah", "mark": "!"},
+		{"light": "in"},
+		{"heaven": "Jonah, son of Amittai."},
+		{"heaven": "Get up and go to Nineveh, that great city. Tell them I have seen the wrong they do."},
+		{"emote": "jonah", "mark": "?"},
+		{"light": "out"},
+		{"ask": "jonah", "remember": "call_reply", "replies": [
+			{"id": "enemies", "label": "Nineveh? But they're our enemies!"},
+			{"id": "silent", "label": "…"}
+		]}
+	]
+}

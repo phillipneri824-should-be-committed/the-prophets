@@ -44,6 +44,9 @@ var _chapter_start_save_pending: bool = false
 var _autosave_write_path: String = AUTOSAVE_PATH
 ## Autosaves written this run (smokes check a new game writes exactly one).
 var _autosave_writes: int = 0
+## True while a story scene plays (story 6.3): the window-close autosave writes nothing then, so a
+## half-played scene is never saved and Continue replays it from its start.
+var _story_scene_active: bool = false
 
 ## Shown on the title screen when Continue's save can't be used.
 const CONTINUE_ERROR := "That save couldn't be loaded."
@@ -58,6 +61,9 @@ signal guidance_changed
 signal save_noted(ok: bool)
 ## Emitted when Continue from the title fails, so a title screen still on screen can say so.
 signal continue_failed(message: String)
+## Emitted at the end of apply_payload (Continue, slot load), so a town's story trigger checks again
+## whether its scene should play for the campaign just loaded (story 6.3).
+signal payload_applied
 
 
 func _ready() -> void:
@@ -388,6 +394,7 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 	# Story 6.1 key; older saves have none: no story started.
 	_campaign = Campaign.from_save(data.get("campaign", {}))
 	guidance_changed.emit()
+	payload_applied.emit()
 	return true
 
 
@@ -541,7 +548,19 @@ func _ensure_scene_for_payload(data: Dictionary, player: CharacterBody2D) -> Str
 
 
 
+## Story scenes (6.3) mark themselves active while they play.
+func set_story_scene_active(active: bool) -> void:
+	_story_scene_active = active
+
+
+func is_story_scene_active() -> bool:
+	return _story_scene_active
+
+
+## The window-close autosave. Writes nothing while a story scene plays (story 6.3).
 func autosave_from_scene() -> bool:
+	if _story_scene_active:
+		return false
 	var player := _player_from_tree()
 	if player == null:
 		return false

@@ -91,6 +91,14 @@ Remembered replies (a reply marked `remember` is stored in campaign progress onl
 
 Expect exit code **0** and `smoke_verify_bubble_replies: OK`.
 
+Story scenes and God's call in Gath-hepher (Jonah locked, one step per press, no skip, Esc freezes the scene, nothing saved mid-scene, Continue or Load mid-scene replays it, the reply stored at the end, a played call never replays):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_story_scene.gd
+```
+
+Expect exit code **0** and `smoke_verify_story_scene: OK`. It borrows save slot 5 and puts it back.
+
 Hub odd-job (accept, complete, abandon, no re-accept):
 
 ```powershell
