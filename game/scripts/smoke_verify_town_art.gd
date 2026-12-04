@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless smoke (story 4.4): Joppa and Jerusalem are dressed with the shared TileSet and the
+## Headless smoke (story 4.4; Gath-hepher since 6.1): the towns are dressed with the shared TileSet and the
 ## in-house props; the two towns differ through town_id; Harbor Friend has an idle sprite and the
 ## harmless react; the campfire flame animates; the town pattern's colliders are still in place.
 ## Run: Godot_console.exe --path game --headless -s res://scripts/smoke_verify_town_art.gd
@@ -8,7 +8,10 @@ extends SceneTree
 const TOWNS := {
 	"res://scenes/town_joppa.tscn": "joppa",
 	"res://scenes/town_jerusalem.tscn": "jerusalem",
+	"res://scenes/town_gath_hepher.tscn": "gath_hepher",
 }
+## Quiet towns (story 6.1): the hub layout without Harbor Friend or the east adventure exit.
+const QUIET := ["res://scenes/town_gath_hepher.tscn"]
 const PROPHETS := 3
 const COBBLES := Vector2i(6, 1)
 ## Colliders the hub pattern relies on (C4): node path -> collision shape size.
@@ -43,6 +46,10 @@ func _run():
 		var ground := town.get_node("Tiles/Ground") as TileMapLayer
 		street[path] = ground.get_cell_atlas_coords(Vector2i(10, 15)) if ground.get_cell_source_id(Vector2i(10, 15)) == PROPHETS else Vector2i(-1, -1)
 		tents[path] = (town.get_node("World/TentA/Sprite") as Sprite2D).region_rect
+		if path in QUIET:
+			if town.get_node_or_null("World/HarborFriend") != null or town.get_node_or_null("World/ExitLandmark") != null:
+				return _fail("%s: a quiet town has no Harbor Friend or adventure exit" % path)
+			continue
 		if not await _check_harbor_friend(town, path):
 			return
 
@@ -76,13 +83,15 @@ func _check_town(town: Node, path: String) -> bool:
 		return _fail("%s: placeholder ColorRect left at %s" % [path, town.get_path_to(node)])
 	for p in ["World/TentA/Sprite", "World/TentB/Sprite", "World/TentC/Sprite",
 			"World/SupplyCrate/Chest", "World/SupplyCrate/Barrel",
-			"World/ExitLandmark/Gate", "World/OverworldLandmark/Gate"]:
+			"World/OverworldLandmark/Gate"]:
 		if not town.get_node_or_null(p) is Sprite2D:
 			return _fail("%s: %s should be a Sprite2D" % [path, p])
 	var flame := town.get_node_or_null("World/Campfire/Flame") as AnimatedSprite2D
 	if flame == null or not flame.is_playing() or flame.sprite_frames.get_frame_count(&"default") < 3:
 		return _fail("%s: campfire flame should animate (3+ frames)" % path)
 
+	if not (path in QUIET) and not town.get_node_or_null("World/ExitLandmark/Gate") is Sprite2D:
+		return _fail("%s: World/ExitLandmark/Gate should be a Sprite2D" % path)
 	for body_path in COLLIDERS:
 		var shape := town.get_node_or_null("%s/CollisionShape2D" % body_path) as CollisionShape2D
 		var rect := shape.shape as RectangleShape2D if shape != null else null

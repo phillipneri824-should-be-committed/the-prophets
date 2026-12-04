@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/near_east_map.gd" id="6_map"]
 [ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="7_terrain"]
 [ext_resource type="Script" path="res://scripts/whole_map_view.gd" id="8_mapview"]
+[ext_resource type="PackedScene" path="res://scenes/save_note.tscn" id="9_note"]
 
 [node name="Overworld" type="Node2D"]
 script = ExtResource("2_ow")
@@ -31,6 +32,8 @@ position = Vector2(1664.0, 3724.0)
 top_down = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="SaveNote" parent="." instance=ExtResource("9_note")]
 
 [node name="GateArrowHud" type="CanvasLayer" parent="."]
 script = ExtResource("5_arrow")

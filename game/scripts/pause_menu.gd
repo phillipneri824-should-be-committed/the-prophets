@@ -117,7 +117,10 @@ func _refresh_slot_labels() -> void:
 		var label: Label = get_node_or_null("MenuPanel/Margin/VBox/SlotRow%d/SlotLabel" % i) as Label
 		if label == null:
 			continue
-		var name_part := SaveGame.slot_display_name(i)
+		# A save with a started story names its prophet and chapter ("Jonah · The call", story 6.1).
+		var name_part := SaveGame.slot_campaign_label(i)
+		if name_part.is_empty():
+			name_part = SaveGame.slot_display_name(i)
 		if name_part.is_empty():
 			label.text = "Slot %d" % (i + 1)
 		else:

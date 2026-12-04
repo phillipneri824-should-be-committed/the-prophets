@@ -61,8 +61,8 @@ func _check_open_close(save: Node) -> bool:
 	if not bounds.has_point(here):
 		return _fail("you-are-here is off the map")
 	var gate: Vector2 = view.call("gate_point")
-	if gate.distance_to(view.call("map_point", WorldMap.site_position("jerusalem"))) > 0.5:
-		return _fail("active gate ring should sit on Jerusalem")
+	if gate.distance_to(view.call("map_point", WorldMap.site_position("gath_hepher"))) > 0.5:
+		return _fail("active gate ring should sit on Gath-hepher")
 	var boxes: Array[Rect2] = []
 	for id in SiteRegistry.ids():
 		var sid := str(id)

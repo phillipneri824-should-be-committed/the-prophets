@@ -34,10 +34,30 @@ var _active_gate_override: String = ""
 ## by Continue / slot load before the scene change, so the shared blank place can name itself and
 ## find its return spawn. Saved as "site_id".
 var _current_site: String = ""
+## Campaign progress (story 6.1): see Campaign for the shape. Empty = no story started (old saves).
+## Saved as "campaign".
+var _campaign: Dictionary = {}
+## Set by start_new_campaign: the next scene entry writes the chapter-start autosave (and only it).
+var _chapter_start_save_pending: bool = false
+## Where autosave() writes. Always AUTOSAVE_PATH in play; smokes point it at an unwritable path to
+## check the "Couldn't save" note.
+var _autosave_write_path: String = AUTOSAVE_PATH
+## Autosaves written this run (smokes check a new game writes exactly one).
+var _autosave_writes: int = 0
+
+## Shown on the title screen when Continue's save can't be used.
+const CONTINUE_ERROR := "That save couldn't be loaded."
+## Saves with no scene_path come from before towns existed: they were overworld saves.
+const LEGACY_SCENE := "res://scenes/overworld.tscn"
 
 signal checkpoint_changed(id: String, position: Vector2)
 ## Emitted when the charge or the active gate changes, so the overworld arrow can follow.
 signal guidance_changed
+## Emitted by the chapter-start autosave (and later the chapter-clear one): true = written. The
+## SaveNote chip shows "Saved" or "Couldn't save".
+signal save_noted(ok: bool)
+## Emitted when Continue from the title fails, so a title screen still on screen can say so.
+signal continue_failed(message: String)
 
 
 func _ready() -> void:
@@ -101,6 +121,14 @@ func try_entry_autosave(player: CharacterBody2D) -> void:
 	if player == null:
 		return
 	_sync_speed_blessing_to_player(player)
+	# A new game's first scene writes the chapter-start autosave instead of the entry one, so
+	# exactly one write happens and it carries the campaign.
+	if _chapter_start_save_pending:
+		_chapter_start_save_pending = false
+		consume_entry_autosave_suppress()
+		consume_arrival_autosave_request()
+		chapter_start_autosave(player)
+		return
 	if consume_entry_autosave_suppress():
 		return
 	var arrival := consume_arrival_autosave_request()
@@ -190,6 +218,93 @@ func set_active_gate(id: String) -> void:
 	guidance_changed.emit()
 
 
+## Campaign progress (story 6.1); a copy, so callers change it through the setters below.
+func campaign() -> Dictionary:
+	return _campaign.duplicate(true)
+
+
+func is_campaign_started() -> bool:
+	return Campaign.is_started(_campaign)
+
+
+## "Jonah · The call", or "" when no story is started.
+func campaign_label() -> String:
+	return Campaign.label(_campaign)
+
+
+func set_campaign_chapter(chapter_id: String) -> void:
+	if not is_campaign_started():
+		return
+	if Campaign.chapter_name(str(_campaign.get("prophet", "")), chapter_id).is_empty():
+		push_error("SaveGame: unknown chapter '%s' for %s" % [chapter_id, _campaign.get("prophet")])
+		return
+	_campaign["chapter"] = chapter_id
+
+
+func set_campaign_flag(key: String, value: Variant = true) -> void:
+	if is_campaign_started():
+		(_campaign["flags"] as Dictionary)[key] = value
+
+
+func campaign_flag(key: String, default: Variant = null) -> Variant:
+	return (_campaign.get("flags", {}) as Dictionary).get(key, default)
+
+
+func set_campaign_reply(key: String, reply: String) -> void:
+	if is_campaign_started():
+		(_campaign["replies"] as Dictionary)[key] = reply
+
+
+func campaign_reply(key: String) -> String:
+	return str((_campaign.get("replies", {}) as Dictionary).get(key, ""))
+
+
+## New game (story 6.1): fresh session state and campaign for the prophet, then open their home
+## town, whose entry writes the chapter-start autosave. Named slots are never touched; the Continue
+## save is replaced by that autosave. Returns "" or an error message.
+func start_new_campaign(prophet_id: String) -> String:
+	if not Campaign.has_prophet(prophet_id):
+		return "Unknown prophet."
+	var home := Campaign.home_site(prophet_id)
+	var scene_path := SiteRegistry.scene(home)
+	if not ResourceLoader.exists(scene_path):
+		push_error("SaveGame: missing home scene %s" % scene_path)
+		return "Couldn't start a new game."
+	_campaign = Campaign.new_campaign(prophet_id)
+	_visited_sites = {}
+	mark_site_visited(home)
+	_current_site = home
+	_charge = ""
+	_active_gate_override = home
+	_speed_blessing = false
+	_checkpoint_id = home
+	_session_active = false
+	_suppress_entry_autosave = false
+	_request_arrival_autosave = false
+	_has_pending_overworld_spawn = false
+	_chapter_start_save_pending = true
+	guidance_changed.emit()
+	get_tree().paused = false
+	var err := get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		_chapter_start_save_pending = false
+		push_error("SaveGame: failed to open %s (%s)" % [scene_path, error_string(err)])
+		return "Couldn't start a new game."
+	return ""
+
+
+## The chapter-start autosave (story 6.1): writes the Continue save and tells the SaveNote chip.
+## A failed write is reported, never fatal.
+func chapter_start_autosave(player: CharacterBody2D) -> bool:
+	var ok := autosave(player)
+	if ok:
+		_session_active = true
+	else:
+		push_error("SaveGame: chapter-start autosave failed (play continues)")
+	save_noted.emit(ok)
+	return ok
+
+
 func respawn_player(player: CharacterBody2D) -> void:
 	player.global_position = _checkpoint_position
 	player.velocity = Vector2.ZERO
@@ -231,6 +346,7 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"visited_sites": visited_sites(),
 		"guidance": {"charge": _charge, "active_gate": _active_gate_override},
 		"site_id": _current_site,
+		"campaign": _campaign.duplicate(true),
 	}
 
 
@@ -269,6 +385,8 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 	_active_gate_override = str(guidance.get("active_gate", ""))
 	# Story 5.4 key; older saves have none.
 	_current_site = str(data.get("site_id", ""))
+	# Story 6.1 key; older saves have none: no story started.
+	_campaign = Campaign.from_save(data.get("campaign", {}))
 	guidance_changed.emit()
 	return true
 
@@ -297,10 +415,11 @@ func _read_json(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
+	# JSON.parse() (not parse_string) so a broken save is just "unreadable", not an engine error.
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		return {}
-	return parsed
+	return json.data
 
 
 func slot_path(index: int) -> String:
@@ -344,6 +463,17 @@ func slot_display_name(index: int) -> String:
 	if data.is_empty():
 		return ""
 	return str(data.get("slot_display_name", ""))
+
+
+## "Jonah · The call" for a slot whose save has a started campaign, else "".
+func slot_campaign_label(index: int) -> String:
+	if index < 0 or index >= MAX_SLOTS:
+		return ""
+	return _campaign_label_of(_read_json(slot_path(index)))
+
+
+func _campaign_label_of(data: Dictionary) -> String:
+	return Campaign.label(Campaign.from_save(data.get("campaign", {})))
 
 
 func _player_from_tree() -> CharacterBody2D:
@@ -420,7 +550,19 @@ func autosave_from_scene() -> bool:
 
 func autosave(player: CharacterBody2D) -> bool:
 	var data := capture_payload(player, "autosave")
-	return _write_json(AUTOSAVE_PATH, data)
+	var ok := _write_json(_autosave_write_path, data)
+	if ok:
+		_autosave_writes += 1
+	return ok
+
+
+func autosave_write_count() -> int:
+	return _autosave_writes
+
+
+## Smokes only: make autosave() write elsewhere ("" restores AUTOSAVE_PATH).
+func set_autosave_write_path_for_test(path: String) -> void:
+	_autosave_write_path = path if not path.is_empty() else AUTOSAVE_PATH
 
 
 func continue_from_autosave(player: CharacterBody2D) -> String:
@@ -441,3 +583,62 @@ func continue_from_autosave(player: CharacterBody2D) -> String:
 
 func has_autosave() -> bool:
 	return FileAccess.file_exists(AUTOSAVE_PATH)
+
+
+## The Continue line under "Continue" on the title ("Jonah · The call"); "" for an old or unreadable
+## save.
+func autosave_label() -> String:
+	return _campaign_label_of(_read_json(AUTOSAVE_PATH))
+
+
+## Title screen (story 6.1): can Continue use the autosave? "" if so, else CONTINUE_ERROR. Reads
+## only; nothing changes.
+func check_autosave() -> String:
+	var data := _read_json(AUTOSAVE_PATH)
+	if not _payload_has_position(data):
+		return CONTINUE_ERROR
+	var scene_path := str(data.get("scene_path", ""))
+	if scene_path.is_empty():
+		scene_path = LEGACY_SCENE
+	if not ResourceLoader.exists(scene_path):
+		return CONTINUE_ERROR
+	return ""
+
+
+func _payload_has_position(data: Dictionary) -> bool:
+	for key in ["player_x", "player_y", "checkpoint_x", "checkpoint_y"]:
+		var t := typeof(data.get(key))
+		if t != TYPE_INT and t != TYPE_FLOAT:
+			return false
+	return true
+
+
+## Continue from the title screen (story 6.1), where no player exists yet: open the save's scene,
+## then apply the save to that scene's player. Returns "" or CONTINUE_ERROR (nothing changes when
+## the save can't be used).
+func continue_from_title() -> String:
+	var err := await _continue_from_title()
+	if err != "":
+		continue_failed.emit(err)
+	return err
+
+
+func _continue_from_title() -> String:
+	var err := check_autosave()
+	if err != "":
+		return err
+	var data := _read_json(AUTOSAVE_PATH)
+	if str(data.get("scene_path", "")).is_empty():
+		data["scene_path"] = LEGACY_SCENE
+	_chapter_start_save_pending = false
+	var scene_err := await _ensure_scene_for_payload(data, null)
+	if scene_err != "":
+		return CONTINUE_ERROR
+	var target := _player_from_tree()
+	if target == null:
+		push_error("SaveGame: Continue opened %s but found no Player" % data.get("scene_path"))
+		return CONTINUE_ERROR
+	if not apply_payload(target, data):
+		return CONTINUE_ERROR
+	_session_active = true
+	return ""

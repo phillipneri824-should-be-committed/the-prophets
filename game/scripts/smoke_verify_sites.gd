@@ -79,7 +79,9 @@ func _check_registry() -> bool:
 	if SiteRegistry.scene("joppa") != "res://scenes/town_joppa.tscn" \
 			or SiteRegistry.scene("jerusalem") != "res://scenes/town_jerusalem.tscn":
 		return _fail("Joppa and Jerusalem keep their own towns")
-	for id in ["gath_hepher", "nineveh", "tyre", "babylon"]:
+	if SiteRegistry.scene("gath_hepher") != "res://scenes/town_gath_hepher.tscn":
+		return _fail("Gath-hepher opens its own town (story 6.1)")
+	for id in ["nineveh", "tyre", "babylon"]:
 		if SiteRegistry.scene(id) != SiteRegistry.BLANK_SCENE:
 			return _fail("%s should open the blank place" % id)
 	if SiteRegistry.state("no_such_site") != "":
@@ -118,8 +120,8 @@ func _check_scene_from_registry(save: Node) -> bool:
 			return _fail("site %s reads as locked" % sid)
 	if current_scene.get_node_or_null("World/Gates") != null:
 		return _fail("hand-wired World/Gates should be gone")
-	if _arrow_target() != sites.get_node("Jerusalem"):
-		return _fail("gate arrow should point at the registry's active gate (Jerusalem)")
+	if _arrow_target() != sites.get_node("GathHepher"):
+		return _fail("gate arrow should point at the registry's active gate (Gath-hepher)")
 	if str(save.call("charge")) != "":
 		return _fail("charge should start empty")
 	return true
@@ -141,7 +143,7 @@ func _check_guidance(save: Node) -> bool:
 		return _fail("an unknown site cannot be the active gate; guidance falls back to the registry")
 	save.call("set_active_gate", "")
 	save.call("set_charge", "")
-	if _arrow_target() != sites.get_node("Jerusalem"):
+	if _arrow_target() != sites.get_node("GathHepher"):
 		return _fail("clearing the override should point back at the registry gate")
 	return true
 

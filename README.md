@@ -19,13 +19,13 @@ The game renders as chunky pixel art at a **640×360** internal resolution, scal
 
 1. Launch Godot 4.7.2.
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
-3. Press **F5** (Run Project). The game boots into the **pilgrimage overworld** (Joppa on the coast, Jerusalem inland). Walking the map, entering towns, and returning to the map can write auto-save on arrival.
+3. Press **F5** (Run Project). The game boots to the **title screen** over Jonah's home town, Gath-hepher, dimmed. **Up** / **Down** move the ▶ cursor and **Enter** or **Space** picks. **New game** opens prophet selection (only Jonah for now); picking Jonah fades into **Gath-hepher**, a quiet home town, and writes the chapter-start auto-save ("Saved" shows at the bottom right). **Continue** (shown only when an auto-save exists) names the saved prophet and chapter, "Jonah · The call", and returns to where you were. Starting a new game over a save asks first; your named slots are always kept. **Esc** goes back on the title screens. Leave Gath-hepher by its west gate (**TO MAP**) for the **pilgrimage overworld**. Walking the map, entering towns, and returning to the map can write auto-save on arrival.
 4. Controls:
    - **Overworld and towns (top-down):** **W A S D** or the arrow keys walk in eight directions, diagonals included. Jumping on the map and in towns is off for now (an open design question; `allow_plane_jump` on the Player toggles a cosmetic hop).
    - **Adventures (side-scroller):** **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump.
    - Everywhere: **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** / interact.
    - **Overworld only:** **M** (or gamepad **Back**) opens the whole map: you are here, every site's name, and the next stop ringed in gold. **M** or **Esc** closes it.
-5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Jerusalem for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
+5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Gath-hepher for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -155,7 +155,15 @@ Whole-map view (the map key opens it on the overworld with you-are-here, every r
 
 Expect exit code **0** and `smoke_verify_map_view: OK`.
 
-Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
+Title screen and Jonah's new game (boots to the title over dimmed Gath-hepher, New game only with no save, one open Jonah card with sprite, name and "5 chapters", Esc back, New game fades into Gath-hepher with campaign Jonah / The call and exactly one chapter-start autosave plus the "Saved" note, the west gate and the map marker round trip, campaign progress through a named slot and Continue with "Jonah · The call" labels, the confirm prompt over an existing save keeping the slots, a baseline-build save landing where it was saved with the arrow on Gath-hepher, an unreadable save showing "That save couldn't be loaded.", and "Couldn't save" when the write fails). It backs up and restores your own autosave and slot files:
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_title.gd
+```
+
+Expect exit code **0** and `smoke_verify_title: OK`.
+
+Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Continue** on the title screen (or **Esc → Continue** in play) can restore your last session. Saves also carry campaign progress under `campaign` (prophet, chapter, story flags, stored replies); saves without it load with no story started.
 
 ### Export Windows desktop build
 

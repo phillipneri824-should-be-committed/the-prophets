@@ -83,11 +83,11 @@ Every site is one row of the registry, **`game/data/sites.json`** (story 5.2):
 | `lon`, `lat` | real position; the generator snaps it to open ground |
 | `group` | `jonah` (gold label) or `major` |
 | `marker` | `town`, `city` or `port` (frame of `site_markers.png`) |
-| `scene` | its own place (Joppa, Jerusalem); without one the site opens the shared blank place |
+| `scene` | its own place (Joppa, Jerusalem, Gath-hepher); without one the site opens the shared blank place |
 
-The file also names the **`active_gate`**, the site the guidance arrow points at (Jerusalem today).
+The file also names the **`active_gate`**, the site the guidance arrow points at (Gath-hepher, Jonah's home town, today; Jonah's new game also sets it as the story override until the call points the arrow on).
 
-**No site is ever locked** (story 5.4): any player can enter any site at any time. Every site gets a 32 × 32 portal. A row with a `scene` opens that scene. Any other row opens the shared blank place, `game/scenes/blank_site.tscn` (`SiteRegistry.BLANK_SCENE`): a plain, empty, fenced, walkable place showing the site's name, with an exit ("TO MAP") back to the overworld beside that site's marker. It has no people, props or story. When an epic builds a site (Gath-hepher in 6.1), it adds `scene` to the row and nothing else changes.
+**No site is ever locked** (story 5.4): any player can enter any site at any time. Every site gets a 32 × 32 portal. A row with a `scene` opens that scene. Any other row opens the shared blank place, `game/scenes/blank_site.tscn` (`SiteRegistry.BLANK_SCENE`): a plain, empty, fenced, walkable place showing the site's name, with an exit ("TO MAP") back to the overworld beside that site's marker. It has no people, props or story. When an epic builds a site, it adds `scene` to the row; the registry, map and portals need nothing else. A town built on the hub pattern also needs its `town_id` cases in `hub_town.gd` (signage, and `QUIET_TOWNS` for a quiet town such as Gath-hepher in 6.1).
 
 The blank place is one scene for every site. It learns which site it is from `SaveGame.current_site()`: the site portal sets it before travel, and Continue or a slot load sets it from the save's `site_id` before the scene change. A save whose `site_id` is missing or unknown loads the blank place named "Somewhere", whose exit returns to Joppa.
 
