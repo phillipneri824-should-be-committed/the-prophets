@@ -8,11 +8,15 @@ extends Node
 
 @export_file("*.json") var script_path := ""
 @export var director_path: NodePath = ^"../StoryScene"
+## The town's Player, held still while the start delay runs before a scene that will play.
+@export var player_path: NodePath = ^"../Player"
 ## Seconds after entry (or after a load) before the check runs.
 @export var start_delay := 0.8
 
 var _script: Dictionary = {}
 var _check_tween: Tween
+## The Player this trigger locked for the start delay (released if the scene does not start).
+var _held_player: Node = null
 
 
 func _ready() -> void:
@@ -24,6 +28,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_release_player()
 	if SaveGame.payload_applied.is_connected(_on_payload_applied):
 		SaveGame.payload_applied.disconnect(_on_payload_applied)
 
@@ -76,15 +81,43 @@ func _on_payload_applied() -> void:
 func _schedule_check() -> void:
 	if _check_tween != null and _check_tween.is_valid():
 		_check_tween.kill()
+	# Hold Jonah at his spawn while the scene is about to start (story 6.4: its walk step assumes
+	# where he stands); let him go if the campaign no longer calls for it.
+	if should_play():
+		_hold_player()
+	else:
+		_release_player()
 	_check_tween = create_tween()
 	_check_tween.tween_interval(start_delay)
 	_check_tween.tween_callback(_check)
 
 
 func _check() -> void:
-	if not should_play():
-		return
 	var director := get_node_or_null(director_path)
-	if director == null or bool(director.call("is_playing")):
+	if director != null and bool(director.call("is_playing")):
+		_held_player = null  # the playing scene owns the lock
 		return
+	if not should_play() or director == null:
+		_release_player()
+		return
+	# The director locks Jonah itself as it starts and unlocks him at the end; drop our hold
+	# without unlocking.
 	director.call("play", _script.duplicate(true))
+	if bool(director.call("is_playing")):
+		_held_player = null
+	else:
+		_release_player()
+
+
+func _hold_player() -> void:
+	var player := get_node_or_null(player_path)
+	if player == null or not player.has_method("set_controls_locked"):
+		return
+	player.call("set_controls_locked", true)
+	_held_player = player
+
+
+func _release_player() -> void:
+	if is_instance_valid(_held_player) and _held_player.has_method("set_controls_locked"):
+		_held_player.call("set_controls_locked", false)
+	_held_player = null

@@ -22,6 +22,8 @@ var _hit_this_swing: Dictionary = {}
 var _speed_blessed := false
 ## Chats and story scenes lock the controls (story 6.2): no walking, jumping, hopping or attacking.
 var _controls_locked := false
+## A scripted walk (story 6.4, walk_to) is moving Jonah: the walk animation plays though he is locked.
+var _walk_tween: Tween
 
 @onready var _attack_hitbox: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
@@ -152,6 +154,37 @@ func hop(px: float = 4.0) -> Tween:
 	return _hop_tween
 
 
+## Walk to target at speed px/s, facing the way and playing walk_* until there, then idle (story
+## scenes, 6.4). Works while locked; no collision (scripted paths are kept clear). The tween is bound
+## to the player, so the pause menu freezes it. Returns the tween; await its finished signal.
+func walk_to(target: Vector2, speed: float = 48.0) -> Tween:
+	stop_walk()
+	var delta := target - global_position
+	if delta.length() > 0.01:
+		face(delta)
+	_walk_tween = create_tween()
+	_walk_tween.tween_property(self, "global_position", target, delta.length() / maxf(speed, 1.0))
+	_walk_tween.tween_callback(_end_walk)
+	_update_animation()
+	return _walk_tween
+
+
+## Stop a scripted walk where Jonah stands (a story scene aborted mid-walk).
+func stop_walk() -> void:
+	if _walk_tween != null and _walk_tween.is_valid():
+		_walk_tween.kill()
+	_end_walk()
+
+
+func is_walking() -> bool:
+	return _walk_tween != null and _walk_tween.is_valid() and _walk_tween.is_running()
+
+
+func _end_walk() -> void:
+	_walk_tween = null
+	_update_animation()
+
+
 static func _snap_8(dir: Vector2) -> Vector2:
 	var step := PI / 4.0
 	return Vector2.RIGHT.rotated(roundf(dir.angle() / step) * step)
@@ -171,7 +204,7 @@ func _update_animation() -> void:
 		return
 	var anim: String
 	if top_down:
-		var moving := velocity.length() > 1.0
+		var moving := velocity.length() > 1.0 or is_walking()
 		anim = ("walk_" if moving else "idle_") + plane_facing_name(_facing_dir)
 		_sprite.flip_h = _facing_dir.x < -0.01
 	else:

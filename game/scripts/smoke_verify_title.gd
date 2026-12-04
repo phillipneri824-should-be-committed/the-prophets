@@ -392,6 +392,13 @@ func _check_save_fails() -> bool:
 	var note := town.get_node("SaveNote")
 	if _notes != [false] or not bool(note.call("is_showing")) or str(note.call("text")) != "Couldn't save":
 		return _fail("a failed chapter-start save should show Couldn't save")
+	# Jonah is held until the call starts (story 6.4); stop it, as above, so the walk check runs.
+	var story := town.get_node("StoryScene")
+	for _i in 60:
+		if bool(story.call("is_playing")):
+			break
+		await create_timer(0.05).timeout
+	story.call("abort")
 	if not await _walks(town.get_node("Player") as CharacterBody2D):
 		return _fail("play should continue after a failed save")
 	return true
