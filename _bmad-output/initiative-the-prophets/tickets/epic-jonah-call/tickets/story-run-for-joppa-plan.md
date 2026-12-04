@@ -113,6 +113,8 @@ Pass 1 (quick; lens: quick). Verdicts: high 0, medium 1, low 2, false 0, maybe-f
 | 2 | quick | The neighbour, now an `npc.tscn`, can be hit before the call | low | reject | It reacts the way every townsperson (innocent) does (`smoke_verify_combat`), and nothing is stored or blocked. Gating the reaction would add a guard for no named harm. With fix 1, Jonah can't attack during the start delay anyway |
 | 3 | quick | No Load-mid-walk test; "no talk during the call" checked via `can_talk()` | low | reject | A slot Load reaches the same `payload_applied` → `abort()` → `stop_walk` path the Continue-mid-walk check exercises, and 6.3's Load-mid-scene check covers the Load half. The interact handler returns on `can_talk()`, so checking it is the guard itself |
 
+Pass 2 (quick). No findings.
+
 ## Design Notes
 
 - The chapter-clear request is a campaign flag (`chapter_clear_pending`), not session state. It then survives a window-close save between the scene's end and the gate, and it can't fire on an unrelated map entry.
