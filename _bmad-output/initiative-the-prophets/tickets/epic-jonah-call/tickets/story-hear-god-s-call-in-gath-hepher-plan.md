@@ -8,9 +8,9 @@ baseline_revision: '9491ae62438965a5c7a09a869f0ef140e3bc33b4'
 route: full
 route_source: pinned
 risk: high
-review: thorough
+review: quick
 review_source: pinned
-lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment]
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-the-prophets/tickets/epic-jonah-call/tickets/story-hear-god-s-call-in-gath-hepher.md'
@@ -136,6 +136,12 @@ Pass 1 (thorough; lenses: blind-hunter, edge-case-hunter, verification-gap, inte
 | 23 | edge-case | Empty-text shortcut changes hub nodes with no text | low | reject | No hub data has an empty `text`, and the old behaviour (an empty bubble) wasn't wanted. Hub smokes stay green |
 | 24 | intent | Reuse is proven at the format and director layer only; the reply is stored but nothing reads it | false | reject | Descriptive. The plan scopes reuse to scripts and director (AC8), and reading `call_reply` is story 6.4 |
 | 25 | intent | Shared DialogueUI change has no hub regression check | false | reject | The four hub chat smokes exercise the default path and pass. Row 2 adds the after-scene check |
+
+Pass 2 (quick). Verdicts: high 0, medium 0, low 0, false 1. Rejected.
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|------|---------|---------|-------|----------|
+| 26 | quick | A new game can walk out the west gate during the 0.8 s delay, before the call locks Jonah | false | reject | `_schedule_check` calls `_hold_player` as soon as `should_play()` is true, which a new game is. Jonah is locked at the spawn for the whole delay, so he cannot reach the gate |
 
 ## Design Notes
 
