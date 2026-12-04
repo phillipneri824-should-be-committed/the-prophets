@@ -18,7 +18,7 @@ const OUTLINE := Color(0.25, 0.15, 0.19, 1)
 const CREAM := Color(1.0, 0.96, 0.84, 1)
 const GOLD := Color(1.0, 0.91, 0.38, 1)
 const HERE := Color(0.91, 0.27, 0.22, 1)
-const LOCKED_DOT := Color(0.62, 0.64, 0.7, 1)
+const HINT_GREY := Color(0.62, 0.64, 0.7, 1)
 const WATER_TEXT := Color(0.86, 0.95, 1.0, 1)
 const SITE_FONT := 8
 const REGION_FONT := 8
@@ -205,7 +205,7 @@ func _build_legend(root: Control) -> void:
 	_charge_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_charge_label.custom_minimum_size = Vector2(_origin.x - 16.0, 0)
 	legend.add_child(_charge_label)
-	var hint := _text("M or Esc: close", 8, LOCKED_DOT)
+	var hint := _text("M or Esc: close", 8, HINT_GREY)
 	legend.add_child(hint)
 
 
@@ -251,8 +251,7 @@ func _refresh() -> void:
 		var sid := str(id)
 		var p := map_point(WorldMap.site_position(sid)).round()
 		points[sid] = p
-		var locked := SaveGame.site_state(sid) == SiteRegistry.LOCKED
-		_sites.add_child(_dot(p, LOCKED_DOT if locked else CREAM))
+		_sites.add_child(_dot(p, CREAM))
 		taken.append(Rect2(p - Vector2(2, 2), Vector2(5, 5)))
 	taken.append(Rect2(_you.position - Vector2(5, 5), Vector2(10, 10)))
 	if _gate.visible:
@@ -295,13 +294,11 @@ func _label_order(gate: String) -> Array:
 	var order := []
 	for id in WorldMap.site_ids():
 		var sid := str(id)
-		var rank := 3
+		var rank := 2
 		if sid == gate:
 			rank = 0
-		elif SaveGame.site_state(sid) != SiteRegistry.LOCKED:
-			rank = 1
 		elif SiteRegistry.group(sid) == "jonah":
-			rank = 2
+			rank = 1
 		order.append([rank, order.size(), sid])
 	order.sort_custom(func(a: Array, b: Array) -> bool:
 		return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))

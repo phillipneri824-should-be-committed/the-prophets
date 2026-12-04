@@ -3,7 +3,7 @@ title: 'Lay out the squashed Near East'
 type: feature
 ticket: '1'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: '2d5a8a10032f4546b2cad4e32753198918185e67'
 route: full
 risk: medium

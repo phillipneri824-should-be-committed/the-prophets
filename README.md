@@ -19,13 +19,13 @@ The game renders as chunky pixel art at a **640×360** internal resolution, scal
 
 1. Launch Godot 4.7.2.
 2. **Import** or **Open** the folder `game/` (select `game/project.godot`).
-3. Press **F5** (Run Project). The game boots into the **pilgrimage overworld** (Joppa on the coast, Jerusalem inland). Walking the map, entering towns, and returning to the map can write auto-save on arrival.
+3. Press **F5** (Run Project). The game boots to the **title screen** over Jonah's home town, Gath-hepher, dimmed. **Up** / **Down** move the ▶ cursor and **Enter** or **Space** picks. **New game** opens prophet selection (only Jonah for now); picking Jonah fades into **Gath-hepher**, a quiet home town, and writes the chapter-start auto-save ("Saved" shows at the bottom right). **Continue** (shown only when an auto-save exists) names the saved prophet and chapter, "Jonah · The call", and returns to where you were. Starting a new game over a save asks first; your named slots are always kept. **Esc** goes back on the title screens. Leave Gath-hepher by its west gate (**TO MAP**) for the **pilgrimage overworld**. Walking the map, entering towns, and returning to the map can write auto-save on arrival.
 4. Controls:
    - **Overworld and towns (top-down):** **W A S D** or the arrow keys walk in eight directions, diagonals included. Jumping on the map and in towns is off for now (an open design question; `allow_plane_jump` on the Player toggles a cosmetic hop).
    - **Adventures (side-scroller):** **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump.
    - Everywhere: **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** / interact.
    - **Overworld only:** **M** (or gamepad **Back**) opens the whole map: you are here, every site's name, and the next stop ringed in gold. **M** or **Esc** closes it.
-5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Jerusalem for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
+5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to talk. His line types out in a speaker bubble over his head: **Enter** or **Space** finishes the line, the next press shows Jonah's replies in his own bubble (**Up** / **Down** move the ▶ cursor, **Enter** or **Space** picks). Jonah stays put while you talk; **Shalom and farewell**, the last reply of every step, ends the chat. **Esc** opens the pause menu with the chat frozen. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, Harbor Friend offers a one-time **Traveler's Blessing** ("Could you bless me for the road?")—take it for a light lasting move-speed bump that saves with you, or say "Not right now."; once taken it is no longer offered. Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Gath-hepher for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -75,13 +75,29 @@ Combat targeting smoke (demon hit + defeat puff, innocent harmless react, both r
 
 Expect exit code **0** and `smoke_verify_combat: OK`.
 
-Town NPC dialogue (branch, close/cancel, unharmable):
+Town NPC chats in speaker bubbles (bubble over the speaker, no dimmer or Leave button, Jonah locked, pace and reply-list input guard, cursor wrap, farewell, edge placement, Esc freezes the type-out, Continue closes the chat, unharmable):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_dialogue.gd
 ```
 
 Expect exit code **0** and `smoke_verify_dialogue: OK`.
+
+Remembered replies (a reply marked `remember` is stored in campaign progress only while a story is started, survives auto-save and Continue, a line with `text_by_reply` shows the matching text; a step with more than 3 own replies shows the first 3 plus the farewell):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_bubble_replies.gd
+```
+
+Expect exit code **0** and `smoke_verify_bubble_replies: OK`.
+
+Story scenes and God's call in Gath-hepher (Jonah locked, one step per press, no skip, Esc freezes the scene, nothing saved mid-scene, Continue or Load mid-scene replays it, the reply stored at the end, a played call never replays, then the walk west and the neighbour's reaction):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_story_scene.gd
+```
+
+Expect exit code **0** and `smoke_verify_story_scene: OK`. It borrows save slot 5 and puts it back.
 
 Hub odd-job (accept, complete, abandon, no re-accept):
 
@@ -91,7 +107,7 @@ Hub odd-job (accept, complete, abandon, no re-accept):
 
 Expect exit code **0** and `smoke_verify_odd_job: OK`.
 
-Hub campfire blessing (locked until odd-job done, take once, soft-fail keep, save round-trip, maxed leave):
+Traveler's Blessing in the Harbor Friend's chat (locked until odd-job done, decline, take once, soft-fail keep, save round-trip, no offer once taken):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_upgrade.gd
@@ -155,7 +171,23 @@ Whole-map view (the map key opens it on the overworld with you-are-here, every r
 
 Expect exit code **0** and `smoke_verify_map_view: OK`.
 
-Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Esc → Continue** can restore your last session.
+Title screen and Jonah's new game (boots to the title over dimmed Gath-hepher, New game only with no save, one open Jonah card with sprite, name and "5 chapters", Esc back, New game fades into Gath-hepher with campaign Jonah / The call and exactly one chapter-start autosave plus the "Saved" note, the west gate and the map marker round trip, campaign progress through a named slot and Continue with "Jonah · The call" labels, the confirm prompt over an existing save keeping the slots, a baseline-build save landing where it was saved with the arrow on Gath-hepher, an unreadable save showing "That save couldn't be loaded.", and "Couldn't save" when the write fails). It backs up and restores your own autosave and slot files:
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_title.gd
+```
+
+Expect exit code **0** and `smoke_verify_title: OK`.
+
+Run for Joppa: the call's tail and the chapter clear (each reply: Jonah walks west short of the gate and the neighbour reacts to that reply; leaving by the west gate writes the one chapter-clear autosave with "Saved" and the arrow on Joppa; a later arrival shows no chip; a window close before the gate still clears on leaving; Continue keeps "Jonah · The call" and the arrow; the neighbour's later line matches the reply and ends with the farewell; no talk before or during the call; Continue mid-walk replays). It backs up and restores your own autosave:
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_run_for_joppa.gd
+```
+
+Expect exit code **0** and `smoke_verify_run_for_joppa: OK`.
+
+Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Continue** on the title screen (or **Esc → Continue** in play) can restore your last session. Saves also carry campaign progress under `campaign` (prophet, chapter, story flags, stored replies); saves without it load with no story started.
 
 ### Export Windows desktop build
 

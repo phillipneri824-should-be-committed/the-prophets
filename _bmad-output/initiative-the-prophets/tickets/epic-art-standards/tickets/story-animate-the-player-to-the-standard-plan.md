@@ -3,7 +3,7 @@ title: 'Animate the player to the standard'
 type: feature
 ticket: '3'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: '126f187fb4e758d1b2d41b8d0f9e703dd10f7a8c'
 route: full
 risk: medium

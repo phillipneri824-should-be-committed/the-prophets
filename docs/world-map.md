@@ -12,7 +12,7 @@ The map is made from data. Nothing is hand-painted in the editor.
    - `game/data/near_east/ground.png` and `relief.png`: one pixel per tile. R = TileSet source + 1, G = atlas x, B = atlas y. In `ground.png`, R also gets +128 when the cell blocks walking.
    - `game/data/near_east/overview.png`: one pixel per tile in flat terrain colours, the picture in the whole-map view.
    - `game/data/near_east/map.json`: size, the warp, where each registry site landed (marker tile and return-spawn tile), region labels, and the walking times measured by the generator.
-2. `game/scripts/near_east_map.gd` (a `@tool` script on `Overworld/World/Map`) paints the `Ground` and `Relief` TileMapLayers from those images, in game and in the editor. It turns the blocked cells into merged rectangles on one StaticBody2D (about 640 shapes rather than about 77,000 per-tile ones) and adds walls round the map edge. It builds every site from the registry: marker, label, and a portal or a "not yet" area.
+2. `game/scripts/near_east_map.gd` (a `@tool` script on `Overworld/World/Map`) paints the `Ground` and `Relief` TileMapLayers from those images, in game and in the editor. It turns the blocked cells into merged rectangles on one StaticBody2D (about 640 shapes rather than about 77,000 per-tile ones) and adds walls round the map edge. It builds every site from the registry: marker, label and a portal (no site is ever locked).
 3. `game/scripts/world_map.gd` (`WorldMap`) is the shared lookup for placement, and `game/scripts/site_registry.gd` (`SiteRegistry`) for names and states. It provides site positions, return spawns, `is_blocked`, `is_standable` and `safe_position`. The overworld, the hub towns' return spawns, saves and the smokes all use it.
 
 After changing the geography:
@@ -83,19 +83,18 @@ Every site is one row of the registry, **`game/data/sites.json`** (story 5.2):
 | `lon`, `lat` | real position; the generator snaps it to open ground |
 | `group` | `jonah` (gold label) or `major` |
 | `marker` | `town`, `city` or `port` (frame of `site_markers.png`) |
-| `scene` | town scene, if it can be entered |
-| `state` | default: `active` (enterable) or `locked` |
-| `not_yet` | optional friendly line for a locked site; else the file's `not_yet`, with `{name}` filled in |
+| `scene` | its own place (Joppa, Jerusalem, Gath-hepher); without one the site opens the shared blank place |
 
-The file also names the **`active_gate`**, the site the guidance arrow points at (Jerusalem today).
+The file also names the **`active_gate`**, the site the guidance arrow points at (Gath-hepher, Jonah's home town, today; Jonah's new game also sets it as the story override until the call points the arrow on).
+
+**No site is ever locked** (story 5.4): any player can enter any site at any time. Every site gets a 32 × 32 portal. A row with a `scene` opens that scene. Any other row opens the shared blank place, `game/scenes/blank_site.tscn` (`SiteRegistry.BLANK_SCENE`): a plain, empty, fenced, walkable place showing the site's name, with an exit ("TO MAP") back to the overworld beside that site's marker. It has no people, props or story. When an epic builds a site, it adds `scene` to the row; the registry, map and portals need nothing else. A town built on the hub pattern also needs its `town_id` cases in `hub_town.gd` (signage, and `QUIET_TOWNS` for a quiet town such as Gath-hepher in 6.1).
+
+The blank place is one scene for every site. It learns which site it is from `SaveGame.current_site()`: the site portal sets it before travel, and Continue or a slot load sets it from the save's `site_id` before the scene change. A save whose `site_id` is missing or unknown loads the blank place named "Somewhere", whose exit returns to Joppa.
 
 States in play:
 
-- **active**: has a scene that exists. Gets a 32 × 32 portal. Joppa and Jerusalem.
-- **locked**: no travel. Walking onto or next to it shows its name and the not-yet line in a bubble, which goes when the player walks off. Every other site, Nineveh included, until the Jonah epic builds it.
-- **visited**: an active site the player has entered. Saved as `visited_sites` in every payload.
-
-There are no unlocking rules yet. Story progress unlocks sites in later epics.
+- **active**: a site the player has not entered yet.
+- **visited**: a site the player has entered, blank place or not. Saved as `visited_sites` in every payload.
 
 **Adding a site** is one row. Rerun the generator to place it exactly (and to record its return spawn). Until then, `WorldMap` warps its lon/lat at run time and snaps it to the nearest open block, so the row still shows. `smoke_verify_sites` tries this with a made-up row.
 
@@ -108,19 +107,19 @@ Each site has two tiles:
 
 ## Guidance
 
-The arrow in the upper left points at the **active gate**: `SaveGame.active_gate_id()`. That is a story override (`set_active_gate`), if it names an enterable site, and otherwise the registry's `active_gate`. The **charge** (what the player is called to do, `set_charge`) is a separate field (hub epic C8). Both are saved under `guidance`, and both are empty by default. Changing either emits `guidance_changed`, and the overworld re-points the arrow.
+The arrow in the upper left points at the **active gate**: `SaveGame.active_gate_id()`. That is a story override (`set_active_gate`), if it names a registry site (every site can be entered), and otherwise the registry's `active_gate`. The **charge** (what the player is called to do, `set_charge`) is a separate field (hub epic C8). Both are saved under `guidance`, and both are empty by default. Changing either emits `guidance_changed`, and the overworld re-points the arrow.
 
 ## Whole-map view
 
 On the overworld, **M** (gamepad **Back**) opens `WholeMapView` (`game/scripts/whole_map_view.gd`, story 5.3). It shows:
 
 - the whole map from `overview.png`, at one pixel per tile (384 × 340 fits the 640 × 360 screen)
-- a dot and a name for every registry site (Jonah's names in gold, locked dots grey)
+- a dot and a name for every registry site (Jonah's names in gold)
 - the big region names where they fit
 - "you are here" (a pulsing red ring) and the active gate (a pulsing gold ring)
 - a legend on the left: "Go to <active gate>", and the charge when there is one
 
-Names are placed automatically: each tries right, left, above, below, then the diagonals of its dot, and takes the first spot clear of every dot, ring and name already placed. The active gate goes first, then active sites, then Jonah's, then the rest, so a new registry row finds its own spot. `smoke_verify_map_view` fails if any name overlaps or runs off the map.
+Names are placed automatically: each tries right, left, above, below, then the diagonals of its dot, and takes the first spot clear of every dot, ring and name already placed. The active gate goes first, then Jonah's, then the rest, so a new registry row finds its own spot. `smoke_verify_map_view` fails if any name overlaps or runs off the map.
 
 **M** or **Esc** closes it. While it is open the game is paused, so the player stands still, and nothing is saved. It opens only when nothing else is open: not over the pause menu or a dialogue. It is not in the towns or the adventure at all. `pause_menu.gd` routes Esc to it first, so Esc never opens the menu over the map. There is no fast travel and no quiz.
 

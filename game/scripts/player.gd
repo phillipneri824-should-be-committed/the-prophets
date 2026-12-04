@@ -20,6 +20,10 @@ var _hop_tween: Tween
 var _attacking := false
 var _hit_this_swing: Dictionary = {}
 var _speed_blessed := false
+## Chats and story scenes lock the controls (story 6.2): no walking, jumping, hopping or attacking.
+var _controls_locked := false
+## A scripted walk (story 6.4, walk_to) is moving Jonah: the walk animation plays though he is locked.
+var _walk_tween: Tween
 
 @onready var _attack_hitbox: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
@@ -39,6 +43,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if top_down:
 		_physics_top_down()
+		return
+
+	# Lock freezes Jonah in place, including mid-jump (story 6.2). Gravity would keep a fall going.
+	if _controls_locked:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		_update_animation()
 		return
 
 	if not is_on_floor():
@@ -66,6 +77,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_top_down() -> void:
+	if _controls_locked:
+		velocity = Vector2.ZERO
+		_update_animation()
+		return
+
 	var speed := get_move_speed()
 	# get_vector clamps to unit length, so diagonals match cardinal speed.
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -89,8 +105,82 @@ func _physics_top_down() -> void:
 	_update_animation()
 
 
+## Lock or unlock the controls. Locking stops Jonah where he stands, idle (story 6.2; story 6.3
+## reuses it for scenes).
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+	if not locked:
+		return
+	velocity = Vector2.ZERO
+	_cancel_attack()
+	_update_animation()
+
+
+func is_controls_locked() -> bool:
+	return _controls_locked
+
+
 func get_facing_dir() -> Vector2:
 	return _facing_dir
+
+
+## Turn to face dir and stand idle that way (story scenes, 6.3). Used while locked.
+func face(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	if absf(dir.x) > 0.01:
+		_facing = signf(dir.x)
+	_facing_dir = _snap_8(dir) if top_down else Vector2(_facing, 0.0)
+	_sync_attack_hitbox_pose()
+	_update_animation()
+
+
+## A small bounce of the Sprite, px high (story-scene emotes, 6.3). Visual only; works while locked.
+## Returns the tween (null without a Sprite), so a caller may await its finished signal.
+func hop(px: float = 4.0) -> Tween:
+	var visual := get_node_or_null("Sprite") as Node2D
+	if visual == null:
+		return null
+	if _hop_tween != null and _hop_tween.is_valid():
+		_hop_tween.kill()
+	var base_y := float(get_meta("_hop_base_y", visual.position.y))
+	set_meta("_hop_base_y", base_y)
+	visual.position.y = base_y
+	_hop_tween = create_tween()
+	_hop_tween.tween_property(visual, "position:y", base_y - px, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_hop_tween.tween_property(visual, "position:y", base_y, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	return _hop_tween
+
+
+## Walk to target at speed px/s, facing the way and playing walk_* until there, then idle (story
+## scenes, 6.4). Works while locked; no collision (scripted paths are kept clear). The tween is bound
+## to the player, so the pause menu freezes it. Returns the tween; await its finished signal.
+func walk_to(target: Vector2, speed: float = 48.0) -> Tween:
+	stop_walk()
+	var delta := target - global_position
+	if delta.length() > 0.01:
+		face(delta)
+	_walk_tween = create_tween()
+	_walk_tween.tween_property(self, "global_position", target, delta.length() / maxf(speed, 1.0))
+	_walk_tween.tween_callback(_end_walk)
+	_update_animation()
+	return _walk_tween
+
+
+## Stop a scripted walk where Jonah stands (a story scene aborted mid-walk).
+func stop_walk() -> void:
+	if _walk_tween != null and _walk_tween.is_valid():
+		_walk_tween.kill()
+	_end_walk()
+
+
+func is_walking() -> bool:
+	return _walk_tween != null and _walk_tween.is_valid() and _walk_tween.is_running()
+
+
+func _end_walk() -> void:
+	_walk_tween = null
+	_update_animation()
 
 
 static func _snap_8(dir: Vector2) -> Vector2:
@@ -112,12 +202,14 @@ func _update_animation() -> void:
 		return
 	var anim: String
 	if top_down:
-		var moving := velocity.length() > 1.0
+		var moving := velocity.length() > 1.0 or is_walking()
 		anim = ("walk_" if moving else "idle_") + plane_facing_name(_facing_dir)
 		_sprite.flip_h = _facing_dir.x < -0.01
 	else:
 		if _attacking:
 			anim = "attack"
+		elif _controls_locked and not is_walking():
+			anim = "idle"
 		elif not is_on_floor():
 			anim = "jump" if velocity.y < 0.0 else "fall"
 		elif absf(velocity.x) > 1.0:
@@ -169,9 +261,9 @@ func soft_fail_respawn() -> void:
 
 
 
-## Returns true if an attack swing started. False when already attacking or paused.
+## Returns true if an attack swing started. False when already attacking, locked or paused.
 func try_attack() -> bool:
-	if _attacking or get_tree().paused:
+	if _attacking or _controls_locked or get_tree().paused:
 		return false
 	_start_attack()
 	return true

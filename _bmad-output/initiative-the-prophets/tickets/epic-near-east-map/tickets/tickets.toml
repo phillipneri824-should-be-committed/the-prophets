@@ -36,3 +36,16 @@ after = [2]
 hitl = false
 risk = "low"
 refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Every site can be entered"
+description = "No site on the map is ever locked: every site can be entered at any time, and a site with nothing built yet opens a blank default place with its name and a way back to the map."
+verify = "Walk onto Gath-hepher, Nineveh, Tyre and Babylon and enter each one's blank place, then walk back out beside its marker; no 'not yet' bubble appears anywhere; Joppa and Jerusalem are unchanged; visited state and old saves still load; the site, map-view and hub smokes pass."
+covers = ["R3", "R6"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["The user's rule (2026-12-03): no overworld site is ever locked; what happens there may depend on a prophet's progress."]

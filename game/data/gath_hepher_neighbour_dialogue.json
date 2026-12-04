@@ -1,0 +1,17 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Neighbour",
+      "text": "Morning, Jonah!",
+      "text_by_reply": {
+        "key": "call_reply",
+        "lines": {
+          "enemies": "You shouted about Nineveh, then ran off west. Joppa is the other way!",
+          "silent": "You went so quiet this morning, Jonah. Then off you ran!"
+        }
+      },
+      "choices": []
+    }
+  }
+}

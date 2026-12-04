@@ -1,5 +1,5 @@
 # Initiative epic breakdown — build order is table order.
-# next_id = 6
+# next_id = 11
 
 [[epic]]
 id = 1
@@ -28,7 +28,7 @@ after = [{ epic = 2, needs = "top-down overworld and hub town scenes to dress" }
 id = 5
 slug = "epic-near-east-map"
 title = "Squashed-scale Near East overworld"
-description = "The overworld becomes a TileMap-painted, squashed-scale ancient Near East (Egypt to Mesopotamia) with true relative geography, Jonah's sites active, other prophets' cities labeled and locked, and a whole-map view."
+description = "The overworld becomes a TileMap-painted, squashed-scale ancient Near East (Egypt to Mesopotamia) with true relative geography, Jonah's sites active, every site enterable at any time (blank default where nothing is built yet), and a whole-map view."
 covers = ["R7", "R2", "R4"]
 after = [
   { epic = 2, needs = "top-down overworld, portals, gate arrow, overworld autosave" },
@@ -36,14 +36,65 @@ after = [
 ]
 
 [[epic]]
+id = 6
+slug = "epic-jonah-call"
+title = "Jonah: the call"
+description = "A new Jonah game opens in Gath-hepher, God calls Jonah, and he runs for Joppa. This opening epic also builds what every later story beat reuses: how story scenes look and play, conversations whose choices lead somewhere, and campaign progress with chapter autosaves."
+covers = ["R1", "R2", "R4"]
+after = [
+  { epic = 1, needs = "core adventure verbs, soft-fail, and saves" },
+  { epic = 2, needs = "hub town pattern and NPC conversation trees" },
+  { epic = 4, needs = "art standards so Jonah art is built to spec" },
+  { epic = 5, needs = "Near East map with Gath-hepher, Joppa and the site registry" },
+]
+
+[[epic]]
+id = 7
+slug = "epic-jonah-storm"
+title = "Jonah: ship and storm"
+description = "Jonah boards at Joppa, crosses a stormy deck, beats the storm devil, and the sailors throw him overboard at his own request."
+covers = ["R1", "R3", "R4"]
+after = [
+  { epic = 6, needs = "campaign progress, chapter autosaves, and the story-scene pattern" },
+]
+
+[[epic]]
+id = 8
+slug = "epic-jonah-great-fish"
+title = "Jonah: inside the great fish"
+description = "Inside the great fish, the game's first generated level is a puzzle dungeon that is different each run and always solvable. Solving it ends with Jonah's prayer and the fish spitting him onto dry land."
+covers = ["R1", "R3", "R4"]
+after = [
+  { epic = 7, needs = "Jonah swallowed by the great fish as the storm chapter's hand-off" },
+]
+
+[[epic]]
+id = 9
+slug = "epic-jonah-road-to-nineveh"
+title = "Jonah: road to Nineveh"
+description = "Jonah lands on the coast, Nineveh's story opens, and he walks the long road there. On the way he can help a traveler or walk past."
+covers = ["R1", "R5", "R7"]
+after = [
+  { epic = 8, needs = "Jonah landed on the coast as the fish chapter's hand-off" },
+]
+
+[[epic]]
 id = 3
 slug = "epic-jonah-tutorial"
 title = "Jonah tutorial campaign"
-description = "The player can complete Jonah’s four-beat tutorial as enactment, including one story-mandated deed and at least one optional mercy without a karma meter."
-covers = ["R1", "R5"]
+description = "The Jonah finale: warn Nineveh, beat its demon, reach the king, and rest under the plant. Then a full playthrough from a new game and a kids playtest prove the whole campaign."
+covers = ["R1", "R3", "R4", "R5"]
 after = [
-  { epic = 1, needs = "core adventure verbs, soft-fail, and saves" },
-  { epic = 2, needs = "overworld + hub towns pattern (map sites, enter/exit, town poke)" },
-  { epic = 4, needs = "art standards so Jonah art is built to spec" },
-  { epic = 5, needs = "Near East map with Gath-hepher, Joppa, Nineveh and the site registry" },
+  { epic = 9, needs = "Jonah's arrival at Nineveh and whether he helped the traveler" },
+]
+
+[[epic]]
+id = 10
+slug = "epic-overworld-encounters"
+title = "Optional overworld encounters"
+description = "Optional, avoidable demon encounters on the overworld add spice to travel, without random battles that force a fight or any farming loop."
+covers = ["R7", "R3"]
+after = [
+  { epic = 1, needs = "light combat against clearly supernatural demons" },
+  { epic = 5, needs = "the Near East overworld" },
 ]

@@ -9,13 +9,12 @@ extends Node2D
 ## - Blocking cells (sea, lakes, open desert, mountains) become merged rectangles on one
 ##   StaticBody2D, plus walls round the map edge: far fewer shapes than per-tile collision.
 ## - Sites come from the registry (SiteRegistry, res://data/sites.json; story 5.2): each is
-##   Sites/<PascalId> with a Marker and a Label, plus a Portal (ScenePortal) when it is enterable or
-##   a NotYet area (locked_site.gd) when it is locked. Placement comes from WorldMap.
+##   Sites/<PascalId> with a Marker, a Label and a Portal (ScenePortal). No site is ever locked
+##   (story 5.4): a site with no scene of its own opens the shared blank place. Placement comes
+##   from WorldMap.
 
 const PORTAL_SCRIPT := preload("res://scripts/scene_portal.gd")
-const LOCKED_SCRIPT := preload("res://scripts/locked_site.gd")
 const PORTAL_SIZE := Vector2(32, 32)
-const LOCKED_TINT := Color(0.82, 0.82, 0.86, 1)
 const MARKER_TEX := preload("res://art/props/site_markers.png")
 const OUTLINE := Color(0.25, 0.15, 0.19, 1)
 const LAND_TEXT := Color(1.0, 0.96, 0.84, 1)
@@ -178,8 +177,6 @@ func _build_sites() -> void:
 		sprite.hframes = 3
 		sprite.frame = SiteRegistry.marker_frame(sid)
 		sprite.offset = Vector2(0, -4)
-		if state == SiteRegistry.LOCKED:
-			sprite.modulate = LOCKED_TINT
 		site.add_child(sprite)
 		var jonah := SiteRegistry.group(sid) == "jonah"
 		var name_text := SiteRegistry.display_name(sid)
@@ -188,15 +185,8 @@ func _build_sites() -> void:
 		label.position = Vector2(-label.size.x * 0.5, -14 - label.size.y)
 		site.add_child(label)
 		if Engine.is_editor_hint():
-			continue  # Portal and NotYet scripts are game-only.
-		if state == SiteRegistry.LOCKED:
-			var locked := Area2D.new()
-			locked.name = "NotYet"
-			locked.set_script(LOCKED_SCRIPT)
-			locked.call("setup", sid, name_text, SiteRegistry.not_yet_text(sid))
-			site.add_child(locked)
-		else:
-			site.add_child(_portal(sid))
+			continue  # The portal script is game-only.
+		site.add_child(_portal(sid))
 
 
 func _portal(id: String) -> Area2D:

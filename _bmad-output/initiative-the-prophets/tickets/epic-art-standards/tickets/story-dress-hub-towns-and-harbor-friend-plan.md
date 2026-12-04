@@ -3,7 +3,7 @@ title: 'Dress hub towns and Harbor Friend'
 type: feature
 ticket: '4'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: '049cecaf2a4642e7f9fef4e4c6f5b71bd0a368f2'
 route: full
 risk: medium
