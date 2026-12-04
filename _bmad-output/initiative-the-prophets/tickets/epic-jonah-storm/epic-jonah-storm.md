@@ -58,4 +58,5 @@ A child gets through a storm that is fun to cross, beats the devil, and sees Jon
 - Decision: 2026-12-03 — Split out of the Jonah tutorial epic as its own beat epic.
 - Decision: 2026-12-03 — Storm ending follows Jonah 1:12–15: the beaten devil vows to return, and the sailors throw Jonah over at his request.
 - Decision: 2026-12-03 — Draft story cut, to be confirmed when this epic is sliced: cross the stormy deck · beat the storm devil · go overboard at Jonah's request.
+- Decision: 2026-12-04 — Ship/storm UX (`ux-epic`) with Sally before any storm stories are refined. Hold refining until that companion lands; the story split stays provisional until then.
 - Assumption: The ship boards at Joppa harbor.
