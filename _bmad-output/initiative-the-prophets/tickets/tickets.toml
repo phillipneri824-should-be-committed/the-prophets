@@ -65,7 +65,7 @@ title = "Jonah: inside the great fish"
 description = "Inside the great fish, the game's first generated level is a puzzle dungeon that is different each run and always solvable. Solving it ends with Jonah's prayer and the fish spitting him onto dry land."
 covers = ["R1", "R3", "R4"]
 after = [
-  { epic = 7, needs = "Jonah in the sea as the storm chapter's hand-off" },
+  { epic = 7, needs = "Jonah swallowed by the great fish as the storm chapter's hand-off" },
 ]
 
 [[epic]]

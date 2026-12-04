@@ -1,0 +1,81 @@
+# Jonah: ship and storm — stories in build order (one lane: each starts where the one before ends)
+# Cut from the experience contract's places S13–S16 (ux-epic-jonah-storm/EXPERIENCE.md), decided 2026-12-04.
+# The deck and overboard are each split in two so build plans stay within the dev agents' limits.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Board the ship at Joppa"
+description = "After the call, a sailor on the Joppa dock hails Jonah, the player picks his words, and he boards either way. Boarding moves the campaign to the ship chapter, shown on Continue as \"Jonah · The ship\", and opens a bare side-scrolling deck that story 2 builds out."
+verify = "From a save that has cleared the call, follow the arrow to Joppa and reach the dock. The sailor's line and Jonah's three replies show in the call's bubbles, and each reply boards him. Quit on the deck, and Continue shows 'Jonah · The ship' and replays the dock talk. The existing smokes still pass."
+covers = ["R1", "R2"]
+after = ["6.4"]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#foundation", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#voice-and-tone", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/wireframes/staging.html", "design — docs/art-standards.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Cross the deck with its safe footings"
+description = "Jonah platforms across a hand-built, tilting deck from where he boarded to the hatch. The first safe spot shows the chapter's first \"Saved\", and a fall or Continue puts him back on the last safe footing."
+verify = "Board and cross the deck to the hatch. The deck tilts, and there are no enemies. 'Saved' shows once at the first safe spot, and later footings stay quiet. A fall returns Jonah to the last safe footing. Quit there, and Continue returns him to the same place. Quit before the first safe spot, and the dock talk replays."
+covers = ["R1", "R2"]
+after = [1]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#foundation", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/wireframes/staging.html", "design — docs/art-standards.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Storm hazards and the sailors"
+description = "Wave shadows and crates that wobble and then hit make the deck dangerous, and a swing at one of the struggling sailors passes through with a \"!\" flinch. A person plays the finished crossing and signs off that it is fun and fair for a child."
+verify = "Cross the deck. A wave's shadow crosses, and a crate wobbles before it hits. A hit sends Jonah back to the last safe footing with nothing taken away. Swing at each sailor, and they flinch with '!' and nothing else happens. No new icon appears. A person plays the crossing through and signs off."
+covers = ["R1"]
+after = [2]
+hitl = true
+risk = "medium"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#accessibility", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/wireframes/staging.html", "design — docs/art-standards.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Beat the devil in the hold"
+description = "Jonah drops through the deck's hatch into the hold and fights the chapter's only duel against the floating imp among the crates. Beaten, the imp vows to come back as he turns to smoke, and Jonah climbs back to the deck, where story 4 picks up."
+verify = "Drop through the hatch. The imp flashes when hit and breaks into smoke while his vow shows in an ordinary speaker bubble. Lose the duel, and it starts again among the crates with boarding still done. Quit mid-duel, and Continue starts it again. After the win, Jonah climbs back to the deck. No other fight exists in the chapter."
+covers = ["R1", "R2"]
+after = [5]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#voice-and-tone", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/wireframes/staging.html", "design — docs/art-standards.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The sailors throw Jonah overboard"
+description = "Back on deck after the hold, the sailors refuse to throw Jonah into the sea, he insists in one of two replies, and they throw him because he keeps asking. The throw hands off to the swallow in story 6."
+verify = "Win the duel and climb back. The sailors say 'We can't throw you into the sea!', and each of Jonah's two replies leads to the throw. Quit during the scene, and Continue replays it from its start. A swing at a sailor here still only makes them flinch."
+covers = ["R1", "R2"]
+after = [3]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#voice-and-tone", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/wireframes/staging.html", "design — docs/art-standards.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The great fish swallows Jonah"
+description = "After story 4's throw, Jonah hits the water, the great fish rises and opens its mouth, and the screen fades dark as he is swallowed. \"Saved\" clears the chapter right there, without a trip back to the map. Until the fish chapter exists, the game then goes back to the title screen."
+verify = "Play from the throw. The swallow plays its four beats and fades dark with 'Saved'. Quit before the fade, and the overboard scene replays. After the swallow, the game returns to the title screen, and Continue does not replay the storm."
+covers = ["R1", "R2"]
+after = [4]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#screens", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#accessibility", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-call/ux-epic-jonah-call/DESIGN.md", "design — _bmad-output/initiative-the-prophets/tickets/epic-jonah-storm/ux-epic-jonah-storm/wireframes/staging.html", "design — docs/art-standards.md"]
+refine = true
