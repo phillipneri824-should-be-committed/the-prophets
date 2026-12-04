@@ -18,8 +18,16 @@ extends Node
 ##      {"heaven": "..."},                               # God's line in the heaven balloon
 ##      {"wait": 0.5},                                   # seconds (pausable)
 ##      {"ask": "jonah", "remember": "call_reply",       # Jonah's reply list; the picked id is
-##       "replies": [{"id": "a", "label": "..."}]}]}     #   stored under remember at the end
-## The actor "jonah" (or "player") is the town's Player.
+##       "replies": [{"id": "a", "label": "..."}]},      #   stored under remember at the end
+##      {"walk": "jonah", "to": [96, 260]},             # walk there (pausable; 48 px/s, or "speed")
+##      {"say": "neighbour", "text": "fallback",        # a line chosen by a reply picked earlier in
+##       "text_by_reply": {"key": "call_reply",          #   this scene, or else the stored one
+##                         "lines": {"a": "..."}}}],
+##    "on_finish": {"active_gate": "joppa",             # applied with the replies at the end: point
+##                  "clear_chapter": true}}             #   the arrow, queue the chapter clear (6.4)
+## The actor "jonah" (or "player") is the town's Player. clear_chapter sets the campaign flag
+## chapter_clear_pending to the script's chapter; the next overworld arrival writes the chapter-clear
+## autosave (SaveGame.try_chapter_clear).
 
 signal finished
 signal aborted
@@ -29,6 +37,7 @@ const DialogueTreeLoader = preload("res://scripts/dialogue_tree_loader.gd")
 const REPLY_ACTION_PREFIX := "story_reply:"
 const PLAYER_ACTORS := ["jonah", "player"]
 const EMOTE_HOP_PX := 4.0
+const WALK_SPEED := 48.0
 const DIRS := {
 	"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT,
 }
@@ -47,6 +56,8 @@ var _ask_key := ""
 var _pending_replies: Dictionary = {}
 var _emotes: Array[Node] = []
 var _locked_player: Node = null
+## The actor walking in a "walk" step now (stopped on abort).
+var _walker: Node = null
 
 
 func _ready() -> void:
@@ -70,7 +81,7 @@ func current_step() -> int:
 	return _step_index if _playing else -1
 
 
-## "say", "face", "emote", "light", "heaven", "ask" or "wait" ("" when idle). Test helper.
+## "say", "face", "emote", "light", "heaven", "ask", "walk" or "wait" ("" when idle). Test helper.
 func step_kind() -> String:
 	return _step_kind if _playing else ""
 
@@ -124,6 +135,7 @@ func abort() -> void:
 	_step_kind = ""
 	_ask_key = ""
 	_pending_replies.clear()
+	_stop_walk()
 	var ui := _dialogue()
 	if ui != null and bool(ui.call("is_open")):
 		ui.call("close_dialogue")
@@ -145,6 +157,7 @@ func _finish() -> void:
 	var flag := str(_script.get("played_flag", ""))
 	if not flag.is_empty():
 		SaveGame.set_campaign_flag(flag, true)
+	_apply_on_finish()
 	_pending_replies.clear()
 	_playing = false
 	_step_index = -1
@@ -155,8 +168,22 @@ func _finish() -> void:
 	finished.emit()
 
 
+## The script's on_finish (story 6.4): where the arrow points next, and a queued chapter clear.
+func _apply_on_finish() -> void:
+	var on_finish: Variant = _script.get("on_finish", {})
+	if typeof(on_finish) != TYPE_DICTIONARY:
+		return
+	var gate := str((on_finish as Dictionary).get("active_gate", ""))
+	if not gate.is_empty():
+		SaveGame.set_active_gate(gate)
+	if bool((on_finish as Dictionary).get("clear_chapter", false)):
+		var chapter := str(_script.get("chapter", ""))
+		if not chapter.is_empty():
+			SaveGame.set_campaign_flag(SaveGame.CHAPTER_CLEAR_PENDING, chapter)
+
+
 func _kind_of(step: Dictionary) -> String:
-	for kind in ["say", "ask", "face", "emote", "light", "heaven", "wait"]:
+	for kind in ["say", "ask", "face", "emote", "light", "heaven", "walk", "wait"]:
 		if step.has(kind):
 			return kind
 	return ""
@@ -184,6 +211,8 @@ func _run_step(step: Dictionary, steps: Array, index: int) -> void:
 					await heaven.call("light_in")
 		"heaven":
 			await _heaven_line(step, steps, index)
+		"walk":
+			await _walk(step)
 		"wait":
 			await create_tween().tween_interval(maxf(0.0, float(step.get("wait", 0.0)))).finished
 		_:
@@ -197,12 +226,46 @@ func _say(step: Dictionary) -> void:
 	var who := str(step.get("say", ""))
 	var tree := {
 		"start": "line",
-		"nodes": {"line": {"speaker": who, "text": str(step.get("text", "")), "choices": []}},
+		"nodes": {"line": {"speaker": who, "text": _say_text(step), "choices": []}},
 	}
 	ui.call("open_dialogue", tree, _actor(who), {"farewell": false})
 	if not bool(ui.call("is_open")):
 		return
 	await Signal(ui, "dialogue_closed")
+
+
+## A say step's line. With text_by_reply, a reply picked earlier in this scene (not yet committed)
+## wins; otherwise the stored campaign reply chooses (DialogueTreeLoader.text_for), then "text".
+func _say_text(step: Dictionary) -> String:
+	var by_reply: Variant = step.get("text_by_reply", null)
+	if typeof(by_reply) == TYPE_DICTIONARY:
+		var key := str((by_reply as Dictionary).get("key", ""))
+		var lines: Variant = (by_reply as Dictionary).get("lines", {})
+		if _pending_replies.has(key) and typeof(lines) == TYPE_DICTIONARY:
+			var reply := str(_pending_replies[key])
+			if (lines as Dictionary).has(reply):
+				return str((lines as Dictionary)[reply])
+	return DialogueTreeLoader.text_for(step)
+
+
+func _walk(step: Dictionary) -> void:
+	var actor := _actor(str(step.get("walk", "")))
+	var to: Variant = step.get("to", [])
+	if actor == null or not actor.has_method("walk_to") or typeof(to) != TYPE_ARRAY or (to as Array).size() < 2:
+		push_error("StoryScene: bad walk step %s" % step)
+		return
+	var target := Vector2(float(to[0]), float(to[1]))
+	var tween: Tween = actor.call("walk_to", target, float(step.get("speed", WALK_SPEED)))
+	_walker = actor
+	if tween != null and tween.is_valid():
+		await tween.finished
+	_walker = null
+
+
+func _stop_walk() -> void:
+	if is_instance_valid(_walker) and _walker.has_method("stop_walk"):
+		_walker.call("stop_walk")
+	_walker = null
 
 
 func _ask(step: Dictionary) -> void:

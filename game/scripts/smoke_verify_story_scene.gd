@@ -10,7 +10,8 @@ extends SceneTree
 ## - no campaign (or an old save) in Gath-hepher: no scene
 ## - Jonah's new game: the call starts after the fade-in and "Saved", plays the approved wording,
 ##   a same-scene Continue mid-scene stops it cleanly and replays it, the picked reply is stored,
-##   survives an autosave and Continue, and the "played" flag stops a replay
+##   survives an autosave and Continue, and the "played" flag stops a replay; the tail (story 6.4)
+##   walks Jonah west and plays the neighbour's "?" and the reaction to the picked reply
 ## Run: Godot_console.exe --path game --headless -s res://scripts/smoke_verify_story_scene.gd
 ##
 ## The player's own autosave is backed up first and put back at the end.
@@ -26,7 +27,9 @@ const GOD_LINES := [
 ]
 const REPLIES := ["Nineveh? But they're our enemies!", "…"]
 ## Steps as the player sees them (the instant "face" steps never wait for a press).
-const CALL_KINDS := ["say", "say", "emote", "light", "heaven", "heaven", "emote", "light", "ask"]
+const CALL_KINDS := ["say", "say", "emote", "light", "heaven", "heaven", "emote", "light", "ask",
+		"walk", "emote", "say"]
+const ENEMIES_REACTION := "Nineveh? Jonah, that road goes east!"
 
 const TEST_SCRIPT := {
 	"id": "test_scene",
@@ -319,6 +322,8 @@ func _check_the_call() -> bool:
 	var player := town.get_node("Player") as CharacterBody2D
 	if bool(director.call("is_playing")) or not bool(trigger.call("is_pending")):
 		return _fail("the call should wait for the fade-in and Saved")
+	if not bool(player.call("is_controls_locked")):
+		return _fail("Jonah should be held at his spawn while the call is about to start")
 	if not bool(town.get_node("SaveNote").call("is_showing")):
 		return _fail("the chapter-start Saved note should show first")
 	if not await _wait_until(func() -> bool: return bool(director.call("is_playing")), 2.0):
@@ -346,8 +351,8 @@ func _check_the_call() -> bool:
 	await process_frame
 	if bool(director.call("is_playing")) or bool(heaven.call("is_showing")) or float(heaven.call("light_alpha")) > 0.0:
 		return _fail("Continue should stop the scene cleanly (no balloon, no light)")
-	if bool(ui.call("is_open")) or bool(player.call("is_controls_locked")) or bool(_save.call("is_story_scene_active")):
-		return _fail("Continue should close the bubble and unlock Jonah")
+	if bool(ui.call("is_open")) or not bool(player.call("is_controls_locked")) or bool(_save.call("is_story_scene_active")):
+		return _fail("Continue should close the bubble and hold Jonah for the replay")
 	if str(_save.call("campaign_reply", "call_reply")) != "" or _save.call("campaign_flag", "heard_call") != null:
 		return _fail("an aborted call should store nothing")
 	if not await _wait_until(func() -> bool: return bool(director.call("is_playing")), 2.0):
@@ -361,7 +366,7 @@ func _check_the_call() -> bool:
 	seen = await _drive(director, ui, heaven, func() -> bool: return bool(ui.call("is_showing_replies")))
 	if seen.is_empty():
 		return false
-	if seen.kinds != CALL_KINDS:
+	if seen.kinds != CALL_KINDS.slice(0, 9):
 		return _fail("the call's steps: %s" % [seen.kinds])
 	if seen.says != [NEIGHBOUR_LINE, JONAH_LINE] or seen.heaven != GOD_LINES or seen.emotes != ["!", "?"]:
 		return _fail("the call's wording: %s" % [seen])
@@ -371,8 +376,14 @@ func _check_the_call() -> bool:
 		return _fail("the light should be out before the reply list")
 	await create_timer(0.3).timeout
 	await _press(&"ui_accept")  # "Nineveh? But they're our enemies!"
-	if not await _wait_until(func() -> bool: return not bool(director.call("is_playing")), 2.0):
-		return _fail("the call should end after the reply")
+	# The tail (story 6.4): Jonah walks west, the neighbour's "?" and reaction, then the end.
+	var tail := await _drive_to_end(director, ui, town.get_node("World/Neighbour"))
+	if tail.is_empty():
+		return false
+	if seen.kinds + tail.kinds != CALL_KINDS:
+		return _fail("the call's steps: %s + %s" % [seen.kinds, tail.kinds])
+	if tail.says != [ENEMIES_REACTION] or tail.emotes != ["?"]:
+		return _fail("the call's tail: %s" % [tail])
 	if str(_save.call("campaign_reply", "call_reply")) != "enemies" or _save.call("campaign_flag", "heard_call") != true:
 		return _fail("the call should store the reply and its flag")
 	if bool(player.call("is_controls_locked")) or not await _walks(player):
@@ -424,8 +435,8 @@ func _load_mid_scene(director: Node, ui: Node, heaven: Node, player: CharacterBo
 	await process_frame
 	if bool(director.call("is_playing")) or bool(heaven.call("is_showing")) or float(heaven.call("light_alpha")) > 0.0:
 		return _fail("Load should stop the scene cleanly (no balloon, no light)")
-	if bool(ui.call("is_open")) or bool(player.call("is_controls_locked")) or bool(_save.call("is_story_scene_active")):
-		return _fail("Load should close the bubble and unlock Jonah")
+	if bool(ui.call("is_open")) or not bool(player.call("is_controls_locked")) or bool(_save.call("is_story_scene_active")):
+		return _fail("Load should close the bubble and hold Jonah for the replay")
 	if str(_save.call("campaign_reply", "call_reply")) != "" or _save.call("campaign_flag", "heard_call") != null:
 		return _fail("a slot saved mid-scene should hold nothing from the scene")
 	if not await _wait_until(func() -> bool: return bool(director.call("is_playing")), 2.0):
@@ -512,6 +523,31 @@ func _drive(director: Node, ui: Node, heaven: Node, done: Callable) -> Dictionar
 		await _press(&"ui_accept")
 		await create_timer(0.05).timeout
 	_fail("the scene did not reach its target: %s" % [seen])
+	return {}
+
+
+## After the reply: press Enter until the scene ends, recording the steps (the walk, the neighbour's
+## emote and line). Presses during the walk and the emote do nothing.
+func _drive_to_end(director: Node, ui: Node, emoter: Node) -> Dictionary:
+	var seen := {"kinds": [], "says": [], "emotes": []}
+	var last_step := -2
+	for _i in 2000:
+		if not bool(director.call("is_playing")):
+			return seen
+		var step := int(director.call("current_step"))
+		if step != last_step:
+			last_step = step
+			var kind := str(director.call("step_kind"))
+			seen.kinds.append(kind)
+			match kind:
+				"say":
+					seen.says.append(str(ui.call("line_text")))
+				"emote":
+					var chip := emoter.get_node_or_null("Emote")
+					seen.emotes.append(str(chip.call("text")) if chip != null else "")
+		await _press(&"ui_accept")
+		await create_timer(0.05).timeout
+	_fail("the call's tail did not end: %s" % [seen])
 	return {}
 
 

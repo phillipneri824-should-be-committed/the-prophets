@@ -91,7 +91,7 @@ Remembered replies (a reply marked `remember` is stored in campaign progress onl
 
 Expect exit code **0** and `smoke_verify_bubble_replies: OK`.
 
-Story scenes and God's call in Gath-hepher (Jonah locked, one step per press, no skip, Esc freezes the scene, nothing saved mid-scene, Continue or Load mid-scene replays it, the reply stored at the end, a played call never replays):
+Story scenes and God's call in Gath-hepher (Jonah locked, one step per press, no skip, Esc freezes the scene, nothing saved mid-scene, Continue or Load mid-scene replays it, the reply stored at the end, a played call never replays, then the walk west and the neighbour's reaction):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_story_scene.gd
@@ -178,6 +178,14 @@ Title screen and Jonah's new game (boots to the title over dimmed Gath-hepher, N
 ```
 
 Expect exit code **0** and `smoke_verify_title: OK`.
+
+Run for Joppa: the call's tail and the chapter clear (each reply: Jonah walks west short of the gate and the neighbour reacts to that reply; leaving by the west gate writes the one chapter-clear autosave with "Saved" and the arrow on Joppa; a later arrival shows no chip; a window close before the gate still clears on leaving; Continue keeps "Jonah · The call" and the arrow; the neighbour's later line matches the reply and ends with the farewell; no talk before or during the call; Continue mid-walk replays). It backs up and restores your own autosave:
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_run_for_joppa.gd
+```
+
+Expect exit code **0** and `smoke_verify_run_for_joppa: OK`.
 
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Continue** on the title screen (or **Esc → Continue** in play) can restore your last session. Saves also carry campaign progress under `campaign` (prophet, chapter, story flags, stored replies); saves without it load with no story started.
 

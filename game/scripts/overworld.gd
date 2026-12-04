@@ -37,7 +37,9 @@ func _ready() -> void:
 	SaveGame.guidance_changed.connect(point_gate_arrow)
 	point_gate_arrow()
 
-	SaveGame.try_entry_autosave(player)
+	# A queued chapter clear (story 6.4) makes this arrival's one write the chapter-clear autosave.
+	if not SaveGame.try_chapter_clear(player):
+		SaveGame.try_entry_autosave(player)
 
 
 ## The active gate's site node (World/Map/Sites/<PascalId>), or null.

@@ -48,6 +48,13 @@ var _autosave_writes: int = 0
 ## half-played scene is never saved and Continue replays it from its start.
 var _story_scene_active: bool = false
 
+## Campaign flag holding the chapter id whose clear is queued (story 6.4): set when a story scene
+## ends with clear_chapter, consumed by the next overworld arrival (try_chapter_clear). A campaign
+## flag, not session state, so a window-close save before the gate keeps it.
+const CHAPTER_CLEAR_PENDING := "chapter_clear_pending"
+## A cleared chapter sets the campaign flag "cleared_<chapter id>".
+const CLEARED_PREFIX := "cleared_"
+
 ## Shown on the title screen when Continue's save can't be used.
 const CONTINUE_ERROR := "That save couldn't be loaded."
 ## Saves with no scene_path come from before towns existed: they were overworld saves.
@@ -254,6 +261,40 @@ func set_campaign_flag(key: String, value: Variant = true) -> void:
 
 func campaign_flag(key: String, default: Variant = null) -> Variant:
 	return (_campaign.get("flags", {}) as Dictionary).get(key, default)
+
+
+func clear_campaign_flag(key: String) -> void:
+	if is_campaign_started():
+		(_campaign["flags"] as Dictionary).erase(key)
+
+
+func is_chapter_cleared(chapter_id: String) -> bool:
+	return bool(campaign_flag(CLEARED_PREFIX + chapter_id, false))
+
+
+## Overworld entry (story 6.4): if a chapter clear is queued, this arrival writes the chapter-clear
+## autosave (and only it: the entry and arrival requests are consumed), clears the queue, marks the
+## chapter cleared and tells the SaveNote chip. Returns true when it handled the entry. A Continue or
+## Load arriving here (entry suppress set) is left to try_entry_autosave: the save being loaded, not
+## the campaign in memory, decides.
+func try_chapter_clear(player: CharacterBody2D) -> bool:
+	if player == null or _suppress_entry_autosave:
+		return false
+	var chapter := str(campaign_flag(CHAPTER_CLEAR_PENDING, ""))
+	if chapter.is_empty():
+		return false
+	consume_entry_autosave_suppress()
+	consume_arrival_autosave_request()
+	clear_campaign_flag(CHAPTER_CLEAR_PENDING)
+	set_campaign_flag(CLEARED_PREFIX + chapter, true)
+	_sync_speed_blessing_to_player(player)
+	var ok := autosave(player)
+	if ok:
+		_session_active = true
+	else:
+		push_error("SaveGame: chapter-clear autosave failed (play continues)")
+	save_noted.emit(ok)
+	return true
 
 
 func set_campaign_reply(key: String, reply: String) -> void:

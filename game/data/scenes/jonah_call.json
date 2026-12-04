@@ -18,6 +18,14 @@
 		{"ask": "jonah", "remember": "call_reply", "replies": [
 			{"id": "enemies", "label": "Nineveh? But they're our enemies!"},
 			{"id": "silent", "label": "…"}
-		]}
-	]
+		]},
+		{"face": "jonah", "dir": "left"},
+		{"walk": "jonah", "to": [96, 260]},
+		{"emote": "neighbour", "mark": "?"},
+		{"say": "neighbour", "text": "Jonah?", "text_by_reply": {"key": "call_reply", "lines": {
+			"enemies": "Nineveh? Jonah, that road goes east!",
+			"silent": "Jonah? Where are you off to in such a hurry?"
+		}}}
+	],
+	"on_finish": {"active_gate": "joppa", "clear_chapter": true}
 }

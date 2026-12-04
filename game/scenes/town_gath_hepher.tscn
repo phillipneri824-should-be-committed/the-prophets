@@ -1,7 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/hub_town.tscn" id="1_hub"]
-[ext_resource type="SpriteFrames" path="res://art/characters/npcs/harbor_friend.tres" id="2_neighbour"]
+[ext_resource type="PackedScene" path="res://scenes/npc.tscn" id="2_npc"]
 [ext_resource type="Script" path="res://scripts/story_scene.gd" id="3_story"]
 [ext_resource type="Script" path="res://scripts/story_trigger.gd" id="4_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/heaven_balloon.tscn" id="5_heaven"]
@@ -12,20 +12,20 @@ size = Vector2(12.0, 8.0)
 [node name="HubTown" instance=ExtResource("1_hub")]
 town_id = "gath_hepher"
 
-[node name="Neighbour" type="StaticBody2D" parent="World"]
+[node name="Neighbour" parent="World" instance=ExtResource("2_npc")]
 position = Vector2(164.0, 260.0)
+dialogue_path = "res://data/gath_hepher_neighbour_dialogue.json"
+display_name = "Neighbour"
+requires_flag = "heard_call"
+name_tag = "Neighbour"
+
+[node name="Blocker" type="StaticBody2D" parent="World/Neighbour"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Neighbour"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Neighbour/Blocker"]
 position = Vector2(0.0, -4.0)
 shape = SubResource("RectangleShape2D_neighbour")
-
-[node name="Sprite" type="AnimatedSprite2D" parent="World/Neighbour"]
-sprite_frames = ExtResource("2_neighbour")
-animation = &"idle_down"
-autoplay = "idle_down"
-offset = Vector2(0, -8)
 
 [node name="HeavenBalloon" parent="." instance=ExtResource("5_heaven")]
 
