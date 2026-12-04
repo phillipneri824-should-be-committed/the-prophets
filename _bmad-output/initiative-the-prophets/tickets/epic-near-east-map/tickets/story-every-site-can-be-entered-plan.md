@@ -3,7 +3,7 @@ title: 'Every site can be entered'
 type: feature
 ticket: '4'
 created: '2026-12-03'
-status: built
+status: done
 baseline_revision: '7397ec42ee3e26378a73b32e1f5c93a195c78e74'
 route: full
 route_source: auto

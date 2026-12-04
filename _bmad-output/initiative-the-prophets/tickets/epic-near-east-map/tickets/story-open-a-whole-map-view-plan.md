@@ -3,7 +3,7 @@ title: 'Open a whole-map view'
 type: feature
 ticket: '3'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: '346ab09'
 route: full
 risk: low

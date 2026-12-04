@@ -3,7 +3,7 @@ title: 'Bring in a licensed pixel-art pack'
 type: feature
 ticket: '2'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'b161e7ac983fbacaa6df45cd711b08dac9c77a46'
 route: full
 risk: medium

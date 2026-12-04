@@ -12,6 +12,7 @@ companions: []
 after: ["epic-hub-town"]
 risk: medium
 refined: true
+status: done
 ---
 
 # Art standards and pipeline
