@@ -114,6 +114,14 @@ Pass 1 (quick; lens: quick). Verdicts: high 0, medium 0, low 3, false 1, maybe-f
 | 3 | quick | `_map_view` task ticked but file unchanged | false | reject | The suite opens a dialogue by name, which `open_dialogue` still accepts, and asserts the map is blocked. No change was needed, and it passes |
 | 4 | quick | Tail can't point at speakers left of screen x≈17 | low | reject | The tail clamps 11 px inside a bubble held 6 px from the edge, so it is off by at most ~11 px, only for a speaker within 17 px of the left edge. That's rare in hubs; the fix needs a corner-tail shape, more than a direct correction |
 
+Pass 2 (quick). Verdicts: high 0, medium 0, low 1, false 1, plus 1 carried reject. Routes: patch 1, reject 2.
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|------|---------|---------|-------|----------|
+| 5 | quick | `_check_pause_mid_type` deadlocks on a timer that does not run while paused | false | reject | `smoke_verify_dialogue` exits 0 and prints OK, including the pause-freeze check, in about 4 seconds. The awaited timer returns while the tree is paused |
+| 6 | quick | Side-view lock keeps vertical speed, so Jonah keeps falling and stays on jump or fall | low | patch | The lock cleared only `velocity.x`, then gravity and `move_and_slide` still ran. Top-down already stopped. Hop-while-locked is what story 6.3 asks for, so the tween stays. Fix: zero velocity before gravity, and show idle while locked |
+| 7 | quick | The tail cannot sit under a speaker in the outer 17 px, and the edge check skips that | low | reject | carried. Same clamp as row 4; the code still holds the body 6 px in and the tail 11 px inside it. Still rare, and the fix is still a corner tail |
+
 ## Design Notes
 
 - Tree additions (optional):

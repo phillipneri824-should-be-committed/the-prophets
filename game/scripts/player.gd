@@ -45,14 +45,15 @@ func _physics_process(delta: float) -> void:
 		_physics_top_down()
 		return
 
-	if not is_on_floor():
-		velocity.y += _gravity * delta
-
+	# Lock freezes Jonah in place, including mid-jump (story 6.2). Gravity would keep a fall going.
 	if _controls_locked:
-		velocity.x = 0.0
+		velocity = Vector2.ZERO
 		move_and_slide()
 		_update_animation()
 		return
+
+	if not is_on_floor():
+		velocity.y += _gravity * delta
 
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
@@ -110,10 +111,7 @@ func set_controls_locked(locked: bool) -> void:
 	_controls_locked = locked
 	if not locked:
 		return
-	if top_down:
-		velocity = Vector2.ZERO
-	else:
-		velocity.x = 0.0
+	velocity = Vector2.ZERO
 	_cancel_attack()
 	_update_animation()
 
@@ -210,6 +208,8 @@ func _update_animation() -> void:
 	else:
 		if _attacking:
 			anim = "attack"
+		elif _controls_locked and not is_walking():
+			anim = "idle"
 		elif not is_on_floor():
 			anim = "jump" if velocity.y < 0.0 else "fall"
 		elif absf(velocity.x) > 1.0:
