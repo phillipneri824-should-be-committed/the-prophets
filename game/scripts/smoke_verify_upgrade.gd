@@ -1,7 +1,14 @@
 extends SceneTree
 
-## Headless smoke: campfire blessing take → speed → soft-fail keep → save round-trip → maxed leave → portal.
+## Headless smoke: the Traveler's Blessing offered by the Harbor Friend (story 6.2): locked until the
+## visit's odd job is done → decline changes nothing → take → speed → soft-fail keep → save
+## round-trip → the offer stops once taken → portal keeps it. The campfire is inert.
 ## Run: Godot_console.exe --path game --headless -s res://scripts/smoke_verify_upgrade.gd
+
+const ASK := "Could you bless me for the road?"
+const TAKE := "I'll take the blessing."
+const DECLINE := "Not right now."
+const FAREWELL := "Shalom and farewell"
 
 
 func _initialize() -> void:
@@ -33,10 +40,10 @@ func _run() -> void:
 		return
 	if not await _save_round_trip(save):
 		return
-	if not await _maxed_leave_and_portal(save):
+	if not await _maxed_no_offer_and_portal(save):
 		return
 
-	print("smoke_verify_upgrade: OK (locked + decline + take + soft-fail keep + save round-trip + maxed leave)")
+	print("smoke_verify_upgrade: OK (locked + decline + take + soft-fail keep + save round-trip + no offer once taken)")
 	quit(0)
 
 
@@ -54,45 +61,59 @@ func _complete_visit_odd_job(town: Node) -> bool:
 	return true
 
 
+## Walk up to the Harbor Friend and press interact; returns the chat's reply labels.
+func _talk(town: Node) -> Array:
+	var player := town.get_node("Player") as CharacterBody2D
+	var npc := town.get_node("World/HarborFriend") as Area2D
+	player.global_position = npc.global_position + Vector2(-4, 0)
+	player.velocity = Vector2.ZERO
+	for _i in 4:
+		await physics_frame
+	var interact_ev := InputEventAction.new()
+	interact_ev.action = &"interact"
+	interact_ev.pressed = true
+	npc.call("_unhandled_input", interact_ev)
+	await process_frame
+	var ui := town.get_node("DialogueUI")
+	if not bool(ui.call("is_open")):
+		return []
+	return ui.call("reply_labels")
+
+
+func _fail(msg: String) -> bool:
+	push_error("smoke_verify_upgrade: " + msg)
+	paused = false
+	quit(1)
+	return false
+
+
 func _locked_before_odd_job(save: Node) -> bool:
 	var town := await _mount_town_joppa()
 	if town == null:
 		return false
 	var player := town.get_node_or_null("Player") as CharacterBody2D
-	var shrine := town.get_node_or_null("World/Campfire/InteractZone") as Area2D
 	var upgrade := town.get_node_or_null("HubUpgrade")
-	var prompt := town.get_node_or_null("World/Campfire/InteractZone/Prompt") as CanvasItem
-	if player == null or shrine == null or upgrade == null or prompt == null:
-		push_error("smoke_verify_upgrade: missing nodes for locked-before-odd-job")
-		quit(1)
-		return false
+	var ui := town.get_node_or_null("DialogueUI")
+	if player == null or upgrade == null or ui == null:
+		return _fail("missing nodes for locked-before-odd-job")
+	if town.get_node_or_null("World/Campfire/InteractZone") != null:
+		return _fail("the campfire should be inert (no interact zone)")
+	if town.get_node_or_null("UpgradeHud/UpgradePanel") != null or town.get_node_or_null("UpgradeHud/UpgradeDimmer") != null:
+		return _fail("the blessing panel and its dimmer should be gone")
+	if bool(upgrade.call("is_available")):
+		return _fail("blessing must be locked before odd-job")
 
-	player.global_position = shrine.global_position
-	player.velocity = Vector2.ZERO
-	for _i in 4:
-		await physics_frame
-	if prompt.visible:
-		push_error("smoke_verify_upgrade: blessing prompt must stay hidden before odd-job")
-		quit(1)
-		return false
-	if bool(upgrade.call("can_open_panel")):
-		push_error("smoke_verify_upgrade: blessing must be locked before odd-job")
-		quit(1)
-		return false
-
-	var interact_ev := InputEventAction.new()
-	interact_ev.action = &"interact"
-	interact_ev.pressed = true
-	shrine.call("_unhandled_input", interact_ev)
-	await process_frame
-	if bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: interact must not open blessing before odd-job")
-		quit(1)
-		return false
+	var labels := await _talk(town)
+	if labels.is_empty():
+		return _fail("talking should open the chat")
+	if labels.has(ASK):
+		return _fail("the blessing must not be offered before the odd-job")
+	var tree: Dictionary = town.get_node("World/HarborFriend").call("get_dialogue_tree")
+	if (tree["nodes"] as Dictionary).has("blessing_offer"):
+		return _fail("no blessing offer node before the odd-job")
+	ui.call("close_dialogue")
 	if bool(player.call("is_speed_blessed")) or bool(save.call("is_speed_blessing")):
-		push_error("smoke_verify_upgrade: locked path must not grant blessing")
-		quit(1)
-		return false
+		return _fail("locked path must not grant blessing")
 
 	town.queue_free()
 	await process_frame
@@ -105,48 +126,37 @@ func _decline_offer_no_change(save: Node) -> bool:
 	if town == null:
 		return false
 	var player := town.get_node_or_null("Player") as CharacterBody2D
-	var shrine := town.get_node_or_null("World/Campfire/InteractZone") as Area2D
-	var upgrade := town.get_node_or_null("HubUpgrade")
-	var pause_menu := town.get_node_or_null("PauseMenu")
-	if player == null or shrine == null or upgrade == null or pause_menu == null:
-		push_error("smoke_verify_upgrade: missing nodes for decline test")
-		quit(1)
-		return false
+	var ui := town.get_node_or_null("DialogueUI")
+	if player == null or ui == null:
+		return _fail("missing nodes for decline test")
 
 	if not _complete_visit_odd_job(town):
 		return false
 
-	player.global_position = shrine.global_position
-	player.velocity = Vector2.ZERO
-	for _i in 4:
-		await physics_frame
-	var interact_ev := InputEventAction.new()
-	interact_ev.action = &"interact"
-	interact_ev.pressed = true
-	shrine.call("_unhandled_input", interact_ev)
+	var labels := await _talk(town)
+	if str(ui.call("get_current_node_id")) != "greeting_helped":
+		return _fail("a helped visit should open on greeting_helped")
+	if labels != ["Tell me about the town.", "Just saying hello.", ASK, FAREWELL]:
+		return _fail("helped greeting should offer the blessing ask: %s" % [labels])
+	ui.call("choose_option_by_index", labels.find(ASK))
 	await process_frame
-	if not bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: decline path should open offer first")
-		quit(1)
-		return false
-
-	var pause_ev := InputEventAction.new()
-	pause_ev.action = &"pause"
-	pause_ev.pressed = true
-	pause_menu.call("_unhandled_input", pause_ev)
+	if str(ui.call("get_current_node_id")) != "blessing_offer":
+		return _fail("the ask should lead to the blessing offer")
+	if not str(ui.call("line_text")).begins_with("Rest by the fire, friend"):
+		return _fail("unexpected offer line: %s" % ui.call("line_text"))
+	labels = ui.call("reply_labels")
+	if labels != [TAKE, DECLINE, FAREWELL]:
+		return _fail("offer replies should be take / not now / farewell: %s" % [labels])
+	ui.call("choose_option_by_index", labels.find(DECLINE))
 	await process_frame
-	if bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: Esc should close offer without taking")
-		quit(1)
-		return false
+	if bool(ui.call("is_open")):
+		return _fail("'Not right now.' should end the chat")
 	if paused:
-		push_error("smoke_verify_upgrade: tree stuck paused after decline")
-		quit(1)
-		return false
+		return _fail("tree stuck paused after decline")
+	if bool(player.call("is_controls_locked")):
+		return _fail("Jonah should be unlocked after decline")
 	if bool(player.call("is_speed_blessed")) or bool(save.call("is_speed_blessing")):
-		push_error("smoke_verify_upgrade: decline must leave player unblessed")
-		quit(1)
-		return false
+		return _fail("decline must leave player unblessed")
 
 	town.queue_free()
 	await process_frame
@@ -159,84 +169,52 @@ func _take_blessing_once(save: Node) -> bool:
 	if town == null:
 		return false
 	var player := town.get_node_or_null("Player") as CharacterBody2D
-	var shrine := town.get_node_or_null("World/Campfire/InteractZone") as Area2D
 	var upgrade := town.get_node_or_null("HubUpgrade")
+	var ui := town.get_node_or_null("DialogueUI")
 	var toast := town.get_node_or_null("UpgradeHud/UpgradeToast") as CanvasItem
-	var prompt := town.get_node_or_null("World/Campfire/InteractZone/Prompt") as CanvasItem
-	if player == null or shrine == null or upgrade == null or toast == null or prompt == null:
-		push_error("smoke_verify_upgrade: missing hub upgrade nodes")
-		quit(1)
-		return false
+	if player == null or upgrade == null or ui == null or toast == null:
+		return _fail("missing hub upgrade nodes")
 
 	if bool(player.call("is_speed_blessed")) or bool(save.call("is_speed_blessing")):
-		push_error("smoke_verify_upgrade: should start unblessed")
-		quit(1)
-		return false
+		return _fail("should start unblessed")
 
 	if not _complete_visit_odd_job(town):
 		return false
 
-	player.global_position = shrine.global_position
-	player.velocity = Vector2.ZERO
-	for _i in 4:
-		await physics_frame
-	if not prompt.visible:
-		push_error("smoke_verify_upgrade: blessing prompt should show near campfire after odd-job")
-		quit(1)
-		return false
-
-	var interact_ev := InputEventAction.new()
-	interact_ev.action = &"interact"
-	interact_ev.pressed = true
-	shrine.call("_unhandled_input", interact_ev)
+	var labels := await _talk(town)
+	if not labels.has(ASK):
+		return _fail("blessing should be offered after the odd-job")
+	ui.call("choose_option_by_index", labels.find(ASK))
 	await process_frame
-	if not bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: interact should open blessing panel")
-		quit(1)
-		return false
-	if not paused:
-		push_error("smoke_verify_upgrade: offer should pause tree")
-		quit(1)
-		return false
-
-	upgrade.call("accept_blessing")
+	ui.call("choose_option_by_index", (ui.call("reply_labels") as Array).find(TAKE))
 	await process_frame
-	if bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: accept should close panel")
-		quit(1)
-		return false
+	if bool(ui.call("is_open")):
+		return _fail("taking the blessing should end the chat")
 	if paused:
-		push_error("smoke_verify_upgrade: tree should unpause after accept")
-		quit(1)
-		return false
+		return _fail("tree should not be paused after accept")
 	if not bool(player.call("is_speed_blessed")):
-		push_error("smoke_verify_upgrade: player should be speed-blessed after accept")
-		quit(1)
-		return false
+		return _fail("player should be speed-blessed after accept")
 	if not bool(save.call("is_speed_blessing")):
-		push_error("smoke_verify_upgrade: SaveGame should hold speed blessing")
-		quit(1)
-		return false
+		return _fail("SaveGame should hold speed blessing")
 	var expected_speed: float = float(player.get("MOVE_SPEED")) * float(player.get("SPEED_BLESSING_MULT"))
 	if absf(float(player.call("get_move_speed")) - expected_speed) > 0.01:
-		push_error("smoke_verify_upgrade: move speed should gain blessing multiplier")
-		quit(1)
-		return false
-	if not toast.visible:
-		push_error("smoke_verify_upgrade: taken toast should be visible")
-		quit(1)
-		return false
+		return _fail("move speed should gain blessing multiplier")
+	if not toast.visible or (toast as Label).text != "Blessing taken!":
+		return _fail("'Blessing taken!' toast should be visible")
 
 	var payload: Dictionary = save.call("capture_payload", player)
 	if not bool(payload.get("speed_blessing", false)):
-		push_error("smoke_verify_upgrade: payload must include speed_blessing true")
-		quit(1)
-		return false
+		return _fail("payload must include speed_blessing true")
 	for key in ["odd_job", "quest", "hub_odd_job", "job_status"]:
 		if payload.has(key):
-			push_error("smoke_verify_upgrade: payload must not store quest key %s" % key)
-			quit(1)
-			return false
+			return _fail("payload must not store quest key %s" % key)
+
+	# Taken: the offer stops appearing.
+	labels = await _talk(town)
+	if labels.has(ASK):
+		return _fail("the offer should stop once the blessing is taken")
+	ui.call("close_dialogue")
+	await process_frame
 
 	town.set_meta("smoke_keep", true)
 	return true
@@ -313,66 +291,32 @@ func _save_round_trip(save: Node) -> bool:
 	return true
 
 
-func _maxed_leave_and_portal(save: Node) -> bool:
+func _maxed_no_offer_and_portal(save: Node) -> bool:
 	var town := _find_mounted_town()
 	if town == null:
-		push_error("smoke_verify_upgrade: town missing for maxed leave")
-		quit(1)
-		return false
+		return _fail("town missing for maxed check")
 	var player := town.get_node_or_null("Player") as CharacterBody2D
-	var shrine := town.get_node_or_null("World/Campfire/InteractZone") as Area2D
 	var upgrade := town.get_node_or_null("HubUpgrade")
+	var ui := town.get_node_or_null("DialogueUI")
 	var portal := town.get_node_or_null("World/OverworldExit") as Area2D
-	var pause_menu := town.get_node_or_null("PauseMenu")
-	var accept_btn := town.get_node_or_null("UpgradeHud/UpgradePanel/Margin/VBox/UpgradeAcceptButton") as CanvasItem
-	if (
-		player == null
-		or shrine == null
-		or upgrade == null
-		or portal == null
-		or pause_menu == null
-		or accept_btn == null
-	):
-		push_error("smoke_verify_upgrade: missing nodes for maxed leave / portal")
-		quit(1)
-		return false
+	if player == null or upgrade == null or ui == null or portal == null:
+		return _fail("missing nodes for maxed check / portal")
 
 	if not bool(upgrade.call("is_taken")):
-		push_error("smoke_verify_upgrade: shrine should be maxed before leave test")
-		quit(1)
-		return false
+		return _fail("blessing should be taken before the maxed check")
+	if bool(upgrade.call("is_available")):
+		return _fail("a taken blessing must not be available")
 
-	player.global_position = shrine.global_position
-	player.velocity = Vector2.ZERO
-	for _i in 4:
-		await physics_frame
-	var interact_ev := InputEventAction.new()
-	interact_ev.action = &"interact"
-	interact_ev.pressed = true
-	shrine.call("_unhandled_input", interact_ev)
+	# Taken (and restored by Continue): the Harbor Friend no longer offers it; the farewell ends.
+	var labels := await _talk(town)
+	if labels.is_empty() or labels.has(ASK):
+		return _fail("taken blessing should not be offered again: %s" % [labels])
+	ui.call("choose_option_by_index", labels.find(FAREWELL))
 	await process_frame
-	if not bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: maxed shrine should still open")
-		quit(1)
-		return false
-	if accept_btn.visible:
-		push_error("smoke_verify_upgrade: Accept should be hidden when maxed")
-		quit(1)
-		return false
-
-	var pause_ev := InputEventAction.new()
-	pause_ev.action = &"pause"
-	pause_ev.pressed = true
-	pause_menu.call("_unhandled_input", pause_ev)
-	await process_frame
-	if bool(upgrade.call("is_open")):
-		push_error("smoke_verify_upgrade: Esc should close maxed panel")
-		quit(1)
-		return false
+	if bool(ui.call("is_open")):
+		return _fail("the farewell should end the chat")
 	if paused:
-		push_error("smoke_verify_upgrade: tree stuck paused after maxed leave")
-		quit(1)
-		return false
+		return _fail("tree stuck paused after the maxed chat")
 
 	player.global_position = portal.global_position
 	player.velocity = Vector2.ZERO
@@ -433,12 +377,12 @@ func _mount_town_joppa() -> Node:
 		return null
 	var town := packed.instantiate()
 	var player := town.get_node_or_null("Player") as CharacterBody2D
-	var shrine := town.get_node_or_null("World/Campfire/InteractZone") as Area2D
-	if player == null or shrine == null:
-		push_error("smoke_verify_upgrade: town missing Player or Campfire InteractZone")
+	var npc := town.get_node_or_null("World/HarborFriend") as Area2D
+	if player == null or npc == null:
+		push_error("smoke_verify_upgrade: town missing Player or HarborFriend")
 		quit(1)
 		return null
-	player.global_position = shrine.global_position + Vector2(-12, 0)
+	player.global_position = npc.global_position + Vector2(-12, 0)
 	player.velocity = Vector2.ZERO
 	paused = false
 	get_root().add_child(town)

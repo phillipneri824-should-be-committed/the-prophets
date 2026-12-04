@@ -86,18 +86,20 @@ func get_annoyance() -> int:
 
 func get_dialogue_tree() -> Dictionary:
 	var tree := DialogueTreeLoader.load_json(dialogue_path)
-	var odd_job := _find_hub_odd_job()
-	if odd_job != null and odd_job.has_method("patch_dialogue_tree"):
-		return odd_job.patch_dialogue_tree(tree)
+	# The odd job sets the visit's opening; the blessing offer then joins the helped greeting.
+	for patcher_name in ["HubOddJob", "HubUpgrade"]:
+		var patcher := _find_up(patcher_name)
+		if patcher != null and patcher.has_method("patch_dialogue_tree"):
+			tree = patcher.patch_dialogue_tree(tree)
 	return tree
 
 
-func _find_hub_odd_job() -> Node:
+func _find_up(node_name: String) -> Node:
 	var node: Node = self
 	while node != null:
-		var job := node.get_node_or_null("HubOddJob")
-		if job != null:
-			return job
+		var found := node.get_node_or_null(node_name)
+		if found != null:
+			return found
 		node = node.get_parent()
 	return null
 
@@ -123,7 +125,7 @@ func _try_open_dialogue() -> void:
 	if ui.is_open():
 		return
 	var tree := get_dialogue_tree()
-	ui.open_dialogue(tree, display_name)
+	ui.open_dialogue(tree, self)
 	_update_prompt()
 
 
@@ -147,3 +149,7 @@ func _update_prompt() -> void:
 	if ui != null and ui.has_method("is_open"):
 		dialogue_open = ui.is_open()
 	_prompt.visible = _player_near and not dialogue_open
+	# The speaker bubble's tail sits where the name tag is; hide the tag while the chat is open.
+	var name_tag := get_node_or_null("NameTag") as CanvasItem
+	if name_tag != null:
+		name_tag.visible = not dialogue_open

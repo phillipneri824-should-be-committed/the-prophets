@@ -1,36 +1,17 @@
 extends Node
 
-## Campfire Traveler's Blessing: take once for a durable move-speed bump.
+## Traveler's Blessing: take once for a durable move-speed bump. The Harbor Friend offers it in
+## conversation once this visit's odd job is done (story 6.2; it used to be a campfire panel).
 
-signal panel_closed
-
+const ACTION_ACCEPT := "upgrade_accept"
 const TOAST_DURATION_SEC := 3.5
+const ASK_LABEL := "Could you bless me for the road?"
+const OFFER_NODE := "blessing_offer"
+const OFFER_TEXT := "Rest by the fire, friend, and take a blessing for the road: a lasting spring in your step."
+const TAKE_LABEL := "I'll take the blessing."
+const DECLINE_LABEL := "Not right now."
 
-var _open := false
-
-@onready var _panel: Control = %UpgradePanel
-@onready var _title: Label = %UpgradeTitle
-@onready var _body: Label = %UpgradeBody
-@onready var _accept_btn: Button = %UpgradeAcceptButton
-@onready var _leave_btn: Button = %UpgradeLeaveButton
 @onready var _toast: Label = %UpgradeToast
-@onready var _dimmer: CanvasItem = %UpgradeDimmer
-
-
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	var hud := get_parent().get_node_or_null("UpgradeHud") as Node
-	if hud != null:
-		hud.process_mode = Node.PROCESS_MODE_ALWAYS
-	if _accept_btn != null:
-		_accept_btn.pressed.connect(_on_accept_pressed)
-	if _leave_btn != null:
-		_leave_btn.pressed.connect(close_panel)
-	_hide_ui()
-
-
-func is_open() -> bool:
-	return _open
 
 
 func is_taken() -> bool:
@@ -51,36 +32,9 @@ func is_odd_job_completed() -> bool:
 	return false
 
 
-## Offer is unlocked only after this visit's odd-job is done (maxed view still opens anytime).
+## Offered only after this visit's odd job is done, and only until it is taken.
 func is_available() -> bool:
 	return not is_taken() and is_odd_job_completed()
-
-
-func can_open_panel() -> bool:
-	return is_taken() or is_available()
-
-
-func open_panel() -> void:
-	if _open:
-		return
-	if not can_open_panel():
-		return
-	_open = true
-	_show_content()
-	if _dimmer != null:
-		_dimmer.visible = true
-	if _panel != null:
-		_panel.visible = true
-	get_tree().paused = true
-
-
-func close_panel() -> void:
-	if not _open:
-		return
-	_open = false
-	_hide_ui()
-	get_tree().paused = false
-	panel_closed.emit()
 
 
 func accept_blessing() -> void:
@@ -91,8 +45,43 @@ func accept_blessing() -> void:
 		SaveGame.call("grant_speed_blessing")
 	if player != null and player.has_method("apply_speed_blessing"):
 		player.call("apply_speed_blessing")
-	close_panel()
 	_show_taken_toast()
+
+
+func handle_dialogue_action(action: String) -> void:
+	if action == ACTION_ACCEPT:
+		accept_blessing()
+
+
+## Adds the blessing ask to the helped greeting while the blessing is available. Run after the
+## odd job's patch, which opens a completed visit on "greeting_helped".
+func patch_dialogue_tree(tree: Dictionary) -> Dictionary:
+	if not is_available():
+		return tree
+	var patched := tree.duplicate(true)
+	var nodes: Variant = patched.get("nodes", {})
+	if typeof(nodes) != TYPE_DICTIONARY:
+		return patched
+	var nodes_copy: Dictionary = (nodes as Dictionary).duplicate(true)
+	var helped: Variant = nodes_copy.get("greeting_helped", {})
+	if typeof(helped) != TYPE_DICTIONARY:
+		return patched
+	var greeting: Dictionary = (helped as Dictionary).duplicate(true)
+	var choices: Variant = greeting.get("choices", [])
+	var list: Array = (choices as Array).duplicate(true) if typeof(choices) == TYPE_ARRAY else []
+	list.append({"label": ASK_LABEL, "next": OFFER_NODE})
+	greeting["choices"] = list
+	nodes_copy["greeting_helped"] = greeting
+	nodes_copy[OFFER_NODE] = {
+		"speaker": "Harbor Friend",
+		"text": OFFER_TEXT,
+		"choices": [
+			{"label": TAKE_LABEL, "next": "__end__", "action": ACTION_ACCEPT},
+			{"label": DECLINE_LABEL, "next": "__end__"},
+		],
+	}
+	patched["nodes"] = nodes_copy
+	return patched
 
 
 func _find_odd_job() -> Node:
@@ -103,46 +92,10 @@ func _find_odd_job() -> Node:
 			return sibling
 	if not is_inside_tree():
 		return null
-	var tree := get_tree()
-	if tree == null:
-		return null
-	var scene := tree.current_scene
+	var scene := get_tree().current_scene
 	if scene != null:
 		return scene.get_node_or_null("HubOddJob")
 	return null
-
-
-func _show_content() -> void:
-	if is_taken():
-		if _title != null:
-			_title.text = "Traveler's Blessing"
-		if _body != null:
-			_body.text = "Already blessed. The campfire's warmth still walks with you."
-		if _accept_btn != null:
-			_accept_btn.visible = false
-		if _leave_btn != null:
-			_leave_btn.text = "Leave (Esc)"
-	else:
-		if _title != null:
-			_title.text = "Traveler's Blessing"
-		if _body != null:
-			_body.text = "Accept a light blessing for the road — a lasting spring in your step."
-		if _accept_btn != null:
-			_accept_btn.visible = true
-			_accept_btn.text = "Accept blessing"
-		if _leave_btn != null:
-			_leave_btn.text = "Leave (Esc)"
-
-
-func _on_accept_pressed() -> void:
-	accept_blessing()
-
-
-func _hide_ui() -> void:
-	if _dimmer != null:
-		_dimmer.visible = false
-	if _panel != null:
-		_panel.visible = false
 
 
 func _show_taken_toast() -> void:
@@ -167,10 +120,7 @@ func _find_player() -> CharacterBody2D:
 			return on_parent
 	if not is_inside_tree():
 		return null
-	var tree := get_tree()
-	if tree == null:
-		return null
-	var scene := tree.current_scene
+	var scene := get_tree().current_scene
 	if scene != null:
 		return scene.get_node_or_null("Player") as CharacterBody2D
 	return null

@@ -25,7 +25,7 @@ The game renders as chunky pixel art at a **640×360** internal resolution, scal
    - **Adventures (side-scroller):** **A** / **D** or **←** / **→** to move, **Space** or **↑** to jump.
    - Everywhere: **Z** or **J** to light-attack, **E** (or gamepad **A**) to **talk** / interact.
    - **Overworld only:** **M** (or gamepad **Back**) opens the whole map: you are here, every site's name, and the next stop ringed in gold. **M** or **Esc** closes it.
-5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to start a short branching conversation, pick a line or **Leave (Esc)** to return to exploring. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, the **campfire** unlocks a one-time **Traveler's Blessing** (`[E] Blessing`)—accept for a light lasting move-speed bump that saves with you, or Leave/Esc to keep exploring; already-taken still opens a short “already blessed” panel you can leave (no need to redo the job). Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Gath-hepher for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
+5. Enter **Joppa** or **Jerusalem** from the map. Approach **Harbor Friend** (southwest of the fire), press **E** to talk. His line types out in a speaker bubble over his head: **Enter** or **Space** finishes the line, the next press shows Jonah's replies in his own bubble (**Up** / **Down** move the ▶ cursor, **Enter** or **Space** picks). Jonah stays put while you talk; **Shalom and farewell**, the last reply of every step, ends the chat. **Esc** opens the pause menu with the chat frozen. Harbor Friend may offer a quick **odd-job** each visit (e.g. check the supply crate northeast of the fire); accept, press **E** at the crate while the job is active, then watch for the short **Odd-job done!** toast—leaving town abandons an unfinished job and it is not saved. After that odd-job is done, Harbor Friend offers a one-time **Traveler's Blessing** ("Could you bless me for the road?")—take it for a light lasting move-speed bump that saves with you, or say "Not right now."; once taken it is no longer offered. Light-attacking an NPC only gets a brief reaction—they are not defeated. Use **TO ADVENTURE** in a town for the **Next adventure** stand-in (not the combat sample course). An upper-left arrow on the overworld points toward the active gate (Gath-hepher for now). Other towns on the map are locked: walk up to one for a friendly “not yet”.
 6. **Esc** opens the pause menu: **Resume**, **Continue (auto-save)** after quit (restores scene when the save has it), up to **5 named save slots** (save/load per row), then resume play.
 7. The older **sample space** (`scenes/sample_space.tscn`) remains for core-loop demos: green **START** → platforms → orange **END**, soft-fail pit, and demon/innocent combat. Open it from the editor or via smoke scripts; it is no longer the project main scene.
 
@@ -75,13 +75,21 @@ Combat targeting smoke (demon hit + defeat puff, innocent harmless react, both r
 
 Expect exit code **0** and `smoke_verify_combat: OK`.
 
-Town NPC dialogue (branch, close/cancel, unharmable):
+Town NPC chats in speaker bubbles (bubble over the speaker, no dimmer or Leave button, Jonah locked, pace and reply-list input guard, cursor wrap, farewell, edge placement, Esc freezes the type-out, Continue closes the chat, unharmable):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_dialogue.gd
 ```
 
 Expect exit code **0** and `smoke_verify_dialogue: OK`.
+
+Remembered replies (a reply marked `remember` is stored in campaign progress only while a story is started, survives auto-save and Continue, a line with `text_by_reply` shows the matching text; a step with more than 3 own replies shows the first 3 plus the farewell):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_bubble_replies.gd
+```
+
+Expect exit code **0** and `smoke_verify_bubble_replies: OK`.
 
 Hub odd-job (accept, complete, abandon, no re-accept):
 
@@ -91,7 +99,7 @@ Hub odd-job (accept, complete, abandon, no re-accept):
 
 Expect exit code **0** and `smoke_verify_odd_job: OK`.
 
-Hub campfire blessing (locked until odd-job done, take once, soft-fail keep, save round-trip, maxed leave):
+Traveler's Blessing in the Harbor Friend's chat (locked until odd-job done, decline, take once, soft-fail keep, save round-trip, no offer once taken):
 
 ```powershell
 & "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_upgrade.gd

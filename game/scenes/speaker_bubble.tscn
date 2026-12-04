@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/speaker_bubble.gd" id="1_bubble"]
+
+[node name="SpeakerBubble" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_bubble")
+
+[node name="Body" type="Panel" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Body"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Replies" type="Control" parent="Body"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Cursor" type="Label" parent="Body/Replies"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+text = "▶"
+
+[node name="More" type="Label" parent="Body"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+text = "▼"
+
+[node name="Tail" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2

@@ -11,14 +11,13 @@ const TENT_BROWN := Rect2(0, 0, 48, 32)
 const TENT_STRIPED := Rect2(48, 0, 48, 32)
 
 ## Quiet towns (story 6.1): Jonah's home town Gath-hepher keeps the hub layout (tiles, tents,
-## campfire, crate, signs, the west gate to the map) but has no Harbor Friend, odd job, campfire
+## campfire, crate, signs, the west gate to the map) but has no Harbor Friend, odd job,
 ## blessing or east adventure exit.
 const QUIET_TOWNS := ["gath_hepher"]
 const QUIET_REMOVED := [
 	"World/HarborFriend",
 	"World/AdventureExit",
 	"World/ExitLandmark",
-	"World/Campfire/InteractZone",
 	"World/SupplyCrate/InteractZone",
 	"HubOddJob",
 	"OddJobHud",
@@ -74,8 +73,14 @@ func _wire_odd_job() -> void:
 
 func _wire_upgrade() -> void:
 	var upgrade := get_node_or_null("HubUpgrade")
+	var ui := get_node_or_null("DialogueUI")
 	if upgrade == null:
 		push_error("HubTown: missing HubUpgrade")
+	if upgrade == null or ui == null:
+		return
+	# The Harbor Friend offers the blessing in conversation (story 6.2).
+	if ui.has_signal("choice_action") and not ui.choice_action.is_connected(upgrade.handle_dialogue_action):
+		ui.choice_action.connect(upgrade.handle_dialogue_action)
 
 
 

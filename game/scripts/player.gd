@@ -20,6 +20,8 @@ var _hop_tween: Tween
 var _attacking := false
 var _hit_this_swing: Dictionary = {}
 var _speed_blessed := false
+## Chats and story scenes lock the controls (story 6.2): no walking, jumping, hopping or attacking.
+var _controls_locked := false
 
 @onready var _attack_hitbox: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
@@ -44,6 +46,12 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += _gravity * delta
 
+	if _controls_locked:
+		velocity.x = 0.0
+		move_and_slide()
+		_update_animation()
+		return
+
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
@@ -66,6 +74,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_top_down() -> void:
+	if _controls_locked:
+		velocity = Vector2.ZERO
+		_update_animation()
+		return
+
 	var speed := get_move_speed()
 	# get_vector clamps to unit length, so diagonals match cardinal speed.
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -87,6 +100,24 @@ func _physics_top_down() -> void:
 
 	move_and_slide()
 	_update_animation()
+
+
+## Lock or unlock the controls. Locking stops Jonah where he stands, idle (story 6.2; story 6.3
+## reuses it for scenes).
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+	if not locked:
+		return
+	if top_down:
+		velocity = Vector2.ZERO
+	else:
+		velocity.x = 0.0
+	_cancel_attack()
+	_update_animation()
+
+
+func is_controls_locked() -> bool:
+	return _controls_locked
 
 
 func get_facing_dir() -> Vector2:
@@ -169,9 +200,9 @@ func soft_fail_respawn() -> void:
 
 
 
-## Returns true if an attack swing started. False when already attacking or paused.
+## Returns true if an attack swing started. False when already attacking, locked or paused.
 func try_attack() -> bool:
-	if _attacking or get_tree().paused:
+	if _attacking or _controls_locked or get_tree().paused:
 		return false
 	_start_attack()
 	return true
