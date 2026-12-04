@@ -150,6 +150,12 @@ func _check_new_game() -> bool:
 			return _fail("Gath-hepher should keep %s" % path)
 	if (town.get_node("World/HubSign") as Label).text != "Gath-hepher":
 		return _fail("Gath-hepher's sign")
+	# Story 6.3: the call starts on its own once the town has faded in and saved. Its own smoke
+	# (smoke_verify_story_scene) plays it through; here it is stopped so the town checks go on.
+	var story := town.get_node_or_null("StoryScene")
+	if story == null or not bool(story.call("is_playing")):
+		return _fail("the call should be playing after the fade-in and Saved")
+	story.call("abort")
 	if not await _walks(town.get_node("Player") as CharacterBody2D):
 		return _fail("the player should walk Gath-hepher")
 	return true

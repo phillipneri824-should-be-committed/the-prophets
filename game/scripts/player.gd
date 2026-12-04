@@ -124,6 +124,34 @@ func get_facing_dir() -> Vector2:
 	return _facing_dir
 
 
+## Turn to face dir and stand idle that way (story scenes, 6.3). Used while locked.
+func face(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	if absf(dir.x) > 0.01:
+		_facing = signf(dir.x)
+	_facing_dir = _snap_8(dir) if top_down else Vector2(_facing, 0.0)
+	_sync_attack_hitbox_pose()
+	_update_animation()
+
+
+## A small bounce of the Sprite, px high (story-scene emotes, 6.3). Visual only; works while locked.
+## Returns the tween (null without a Sprite), so a caller may await its finished signal.
+func hop(px: float = 4.0) -> Tween:
+	var visual := get_node_or_null("Sprite") as Node2D
+	if visual == null:
+		return null
+	if _hop_tween != null and _hop_tween.is_valid():
+		_hop_tween.kill()
+	var base_y := float(get_meta("_hop_base_y", visual.position.y))
+	set_meta("_hop_base_y", base_y)
+	visual.position.y = base_y
+	_hop_tween = create_tween()
+	_hop_tween.tween_property(visual, "position:y", base_y - px, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_hop_tween.tween_property(visual, "position:y", base_y, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	return _hop_tween
+
+
 static func _snap_8(dir: Vector2) -> Vector2:
 	var step := PI / 4.0
 	return Vector2.RIGHT.rotated(roundf(dir.angle() / step) * step)
