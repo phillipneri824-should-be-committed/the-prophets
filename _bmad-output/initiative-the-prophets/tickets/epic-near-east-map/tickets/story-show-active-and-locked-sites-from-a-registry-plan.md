@@ -3,7 +3,7 @@ title: 'Show active and locked sites from a registry'
 type: feature
 ticket: '2'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'acfdd83'
 route: full
 risk: medium

@@ -3,7 +3,7 @@ title: 'Give demons and innocents their sprites'
 type: feature
 ticket: '5'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: '6cc273ca7ae4af0139d81e185963f63955964767'
 route: full
 risk: medium

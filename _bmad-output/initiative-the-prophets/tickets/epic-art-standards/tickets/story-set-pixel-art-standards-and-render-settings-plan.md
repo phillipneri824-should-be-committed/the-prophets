@@ -3,7 +3,7 @@ title: 'Set pixel-art standards and render settings'
 type: feature
 ticket: '1'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'aed0346dd529eee78c14efe5019aa5c244c23142'
 route: full
 risk: medium
