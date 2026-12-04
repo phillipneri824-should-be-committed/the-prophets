@@ -1,6 +1,6 @@
 extends Node2D
 
-## Town hub instance (Joppa / Jerusalem): entry uses travel handoff autosave.
+## Town hub instance (Joppa / Jerusalem / Gath-hepher): entry uses travel handoff autosave.
 
 @export var town_id: String = "encampment"
 
@@ -10,19 +10,53 @@ extends Node2D
 const TENT_BROWN := Rect2(0, 0, 48, 32)
 const TENT_STRIPED := Rect2(48, 0, 48, 32)
 
+## Quiet towns (story 6.1): Jonah's home town Gath-hepher keeps the hub layout (tiles, tents,
+## campfire, crate, signs, the west gate to the map) but has no Harbor Friend, odd job, campfire
+## blessing or east adventure exit.
+const QUIET_TOWNS := ["gath_hepher"]
+const QUIET_REMOVED := [
+	"World/HarborFriend",
+	"World/AdventureExit",
+	"World/ExitLandmark",
+	"World/Campfire/InteractZone",
+	"World/SupplyCrate/InteractZone",
+	"HubOddJob",
+	"OddJobHud",
+	"HubUpgrade",
+	"UpgradeHud",
+]
+
 
 func _ready() -> void:
 	_apply_signage()
 	_apply_town_look()
 	_apply_overworld_return_portal()
-	_wire_odd_job()
-	_wire_upgrade()
+	if is_quiet():
+		_make_quiet()
+	else:
+		_wire_odd_job()
+		_wire_upgrade()
 	var player := $Player as CharacterBody2D
 	if player == null:
 		push_error("HubTown: missing Player")
 		return
 	SaveGame.initialize_start_checkpoint(player.global_position, town_id)
 	SaveGame.try_entry_autosave(player)
+
+
+func is_quiet() -> bool:
+	return town_id in QUIET_TOWNS
+
+
+## Take the busy hub pieces out of a quiet town. Removed at once (not only queued), so nothing that
+## looks them up later (pause menu, tests) finds them.
+func _make_quiet() -> void:
+	for path in QUIET_REMOVED:
+		var node := get_node_or_null(path)
+		if node == null:
+			continue
+		node.get_parent().remove_child(node)
+		node.queue_free()
 
 
 func _wire_odd_job() -> void:
@@ -59,6 +93,10 @@ func _apply_signage() -> void:
 			sign.text = "Jerusalem"
 			if sub != null:
 				sub.text = "Highlands — the holy city"
+		"gath_hepher":
+			sign.text = "Gath-hepher"
+			if sub != null:
+				sub.text = "Galilee hills — Jonah's home"
 		_:
 			sign.text = "Encampment"
 			if sub != null:

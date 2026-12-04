@@ -1,0 +1,249 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/title_screen.gd" id="1_title"]
+[ext_resource type="Script" path="res://scripts/town_tiles.gd" id="2_tiles"]
+[ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="3_terrain"]
+[ext_resource type="Texture2D" path="res://art/props/tent.png" id="4_tent"]
+[ext_resource type="SpriteFrames" path="res://art/props/campfire.tres" id="5_campfire"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.247059, 0.14902, 0.192157, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.247059, 0.14902, 0.192157, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[node name="TitleScreen" type="Node2D"]
+script = ExtResource("1_title")
+
+[node name="Tiles" type="Node2D" parent="."]
+position = Vector2(-80, -68)
+script = ExtResource("2_tiles")
+
+[node name="Ground" type="TileMapLayer" parent="Tiles"]
+z_index = -15
+tile_set = ExtResource("3_terrain")
+collision_enabled = false
+
+[node name="Palisade" type="TileMapLayer" parent="Tiles"]
+z_index = -5
+tile_set = ExtResource("3_terrain")
+collision_enabled = false
+
+[node name="TentA" type="Sprite2D" parent="Tiles"]
+position = Vector2(150, 110)
+texture = ExtResource("4_tent")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 32)
+
+[node name="TentB" type="Sprite2D" parent="Tiles"]
+position = Vector2(260, 110)
+texture = ExtResource("4_tent")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 32)
+
+[node name="TentC" type="Sprite2D" parent="Tiles"]
+position = Vector2(600, 400)
+texture = ExtResource("4_tent")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 32)
+
+[node name="Flame" type="AnimatedSprite2D" parent="Tiles"]
+position = Vector2(400, 198)
+sprite_frames = ExtResource("5_campfire")
+autoplay = "default"
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Dim" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14902, 0.168627, 0.266667, 0.55)
+
+[node name="Title" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameTitle" type="Label" parent="UI/Title"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 50.0
+offset_bottom = 92.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.247059, 0.14902, 0.192157, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 34
+text = "The Prophets"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tagline" type="Label" parent="UI/Title"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 96.0
+offset_bottom = 110.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.996078, 0.905882, 0.380392, 1)
+theme_override_colors/font_outline_color = Color(0.247059, 0.14902, 0.192157, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "walk with the called"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Menu" type="PanelContainer" parent="UI/Title"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -75.0
+offset_top = 160.0
+offset_right = 75.0
+offset_bottom = 160.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="Items" type="VBoxContainer" parent="UI/Title/Menu"]
+theme_override_constants/separation = 4
+
+[node name="Message" type="Label" parent="UI/Title"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 250.0
+offset_bottom = 266.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.247059, 0.14902, 0.192157, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Confirm" type="Control" parent="UI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/Confirm"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -125.0
+offset_top = 130.0
+offset_right = 125.0
+offset_bottom = 130.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="VBox" type="VBoxContainer" parent="UI/Confirm/Panel"]
+theme_override_constants/separation = 6
+
+[node name="Text" type="Label" parent="UI/Confirm/Panel/VBox"]
+custom_minimum_size = Vector2(230, 0)
+theme_override_colors/font_color = Color(0.247059, 0.14902, 0.192157, 1)
+theme_override_font_sizes/font_size = 11
+text = "Start a new game? Your Continue save will be replaced. Saves in your slots are kept."
+autowrap_mode = 3
+
+[node name="Options" type="HBoxContainer" parent="UI/Confirm/Panel/VBox"]
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Select" type="Control" parent="UI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="UI/Select"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 36.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.247059, 0.14902, 0.192157, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "Whose story will you play?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="UI/Select"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 84.0
+offset_bottom = 84.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Hint" type="Label" parent="UI/Select"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -30.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.247059, 0.14902, 0.192157, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "Enter to start · Esc to go back"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14902, 0.168627, 0.266667, 0)
