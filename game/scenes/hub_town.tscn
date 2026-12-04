@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://scenes/dialogue_ui.tscn" id="6_dialogue"]
 [ext_resource type="Script" path="res://scripts/hub_odd_job.gd" id="7_odd_job"]
 [ext_resource type="Script" path="res://scripts/hub_supply_crate.gd" id="8_crate"]
-[ext_resource type="Script" path="res://scripts/hub_upgrade_shrine.gd" id="9_shrine"]
 [ext_resource type="Script" path="res://scripts/hub_upgrade.gd" id="10_upgrade"]
 [ext_resource type="Script" path="res://scripts/town_tiles.gd" id="11_tiles"]
 [ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="12_terrain"]
@@ -39,9 +38,6 @@ size = Vector2(28.0, 20.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_crate_interact"]
 size = Vector2(48.0, 40.0)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fire_interact"]
-size = Vector2(55.0, 55.0)
 
 [node name="HubTown" type="Node2D"]
 script = ExtResource("2_hub")
@@ -153,28 +149,6 @@ shape = SubResource("RectangleShape2D_fire")
 position = Vector2(0, -2)
 sprite_frames = ExtResource("15_campfire")
 autoplay = "default"
-
-[node name="InteractZone" type="Area2D" parent="World/Campfire"]
-collision_layer = 0
-collision_mask = 2
-monitoring = true
-script = ExtResource("9_shrine")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Campfire/InteractZone"]
-shape = SubResource("RectangleShape2D_fire_interact")
-
-[node name="Prompt" type="Label" parent="World/Campfire/InteractZone"]
-visible = false
-offset_left = -36.0
-offset_top = -32.0
-offset_right = 36.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.95, 0.95, 0.65, 1)
-theme_override_font_sizes/font_size = 8
-text = "[E] Blessing"
-horizontal_alignment = 1
-theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
-theme_override_constants/outline_size = 3
 
 [node name="SupplyCrate" type="StaticBody2D" parent="World"]
 position = Vector2(540.0, 150.0)
@@ -348,61 +322,6 @@ script = ExtResource("7_odd_job")
 
 [node name="UpgradeHud" type="CanvasLayer" parent="."]
 layer = 56
-
-[node name="UpgradeDimmer" type="ColorRect" parent="UpgradeHud"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.35)
-mouse_filter = 0
-
-[node name="UpgradePanel" type="PanelContainer" parent="UpgradeHud"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -170.0
-offset_top = -105.0
-offset_right = 170.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="Margin" type="MarginContainer" parent="UpgradeHud/UpgradePanel"]
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
-
-[node name="VBox" type="VBoxContainer" parent="UpgradeHud/UpgradePanel/Margin"]
-theme_override_constants/separation = 5
-
-[node name="UpgradeTitle" type="Label" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 9
-theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
-text = "Traveler's Blessing"
-
-[node name="UpgradeBody" type="Label" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
-unique_name_in_owner = true
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 8
-text = "Accept a light blessing for the road — a lasting spring in your step."
-
-[node name="UpgradeAcceptButton" type="Button" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
-unique_name_in_owner = true
-text = "Accept blessing"
-
-[node name="UpgradeLeaveButton" type="Button" parent="UpgradeHud/UpgradePanel/Margin/VBox"]
-unique_name_in_owner = true
-text = "Leave (Esc)"
 
 [node name="UpgradeToast" type="Label" parent="UpgradeHud"]
 unique_name_in_owner = true

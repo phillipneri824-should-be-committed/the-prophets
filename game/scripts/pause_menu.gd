@@ -23,6 +23,13 @@ func _abandon_active_hub_odd_job() -> void:
 		job.abandon_if_active()
 
 
+## Load and Continue end an open chat, which unlocks Jonah (story 6.2).
+func _close_open_chat() -> void:
+	var dialogue := _find_dialogue_ui()
+	if dialogue != null and dialogue.has_method("is_open") and bool(dialogue.call("is_open")):
+		dialogue.call("close_dialogue")
+
+
 func _find_dialogue_ui() -> Node:
 	var scene := get_tree().current_scene
 	if scene != null:
@@ -31,19 +38,6 @@ func _find_dialogue_ui() -> Node:
 			return on_scene
 	for child in get_tree().root.get_children():
 		var nested := child.get_node_or_null("DialogueUI")
-		if nested != null:
-			return nested
-	return null
-
-
-func _find_hub_upgrade() -> Node:
-	var scene := get_tree().current_scene
-	if scene != null:
-		var on_scene := scene.get_node_or_null("HubUpgrade")
-		if on_scene != null:
-			return on_scene
-	for child in get_tree().root.get_children():
-		var nested := child.get_node_or_null("HubUpgrade")
 		if nested != null:
 			return nested
 	return null
@@ -64,18 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			map_view.call("close_map")
 			get_viewport().set_input_as_handled()
 			return
-		var dialogue := _find_dialogue_ui()
-		if dialogue != null and dialogue.has_method("is_open") and dialogue.is_open():
-			if dialogue.has_method("close_dialogue"):
-				dialogue.close_dialogue()
-			get_viewport().set_input_as_handled()
-			return
-		var upgrade := _find_hub_upgrade()
-		if upgrade != null and upgrade.has_method("is_open") and bool(upgrade.call("is_open")):
-			if upgrade.has_method("close_panel"):
-				upgrade.call("close_panel")
-			get_viewport().set_input_as_handled()
-			return
+		# A chat stays open under the menu, frozen where it is (story 6.2).
 		if _menu_open:
 			_close_menu()
 		else:
@@ -143,6 +126,7 @@ func _on_continue_pressed() -> void:
 	if err != "":
 		_set_message(err)
 	else:
+		_close_open_chat()
 		_abandon_active_hub_odd_job()
 		_set_message("Continued from auto-save.")
 		_refresh_slot_labels()
@@ -174,6 +158,7 @@ func _on_load_slot_pressed(index: int) -> void:
 	if err != "":
 		_set_message(err)
 	else:
+		_close_open_chat()
 		_abandon_active_hub_odd_job()
 		_set_message("Loaded slot %d." % (index + 1))
 		_refresh_slot_labels()

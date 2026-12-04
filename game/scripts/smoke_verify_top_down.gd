@@ -11,7 +11,6 @@ const PLANE_SCENES := [
 ]
 const TOWN_POKE_TARGETS := [
 	"World/HarborFriend",
-	"World/Campfire/InteractZone",
 	"World/SupplyCrate/InteractZone",
 	"World/OverworldExit",
 ]

@@ -1,6 +1,7 @@
 extends SceneTree
 
-## Headless smoke: hub odd-job accept → complete → done; abandon on leave; no re-accept when done.
+## Headless smoke: hub odd-job accept → complete → done; farewell mid-offer stays idle; abandon on
+## leave; no re-accept when done. Choices go through the chat reply list (story 6.2).
 ## Run: Godot_console.exe --path game --headless -s res://scripts/smoke_verify_odd_job.gd
 
 
@@ -131,13 +132,19 @@ func _cancel_talk_stays_idle() -> bool:
 		quit(1)
 		return false
 
-	var pause_ev := InputEventAction.new()
-	pause_ev.action = &"pause"
-	pause_ev.pressed = true
-	pause_menu.call("_unhandled_input", pause_ev)
+	# "Shalom and farewell" (last reply) ends the chat mid-offer without accepting.
+	var labels: Array = ui.call("reply_labels")
+	if labels.back() != "Shalom and farewell":
+		push_error("smoke_verify_odd_job: offer should end with the farewell reply")
+		quit(1)
+		return false
+	if not bool(ui.call("choose_option_by_index", labels.size() - 1)):
+		push_error("smoke_verify_odd_job: could not pick the farewell")
+		quit(1)
+		return false
 	await process_frame
 	if bool(ui.call("is_open")):
-		push_error("smoke_verify_odd_job: Esc should cancel mid-offer dialogue")
+		push_error("smoke_verify_odd_job: farewell should end the mid-offer chat")
 		quit(1)
 		return false
 	if int(odd_job.call("get_status")) != 0:
