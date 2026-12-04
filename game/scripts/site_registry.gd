@@ -3,22 +3,23 @@ class_name SiteRegistry
 extends RefCounted
 
 ## The overworld site registry (story 5.2): every map site is one row of res://data/sites.json:
-## id, display name, lon/lat, group, marker, scene (if enterable) and default state, plus the
-## active gate the guidance arrow points at and the friendly "not yet" line for locked sites.
+## id, display name, lon/lat, group, marker and, for a built place, its scene; plus the active
+## gate the guidance arrow points at.
 ##
 ## Placement on the map lives in WorldMap (map.json, written by the generator from these rows).
 ## A row the generator has not placed yet still shows: WorldMap warps its lon/lat at run time.
 ##
-## States: "active" (enterable), "locked" (shows its name and "not yet"), "visited" (active and
-## entered at least once; earned in play, saved by SaveGame). No unlocking rules yet: story
-## progress unlocks sites in later epics.
+## No site is ever locked (story 5.4): every site can be entered at any time. A row with a
+## `scene` opens that place (Joppa, Jerusalem); any other row opens the shared blank place
+## (BLANK_SCENE), which names itself from SaveGame.current_site(). States: "active" (not entered
+## yet) and "visited" (entered at least once; earned in play, saved by SaveGame).
 
 const DATA_PATH := "res://data/sites.json"
 const ACTIVE := "active"
-const LOCKED := "locked"
 const VISITED := "visited"
+## Where a site with no scene of its own opens (story 5.4): one shared, empty, walkable place.
+const BLANK_SCENE := "res://scenes/blank_site.tscn"
 const MARKER_FRAMES := {"town": 0, "city": 1, "port": 2}
-const DEFAULT_NOT_YET := "Not yet! The road to {name} opens later."
 
 static var _data: Dictionary = {}
 static var _rows: Dictionary = {}
@@ -87,34 +88,23 @@ static func lon_lat(id: String) -> Vector2:
 	return Vector2(float(r.get("lon", 0.0)), float(r.get("lat", 0.0)))
 
 
-## Scene path for an enterable site, else "".
+## Scene path for the site: its own scene if the row names one, else the shared blank place.
 static func scene(id: String) -> String:
-	return str(row(id).get("scene", ""))
+	var own := str(row(id).get("scene", ""))
+	return own if not own.is_empty() else BLANK_SCENE
 
 
-static func default_state(id: String) -> String:
-	var s := str(row(id).get("state", LOCKED))
-	return s if s in [ACTIVE, LOCKED] else LOCKED
-
-
-## Effective state given the ids the player has visited (SaveGame keeps that set).
+## Effective state given the ids the player has visited (SaveGame keeps that set): "visited" once
+## entered, else "active". "" for an id the registry does not know. No site is ever locked.
 static func state(id: String, visited: Dictionary = {}) -> String:
-	if not has_site(id) or default_state(id) == LOCKED or not is_enterable(id):
-		return LOCKED
+	if not has_site(id):
+		return ""
 	return VISITED if visited.has(id) else ACTIVE
 
 
-## Active by data and has a scene that exists: a portal is built for it.
+## A registry site whose scene (own or the blank place) exists: a portal is built for it.
 static func is_enterable(id: String) -> bool:
-	if default_state(id) != ACTIVE:
-		return false
-	var path := scene(id)
-	return not path.is_empty() and ResourceLoader.exists(path)
-
-
-static func not_yet_text(id: String) -> String:
-	var line := str(row(id).get("not_yet", data().get("not_yet", DEFAULT_NOT_YET)))
-	return line.format({"name": display_name(id)})
+	return has_site(id) and ResourceLoader.exists(scene(id))
 
 
 ## The registry's active gate: the site the guidance arrow points at by default.

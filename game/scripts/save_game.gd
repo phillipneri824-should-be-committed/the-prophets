@@ -30,6 +30,10 @@ var _visited_sites: Dictionary = {}
 ## registry's active_gate. Story progress sets them in later epics. Saved as "guidance".
 var _charge: String = ""
 var _active_gate_override: String = ""
+## The overworld site the player last entered (story 5.4): set by the site portal before travel and
+## by Continue / slot load before the scene change, so the shared blank place can name itself and
+## find its return spawn. Saved as "site_id".
+var _current_site: String = ""
 
 signal checkpoint_changed(id: String, position: Vector2)
 ## Emitted when the charge or the active gate changes, so the overworld arrow can follow.
@@ -147,9 +151,17 @@ func visited_sites() -> Array:
 	return ids
 
 
-## "active", "locked" or "visited": the registry default plus what the player has done.
+## "active" or "visited" (never locked, story 5.4): "visited" once the player has entered it.
 func site_state(id: String) -> String:
 	return SiteRegistry.state(id, _visited_sites)
+
+
+func set_current_site(id: String) -> void:
+	_current_site = id
+
+
+func current_site() -> String:
+	return _current_site
 
 
 func charge() -> String:
@@ -218,6 +230,7 @@ func capture_payload(player: CharacterBody2D, slot_name: String = "") -> Diction
 		"overworld_map": WorldMap.VERSION,
 		"visited_sites": visited_sites(),
 		"guidance": {"charge": _charge, "active_gate": _active_gate_override},
+		"site_id": _current_site,
 	}
 
 
@@ -254,6 +267,8 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 		guidance = {}
 	_charge = str(guidance.get("charge", ""))
 	_active_gate_override = str(guidance.get("active_gate", ""))
+	# Story 5.4 key; older saves have none.
+	_current_site = str(data.get("site_id", ""))
 	guidance_changed.emit()
 	return true
 
@@ -338,11 +353,15 @@ func _player_from_tree() -> CharacterBody2D:
 	return root.get_node_or_null("Player") as CharacterBody2D
 
 
-func _player_after_scene_ensure(fallback: CharacterBody2D) -> CharacterBody2D:
+## `fallback` is untyped on purpose: after a scene change it is the old scene's freed player, and a
+## freed object cannot be passed as a typed argument.
+func _player_after_scene_ensure(fallback) -> CharacterBody2D:
 	var from_tree := _player_from_tree()
 	if from_tree != null:
 		return from_tree
-	return fallback
+	if is_instance_valid(fallback):
+		return fallback as CharacterBody2D
+	return null
 
 
 func _payload_scene_already_active(data: Dictionary, player: CharacterBody2D) -> bool:
@@ -350,6 +369,10 @@ func _payload_scene_already_active(data: Dictionary, player: CharacterBody2D) ->
 	if scene_path.is_empty():
 		# Older saves: apply in the current scene only.
 		return true
+	# The shared blank place (story 5.4) is a different place per site: reload it if the save is
+	# for another site, so it names itself and its exit from the saved site.
+	if scene_path == SiteRegistry.BLANK_SCENE and str(data.get("site_id", "")) != _current_site:
+		return false
 	var current := get_tree().current_scene
 	if current != null and current.scene_file_path == scene_path:
 		return true
@@ -371,11 +394,15 @@ func _ensure_scene_for_payload(data: Dictionary, player: CharacterBody2D) -> Str
 		push_error("SaveGame: missing saved scene %s" % scene_path)
 		return "Saved scene is missing."
 	_suppress_entry_autosave = true
+	# The blank place's _ready runs before apply_payload, so it needs its site id now.
+	var previous_site := _current_site
+	_current_site = str(data.get("site_id", ""))
 	# PauseMenu may be freed with the old scene; clear pause so the new scene can run.
 	get_tree().paused = false
 	var err := get_tree().change_scene_to_file(scene_path)
 	if err != OK:
 		_suppress_entry_autosave = false
+		_current_site = previous_site
 		push_error("SaveGame: failed to load scene %s (%s)" % [scene_path, error_string(err)])
 		return "Failed to load saved scene."
 	await get_tree().process_frame
