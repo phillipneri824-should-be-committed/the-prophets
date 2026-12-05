@@ -26,7 +26,12 @@ const QUIET_REMOVED := [
 ]
 
 
+## Every town plays the town loop on the Music autoload; it crossfades with the overworld theme.
+const MUSIC := preload("res://audio/music/generic-town.ogg")
+
+
 func _ready() -> void:
+	Music.play(MUSIC)
 	_apply_signage()
 	_apply_town_look()
 	_apply_overworld_return_portal()
@@ -41,6 +46,10 @@ func _ready() -> void:
 		return
 	SaveGame.initialize_start_checkpoint(player.global_position, town_id)
 	SaveGame.try_entry_autosave(player)
+
+
+func _exit_tree() -> void:
+	Music.stop()
 
 
 func is_quiet() -> bool:

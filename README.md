@@ -99,6 +99,14 @@ Story scenes and God's call in Gath-hepher (Jonah locked, one step per press, no
 
 Expect exit code **0** and `smoke_verify_story_scene: OK`. It borrows save slot 5 and puts it back.
 
+Overworld music (the looping theme plays on the Music bus on the overworld, fades out in a town, plays again on return):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_music.gd
+```
+
+Expect exit code **0** and `smoke_verify_music: OK`.
+
 Hub odd-job (accept, complete, abandon, no re-accept):
 
 ```powershell
