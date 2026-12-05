@@ -1,0 +1,9 @@
+# Local, user-specific BMad answers.
+/_bmad/config.user.toml
+
+# Python caches from BMad and future tooling.
+__pycache__/
+*.py[cod]
+
+# Godot generated state.
+.godot/

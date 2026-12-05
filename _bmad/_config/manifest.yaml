@@ -1,0 +1,49 @@
+installation:
+  version: 6.12.4
+  installDate: 2026-12-05T19:28:37.037Z
+  lastUpdated: 2026-12-05T19:28:37.037Z
+  installShims: false
+modules:
+  - name: core
+    version: 6.12.4
+    installDate: 2026-12-05T19:28:35.514Z
+    lastUpdated: 2026-12-05T19:28:37.029Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.12.4
+    installDate: 2026-12-05T19:28:35.664Z
+    lastUpdated: 2026-12-05T19:28:37.030Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: cis
+    version: v0.3.2
+    installDate: 2026-12-05T19:28:35.702Z
+    lastUpdated: 2026-12-05T19:28:37.032Z
+    source: external
+    npmPackage: bmad-creative-intelligence-suite
+    repoUrl: https://github.com/bmad-code-org/bmad-module-creative-intelligence-suite
+    channel: pinned
+    sha: 97298b22fee1c7e482710d3a8414adb5cfccccd9
+  - name: tea
+    version: v1.27.2
+    installDate: 2026-12-05T19:28:36.378Z
+    lastUpdated: 2026-12-05T19:28:37.034Z
+    source: external
+    npmPackage: bmad-method-test-architecture-enterprise
+    repoUrl: https://github.com/bmad-code-org/bmad-method-test-architecture-enterprise
+    channel: pinned
+    sha: d99ad29c62697c152e3393351406686d5bcd323c
+  - name: gds
+    version: v0.7.2
+    installDate: 2026-12-05T19:28:36.656Z
+    lastUpdated: 2026-12-05T19:28:37.037Z
+    source: external
+    npmPackage: bmad-game-dev-studio
+    repoUrl: https://github.com/bmad-code-org/bmad-module-game-dev-studio.git
+    channel: stable
+    sha: 2486f5f5f3b8870baa6cee4615a870c0330f441c
+ides:
+  - github-copilot
