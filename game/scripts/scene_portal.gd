@@ -28,6 +28,9 @@ func _ready() -> void:
 
 func _arm() -> void:
 	_armed = true
+	# A story-specific host may temporarily disable this generic portal at the same location.
+	if not monitoring:
+		return
 	# Catch players who spawned overlapping while we were disarmed.
 	for body in get_overlapping_bodies():
 		_on_body_entered(body)

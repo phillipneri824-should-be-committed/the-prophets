@@ -47,6 +47,11 @@ var _autosave_writes: int = 0
 ## True while a story scene plays (story 6.3): the window-close autosave writes nothing then, so a
 ## half-played scene is never saved and Continue replays it from its start.
 var _story_scene_active: bool = false
+## The dock-to-deck boarding save is intentionally the last Continue save until story 7.2
+## establishes a safe footing. Closing while this is set must not replace it with a deck save.
+var _unfinished_boarding_handoff: bool = false
+## A deck entering after the hand-off repeats the note there. `null` means no note is pending.
+var _pending_boarding_save_note: Variant = null
 
 ## Campaign flag holding the chapter id whose clear is queued (story 6.4): set when a story scene
 ## ends with clear_chapter, consumed by the next overworld arrival (try_chapter_clear). A campaign
@@ -54,6 +59,9 @@ var _story_scene_active: bool = false
 const CHAPTER_CLEAR_PENDING := "chapter_clear_pending"
 ## A cleared chapter sets the campaign flag "cleared_<chapter id>".
 const CLEARED_PREFIX := "cleared_"
+## Set in memory only after the replayable dock hand-off has been written. A Continue from the
+## hand-off save therefore sees it unset and starts the dock talk again.
+const BOARDING_COMMITTED := "boarding_committed"
 
 ## Shown on the title screen when Continue's save can't be used.
 const CONTINUE_ERROR := "That save couldn't be loaded."
@@ -434,6 +442,7 @@ func apply_payload(player: CharacterBody2D, data: Dictionary) -> bool:
 	_current_site = str(data.get("site_id", ""))
 	# Story 6.1 key; older saves have none: no story started.
 	_campaign = Campaign.from_save(data.get("campaign", {}))
+	_unfinished_boarding_handoff = false
 	guidance_changed.emit()
 	payload_applied.emit()
 	return true
@@ -598,9 +607,29 @@ func is_story_scene_active() -> bool:
 	return _story_scene_active
 
 
+func set_unfinished_boarding_handoff(active: bool) -> void:
+	_unfinished_boarding_handoff = active
+
+
+func is_unfinished_boarding_handoff() -> bool:
+	return _unfinished_boarding_handoff
+
+
+## The Joppa note has to survive the immediate scene change so the deck can show it.
+func report_boarding_save(ok: bool) -> void:
+	_pending_boarding_save_note = ok
+	save_noted.emit(ok)
+
+
+func consume_boarding_save_note() -> Variant:
+	var result: Variant = _pending_boarding_save_note
+	_pending_boarding_save_note = null
+	return result
+
+
 ## The window-close autosave. Writes nothing while a story scene plays (story 6.3).
 func autosave_from_scene() -> bool:
-	if _story_scene_active:
+	if _story_scene_active or _unfinished_boarding_handoff:
 		return false
 	var player := _player_from_tree()
 	if player == null:

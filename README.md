@@ -195,6 +195,14 @@ Run for Joppa: the call's tail and the chapter clear (each reply: Jonah walks we
 
 Expect exit code **0** and `smoke_verify_run_for_joppa: OK`.
 
+Board the ship at Joppa (pre-clear gate, all replies, replay-safe hand-off, Continue label, pause, save failure, and bare deck):
+
+```powershell
+& "C:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path game --headless -s res://scripts/smoke_verify_boarding.gd
+```
+
+Expect exit code **0** and `smoke_verify_boarding: OK`.
+
 Progress is stored under Godot’s `user://` data folder (JSON for auto-save and up to five named slots). Closing the game writes an auto-save so **Continue** on the title screen (or **Esc → Continue** in play) can restore your last session. Saves also carry campaign progress under `campaign` (prophet, chapter, story flags, stored replies); saves without it load with no story started.
 
 ### Export Windows desktop build

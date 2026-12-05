@@ -1,0 +1,22 @@
+{
+	"id": "jonah_boarding",
+	"prophet": "jonah",
+	"chapter": "ship_and_storm",
+	"actors": {"sailor": "World/Sailor"},
+	"steps": [
+		{"say": "sailor", "text": "This ship is bound for Tarshish. Coming aboard?"},
+		{"ask": "jonah", "remember": "boarding_reply", "replies": [
+			{"id": "far", "label": "Yes. Far from Nineveh."},
+			{"id": "away", "label": "I need to get away."},
+			{"id": "silent", "label": "…"}
+		]},
+		{"say": "jonah", "text_by_reply": {
+			"key": "boarding_reply",
+			"lines": {
+				"far": "Yes. Far from Nineveh.",
+				"away": "I need to get away.",
+				"silent": "…"
+			}
+		}}
+	]
+}
