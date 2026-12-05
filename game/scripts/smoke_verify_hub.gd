@@ -2,6 +2,8 @@ extends SceneTree
 
 ## Headless smoke: overworld, towns, gate arrow, autosave/Continue, adventure stub exit.
 ## Run: Godot_console.exe --path game --headless -s res://scripts/smoke_verify_hub.gd
+##
+## The player's own autosave and slot files are backed up first and put back at the end.
 
 
 func _save() -> Node:
@@ -21,21 +23,46 @@ func _run() -> void:
 		quit(1)
 		return
 
+	_backup_files(save)
 	_clear_autosave(save)
 
-	if not await _smoke_overworld_boot(save):
-		return
-	if not await _smoke_joppa_round_trip(save):
-		return
-	if not await _smoke_jerusalem_round_trip(save):
-		return
-	if not await _smoke_continue_and_legacy(save):
-		return
-	if not await _smoke_adventure_portal(save):
+	var ok: bool = (
+		await _smoke_overworld_boot(save)
+		and await _smoke_joppa_round_trip(save)
+		and await _smoke_jerusalem_round_trip(save)
+		and await _smoke_continue_and_legacy(save)
+		and await _smoke_adventure_portal(save)
+	)
+	# The player's own autosave and slots go back as they were, pass or fail (a failing step has
+	# already called quit(1); the tree only quits at the end of the frame, after this).
+	_restore_files()
+	if not ok:
 		return
 
 	print("smoke_verify_hub: OK (overworld, towns, arrow, autosave, adventure stub)")
 	quit(0)
+
+
+var _backup: Dictionary = {}
+
+
+func _backup_files(save: Node) -> void:
+	var paths: Array = [str(save.get("AUTOSAVE_PATH"))]
+	for i in int(save.get("MAX_SLOTS")) + 1:  # covers 0- and 1-based slot numbers
+		paths.append(str(save.call("slot_path", i)))
+	for path in paths:
+		_backup[path] = FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else null
+
+
+func _restore_files() -> void:
+	for path in _backup:
+		if _backup[path] == null:
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
+		else:
+			var f := FileAccess.open(path, FileAccess.WRITE)
+			if f != null:
+				f.store_string(_backup[path])
 
 
 func _smoke_overworld_boot(save: Node) -> bool:
