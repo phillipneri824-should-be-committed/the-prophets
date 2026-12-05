@@ -6,6 +6,9 @@ extends Node2D
 ## active gate (SaveGame.active_gate_id). The map key opens WholeMapView (story 5.3).
 ## See WorldMap, SiteRegistry and docs/world-map.md.
 ## Top-down plane: the player walks eight directions (see player.gd top_down).
+## Plays the overworld theme on the Music autoload while this scene is up; it fades out on leaving.
+
+const MUSIC := preload("res://audio/music/the-prophets-overworld.ogg")
 
 
 static func default_spawn() -> Vector2:
@@ -13,6 +16,8 @@ static func default_spawn() -> Vector2:
 
 
 func _ready() -> void:
+	Music.play(MUSIC)
+
 	var player := $Player as CharacterBody2D
 	if player == null:
 		push_error("Overworld: missing Player")
@@ -40,6 +45,10 @@ func _ready() -> void:
 	# A queued chapter clear (story 6.4) makes this arrival's one write the chapter-clear autosave.
 	if not SaveGame.try_chapter_clear(player):
 		SaveGame.try_entry_autosave(player)
+
+
+func _exit_tree() -> void:
+	Music.stop()
 
 
 ## The active gate's site node (World/Map/Sites/<PascalId>), or null.
