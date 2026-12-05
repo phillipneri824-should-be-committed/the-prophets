@@ -15,6 +15,7 @@ companions:
 after: ["epic-godot-core-loop", "epic-hub-town", "epic-art-standards", "epic-near-east-map"]
 risk: high
 refined: true
+status: done
 ---
 
 # Jonah: the call
