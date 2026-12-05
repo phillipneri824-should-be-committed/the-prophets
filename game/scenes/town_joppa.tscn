@@ -1,6 +1,46 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/hub_town.tscn" id="1_hub"]
+[ext_resource type="Script" path="res://scripts/story_scene.gd" id="2_story"]
+[ext_resource type="Script" path="res://scripts/boarding_trigger.gd" id="3_boarding"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/harbor_friend.tres" id="4_sailor"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boarding"]
+size = Vector2(48.0, 60.0)
 
 [node name="HubTown" instance=ExtResource("1_hub")]
 town_id = "joppa"
+
+[node name="Sailor" type="Node2D" parent="World"]
+position = Vector2(716.0, 282.0)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="World/Sailor"]
+sprite_frames = ExtResource("4_sailor")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="NameTag" type="Label" parent="World/Sailor"]
+offset_left = -24.0
+offset_top = -30.0
+offset_right = 24.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(0.8, 0.9, 0.95, 1)
+theme_override_font_sizes/font_size = 8
+text = "Sailor"
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.19, 1)
+theme_override_constants/outline_size = 3
+
+[node name="BoardingTrigger" type="Area2D" parent="."]
+position = Vector2(750.0, 250.0)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("3_boarding")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoardingTrigger"]
+shape = SubResource("RectangleShape2D_boarding")
+
+[node name="StoryScene" type="Node" parent="."]
+script = ExtResource("2_story")

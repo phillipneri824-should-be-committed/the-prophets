@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/ship_deck.gd" id="2_deck"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" path="res://scenes/save_note.tscn" id="4_note"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_deck"]
+size = Vector2(560.0, 32.0)
+
+[node name="ShipDeck" type="Node2D"]
+script = ExtResource("2_deck")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -20
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 660.0
+offset_bottom = 360.0
+color = Color(0.055, 0.12, 0.18, 1)
+mouse_filter = 2
+
+[node name="Deck" type="StaticBody2D" parent="."]
+position = Vector2(320.0, 324.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Deck"]
+shape = SubResource("RectangleShape2D_deck")
+
+[node name="Visual" type="ColorRect" parent="Deck"]
+offset_left = -280.0
+offset_top = -16.0
+offset_right = 280.0
+offset_bottom = 16.0
+color = Color(0.35, 0.2, 0.11, 1)
+mouse_filter = 2
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(80.0, 308.0)
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="SaveNote" parent="." instance=ExtResource("4_note")]

@@ -21,7 +21,7 @@ const PROPHETS := {
 		"home_site": "gath_hepher",
 		"chapters": [
 			["the_call", "The call"],
-			["ship_and_storm", "Ship and storm"],
+			["ship_and_storm", "The ship"],
 			["the_great_fish", "The great fish"],
 			["road_to_nineveh", "Road to Nineveh"],
 			["nineveh", "Nineveh"],
