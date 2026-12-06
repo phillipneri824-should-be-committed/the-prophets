@@ -1,0 +1,44 @@
+extends SceneTree
+
+const TEST_SCRIPTS := [
+	"res://tests/test_save_schema.gd",
+	"res://tests/test_target_state.gd",
+	"res://tests/test_run_state.gd",
+	"res://tests/test_scene_smoke.gd",
+	"res://tests/test_transition_flow.gd",
+	"res://tests/test_save_service.gd",
+	"res://tests/test_project_contract.gd",
+]
+
+var _failures: int = 0
+var _tests_run: int = 0
+
+
+func _initialize() -> void:
+	for path in TEST_SCRIPTS:
+		var script: Script = load(path)
+		if script == null:
+			_fail("load", "Could not load %s" % path)
+			continue
+		if not script.can_instantiate():
+			_fail("compile", "Could not instantiate %s" % path)
+			continue
+		var suite = script.new()
+		for method in suite.get_method_list():
+			var name: StringName = method["name"]
+			if str(name).begins_with("test_"):
+				_tests_run += 1
+				var result: Dictionary = await suite.call(name)
+				if result.get("ok", false) == true:
+					print("PASS  %s::%s" % [path, name])
+				else:
+					_fail("%s::%s" % [path, name], result.get("message", "failed"))
+		suite = null
+
+	print("RESULT: %d passed, %d failed" % [_tests_run - _failures, _failures])
+	quit(1 if _failures else 0)
+
+
+func _fail(label: String, message: String) -> void:
+	_failures += 1
+	push_error("FAIL  %s: %s" % [label, message])
