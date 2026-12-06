@@ -172,6 +172,29 @@ offset_right = 300.0
 offset_bottom = 86.0
 text = "SIDE-SCROLL TEST ARENA • gap causes recovery"
 
+[node name="GuidanceBackground" type="ColorRect" parent="."]
+offset_left = 300.0
+offset_top = 96.0
+offset_right = 624.0
+offset_bottom = 184.0
+color = Color(0.06, 0.08, 0.12, 0.92)
+z_index = 9
+mouse_filter = 2
+
+[node name="Guidance" type="Label" parent="."]
+offset_left = 310.0
+offset_top = 102.0
+offset_right = 614.0
+offset_bottom = 178.0
+z_index = 10
+mouse_filter = 2
+text = "OBJECTIVE: Attack the purple demon, touch the checkpoint,
+then jump the red gap and reach the town exit.
+WASD / arrows move  •  Z / J attack  •  Space jumps
+The green checkpoint saves the run; the gate is far right."
+vertical_alignment = 1
+autowrap_mode = 2
+
 [node name="HUD" parent="." instance=ExtResource("3")]
 map_allowed = false
 

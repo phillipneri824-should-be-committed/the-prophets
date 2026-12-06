@@ -11,6 +11,25 @@ func _ready() -> void:
 	continue_button.pressed.connect(_continue)
 	SaveService.error_reported.connect(_show_error)
 	_refresh_continue()
+	new_button.grab_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	match key_event.keycode:
+		KEY_UP, KEY_LEFT:
+			_move_menu_focus(-1)
+			get_viewport().set_input_as_handled()
+		KEY_DOWN, KEY_RIGHT:
+			_move_menu_focus(1)
+			get_viewport().set_input_as_handled()
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_activate_focused_button()
+			get_viewport().set_input_as_handled()
 
 
 func _refresh_continue() -> void:
@@ -40,3 +59,27 @@ func _continue() -> void:
 func _show_error(message: String) -> void:
 	error_label.text = message
 	error_label.visible = true
+
+
+func _move_menu_focus(direction: int) -> void:
+	var buttons := _enabled_menu_buttons()
+	if buttons.is_empty():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	var current := buttons.find(focused)
+	var next := wrapi((0 if current == -1 else current) + direction, 0, buttons.size())
+	buttons[next].grab_focus()
+
+
+func _activate_focused_button() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused in _enabled_menu_buttons():
+		(focused as Button).pressed.emit()
+
+
+func _enabled_menu_buttons() -> Array[Button]:
+	var buttons: Array[Button] = []
+	for button in [new_button, continue_button]:
+		if not button.disabled:
+			buttons.append(button)
+	return buttons

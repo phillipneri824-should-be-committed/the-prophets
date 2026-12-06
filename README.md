@@ -42,11 +42,16 @@ geometry.
 godot --editor --path .
 ```
 
-Press **Run Project** in the editor, or launch directly:
+For manual play, launch with the standard **GUI executable**. On Windows, if the
+4.7.2 distribution was extracted to the default download location, run:
 
 ```powershell
-godot --path .
+& "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe" --path .
 ```
+
+Use the non-console `Godot_v4.7.2-stable_win64.exe`, not
+`Godot_v4.7.2-stable_win64_console.exe`, so a foreground console cannot steal
+focus from the game window. You can also press **Run Project** in the editor.
 
 The project runs through the GL Compatibility renderer with a 640 × 360
 logical viewport, integer window scaling, nearest-neighbor filtering, and
@@ -74,13 +79,16 @@ and report a friendly title-screen error.
 ### Headless verification
 
 ```powershell
-godot --headless --path . --editor --quit
-godot --headless --path . --script res://tests/run_tests.gd
+& "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --editor --quit
+& "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
 ```
+
+Headless checks use the console executable; manual launch does not.
 
 The focused test runner covers save schema validation, corrupt-file
 preservation, checkpoint durability, innocent/demon rules, target cooldown,
-and graybox scene loading.
+graybox scene loading, display contracts, movement input parity, title keyboard
+navigation, and arena guidance.
 
 ## First implementation gate
 
