@@ -27,3 +27,8 @@ artifacts remain repository-local under `_bmad/` and `_bmad-output/`.
 
 Build the 32px Godot vertical slice described in the seed document before
 expanding the asset library or reimplementing the full Jonah campaign.
+
+Asset families, the 32px tile-unit contract, and approval checks are tracked in
+the [asset pipeline](docs/asset-pipeline.md) and
+[asset manifest](assets/manifest.json). The manifest currently lists planned
+golden assets only; none are approved yet.

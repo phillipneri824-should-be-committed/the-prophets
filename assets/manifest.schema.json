@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The Prophets asset manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "world_unit", "tile_size_px", "families", "assets"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "world_unit": {"const": "tile"},
+    "tile_size_px": {"const": 32},
+    "families": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/family"}
+    },
+    "assets": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/asset"}
+    }
+  },
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "positivePair": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "integer", "minimum": 1},
+        {"type": "integer", "minimum": 1}
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "frameRange": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "integer", "minimum": 1},
+        {"type": "integer", "minimum": 1}
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "asset_class",
+        "policy_status",
+        "frame_sizes_px",
+        "anchor_policy",
+        "silhouette",
+        "orientation_convention",
+        "palette",
+        "mutable_regions",
+        "locked_regions",
+        "animation_constraints",
+        "tile_transition_tests",
+        "minimum_variants"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "asset_class": {
+          "enum": ["terrain", "character", "animal", "demon", "architecture", "prop", "story_object"]
+        },
+        "policy_status": {"enum": ["draft", "locked"]},
+        "frame_sizes_px": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/positivePair"}
+        },
+        "anchor_policy": {
+          "enum": ["feet_bottom_center", "tile_origin", "footprint_bottom_center", "custom", "none"]
+        },
+        "silhouette": {"type": "string", "minLength": 1},
+        "orientation_convention": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed_hex", "forbidden_hex", "notes"],
+          "properties": {
+            "allowed_hex": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/hexColor"}
+            },
+            "forbidden_hex": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/hexColor"}
+            },
+            "notes": {"type": "string"}
+          }
+        },
+        "mutable_regions": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "locked_regions": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "animation_constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "frame_count_range", "target_fps"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "frame_count_range": {"$ref": "#/$defs/frameRange"},
+              "target_fps": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        },
+        "tile_transition_tests": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "minimum_variants": {"type": "integer", "minimum": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"policy_status": {"const": "locked"}}},
+          "then": {"properties": {"palette": {"properties": {"allowed_hex": {"minItems": 1}}}}}
+        }
+      ]
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "family_id", "status", "role"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "family_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "status": {"enum": ["planned", "draft", "review", "approved", "rejected"]},
+        "role": {"type": "string", "minLength": 1},
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "size_px", "frame_size_px", "frame_count"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*(^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+              },
+              "size_px": {"$ref": "#/$defs/positivePair"},
+              "frame_size_px": {"$ref": "#/$defs/positivePair"},
+              "frame_count": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        "anchor_px": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "number", "minimum": 0},
+            {"type": "number", "minimum": 0}
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "footprint_tiles": {"$ref": "#/$defs/positivePair"},
+        "palette_hex": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/hexColor"}
+        },
+        "animations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "frame_count", "fps"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "frame_count": {"type": "integer", "minimum": 1},
+              "fps": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        },
+        "collision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["shape", "offset_tiles", "size_tiles"],
+          "properties": {
+            "shape": {"const": "rectangle"},
+            "offset_tiles": {
+              "type": "array",
+              "prefixItems": [
+                {"type": "number"},
+                {"type": "number"}
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size_tiles": {"$ref": "#/$defs/positivePair"}
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["origin", "creator", "source", "license", "intended_use", "mutations"],
+          "properties": {
+            "origin": {"enum": ["handmade", "generated", "external"]},
+            "creator": {"type": "string", "minLength": 1},
+            "source": {"type": "string", "minLength": 1},
+            "license": {"type": ["string", "null"]},
+            "intended_use": {"type": "string", "minLength": 1},
+            "mutations": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "generated": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["model", "lora", "prompt", "seed", "parameters"],
+              "properties": {
+                "model": {"type": "string", "minLength": 1},
+                "lora": {"type": ["string", "null"]},
+                "prompt": {"type": "string", "minLength": 1},
+                "seed": {"type": ["integer", "string", "null"]},
+                "parameters": {"type": "object"}
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"origin": {"const": "generated"}}},
+              "then": {"required": ["generated"]}
+            },
+            {
+              "if": {"properties": {"origin": {"const": "external"}}},
+              "then": {"properties": {"license": {"type": "string", "minLength": 1}}}
+            }
+          ]
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dimensions", "anchor", "palette", "provenance", "tile_neighbors", "animation_contact"],
+          "properties": {
+            "dimensions": {"enum": ["pending", "pass", "fail"]},
+            "anchor": {"enum": ["pending", "pass", "fail"]},
+            "palette": {"enum": ["pending", "pass", "fail"]},
+            "provenance": {"enum": ["pending", "pass", "fail"]},
+            "tile_neighbors": {"enum": ["not_applicable", "pending", "pass", "fail"]},
+            "animation_contact": {"enum": ["not_applicable", "pending", "pass", "fail"]}
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["draft", "review", "approved", "rejected"]}}},
+          "then": {
+            "required": ["files", "anchor_px", "footprint_tiles", "palette_hex", "animations", "provenance", "validation"]
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "approved"}}},
+          "then": {
+            "properties": {
+              "validation": {
+                "properties": {
+                  "dimensions": {"const": "pass"},
+                  "anchor": {"const": "pass"},
+                  "palette": {"const": "pass"},
+                  "provenance": {"const": "pass"},
+                  "tile_neighbors": {"enum": ["pass", "not_applicable"]},
+                  "animation_contact": {"enum": ["pass", "not_applicable"]}
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
