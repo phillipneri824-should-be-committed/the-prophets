@@ -1,11 +1,13 @@
 class_name SaveSchema
 extends RefCounted
 
+const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+
 const SCHEMA_VERSION := 2
 const SLOT_COUNT := 5
 const MAX_DISPLAY_NAME_LENGTH := 24
 const WORLD_UNIT := "authored-pixel"
-const GRAYBOX_CAMPAIGN_ID := "graybox-synthetic"
+const GRAYBOX_CAMPAIGN_ID := CampaignRegistry.DEFAULT_CAMPAIGN_ID
 const REQUIRED_DURABLE_FIELDS := [
 	"checkpoint_id",
 	"checkpoint_scene",
@@ -72,7 +74,10 @@ static func validate_save(data: Variant) -> Dictionary:
 	if not name_result.ok:
 		return name_result
 	var campaign_id: String = str(save.get("campaign_id", ""))
-	if campaign_id != GRAYBOX_CAMPAIGN_ID:
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	if campaign.is_empty():
+		return _failure("Save campaign is unknown and was preserved.")
+	if not bool(campaign.available):
 		return _failure("Save campaign is unavailable.")
 	var timestamp_value: Variant = save.get("last_safe_boundary")
 	if not timestamp_value is String:
@@ -84,7 +89,7 @@ static func validate_save(data: Variant) -> Dictionary:
 		return _failure("Save world-unit convention does not match.")
 
 	var scene_id: String = str(save.get("scene_id", ""))
-	if not scene_id in ["town", "arena"]:
+	if not CampaignRegistry.is_campaign_scene(campaign_id, scene_id):
 		return _failure("Save scene is not playable.")
 	if str(save.get("saved_scene", "")) != scene_id:
 		return _failure("Saved scene metadata does not match the safe state.")
@@ -101,13 +106,41 @@ static func validate_save(data: Variant) -> Dictionary:
 			return _failure("Save checkpoint is incomplete.")
 	var checkpoint_id: String = str(durable_data.get("checkpoint_id", ""))
 	var checkpoint_scene: String = str(durable_data.get("checkpoint_scene", ""))
-	if checkpoint_id.is_empty() or not checkpoint_scene in ["town", "arena"]:
+	if (
+		checkpoint_id.is_empty()
+		or not CampaignRegistry.is_campaign_scene(campaign_id, checkpoint_scene)
+	):
 		return _failure("Save checkpoint identity is invalid.")
 	var checkpoint_result := _validate_position(
 		durable_data.get("checkpoint_position"), checkpoint_scene
 	)
 	if not checkpoint_result.ok:
 		return checkpoint_result
+	var normalized_durable := durable_data.duplicate(true)
+	if normalized_durable.has("campaign_completed"):
+		if not normalized_durable.campaign_completed is bool:
+			return _failure("Save campaign-completion state is invalid.")
+	else:
+		normalized_durable["campaign_completed"] = false
+	normalized_durable["campaign_chapter"] = str(
+		normalized_durable.get(
+			"campaign_chapter",
+			campaign.initial_chapter,
+		)
+	)
+	normalized_durable["campaign_state"] = str(
+		normalized_durable.get(
+			"campaign_state",
+			campaign.initial_state.state,
+		)
+	)
+	if normalized_durable.campaign_chapter.is_empty():
+		return _failure("Save campaign chapter is invalid.")
+	if normalized_durable.campaign_state.is_empty():
+		return _failure("Save campaign state is invalid.")
+	var completed: bool = bool(normalized_durable.campaign_completed)
+	if completed != (scene_id == str(campaign.completion_scene)):
+		return _failure("Save campaign-completion scene state is inconsistent.")
 
 	return {
 		"ok": true,
@@ -119,7 +152,9 @@ static func validate_save(data: Variant) -> Dictionary:
 		"last_safe_boundary": timestamp,
 		"scene_id": scene_id,
 		"spawn_position": spawn_result.position,
-		"durable": durable_data.duplicate(true),
+		"durable": normalized_durable,
+		"campaign_completed": completed,
+		"campaign_display_name": str(campaign.display_name),
 	}
 
 

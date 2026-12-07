@@ -1,5 +1,7 @@
 extends Node
 
+const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+
 signal error_reported(message: String)
 signal save_written(path: String)
 signal slots_changed
@@ -83,9 +85,10 @@ func create_slot(
 	var data := initial_save.duplicate(true)
 	if data.is_empty():
 		data = RunState.new_run_save(slot_id, name_result.name)
+	if data.is_empty():
+		return _report("Select an available campaign before creating a slot.")
 	data["slot_id"] = slot_id
 	data["display_name"] = name_result.name
-	data["campaign_id"] = SaveSchema.GRAYBOX_CAMPAIGN_ID
 	data["saved_scene"] = str(data.get("scene_id", "town"))
 	data["last_safe_boundary"] = str(
 		data.get(
@@ -95,7 +98,11 @@ func create_slot(
 	)
 	var result := _write_atomic(slot_id, data, true)
 	if result.ok:
-		RunState.select_slot(slot_id, name_result.name)
+		RunState.select_slot(
+			slot_id,
+			name_result.name,
+			str(data.get("campaign_id", CampaignRegistry.DEFAULT_CAMPAIGN_ID)),
+		)
 		slots_changed.emit()
 	return result
 
@@ -114,7 +121,11 @@ func rename_slot(slot_id: int, display_name: String) -> Dictionary:
 	var result := _write_atomic(slot_id, raw, false)
 	if result.ok:
 		if RunState.selected_slot_id == slot_id:
-			RunState.select_slot(slot_id, name_result.name)
+			RunState.select_slot(
+				slot_id,
+				name_result.name,
+				str(raw.get("campaign_id", CampaignRegistry.DEFAULT_CAMPAIGN_ID)),
+			)
 		slots_changed.emit()
 	return result
 
@@ -123,7 +134,11 @@ func select_slot(slot_id: int) -> Dictionary:
 	var inspected := inspect_slot(slot_id)
 	if not inspected.ok:
 		return _report(inspected.error)
-	if not RunState.select_slot(slot_id, str(inspected.display_name)):
+	if not RunState.select_slot(
+		slot_id,
+		str(inspected.display_name),
+		str(inspected.campaign_id),
+	):
 		return _report(RunState.last_error)
 	return inspected
 
@@ -144,6 +159,29 @@ func continue_slot(slot_id: int) -> Dictionary:
 		false,
 	)
 	return loaded
+
+
+func complete_campaign() -> Dictionary:
+	var completion := RunState.complete_campaign()
+	if not completion.ok:
+		return _report(str(completion.error))
+	var inspected := inspect_slot(RunState.selected_slot_id)
+	if completion.changed or not inspected.ok or not bool(inspected.campaign_completed):
+		var written := write_safe(completion.save)
+		if not written.ok:
+			RunState.rollback_campaign_completion({
+				"durable": completion.previous_durable,
+				"scene_id": completion.previous_scene_id,
+				"spawn": completion.previous_spawn,
+			})
+			return written
+		slots_changed.emit()
+	TransitionService.request(
+		str(RunState.current_scene_id),
+		RunState.pending_spawn,
+		false,
+	)
+	return completion
 
 
 func write_safe(data: Dictionary) -> Dictionary:
@@ -340,18 +378,28 @@ func _slot_entry(slot_id: int) -> Dictionary:
 			"campaign_id": "",
 			"saved_scene": "",
 			"last_safe_boundary": "",
+			"campaign_display_name": "",
+			"campaign_completed": false,
 			"error": "",
 		}
 	var recovery := recover_slot(slot_id)
 	var inspected := inspect_slot(slot_id)
 	if not inspected.ok or not recovery.ok:
+		var raw := _load_raw_save(save_path)
+		var raw_name := str(raw.get("display_name", "Unavailable Slot"))
+		var raw_campaign_id := str(raw.get("campaign_id", ""))
+		var raw_durable: Dictionary = (
+			raw.get("durable", {}) if raw.get("durable", {}) is Dictionary else {}
+		)
 		return {
 			"slot_id": slot_id,
 			"status": "unavailable",
-			"display_name": "Unavailable Slot",
-			"campaign_id": "",
+			"display_name": raw_name if not raw_name.strip_edges().is_empty() else "Unavailable Slot",
+			"campaign_id": raw_campaign_id,
 			"saved_scene": "",
 			"last_safe_boundary": "",
+			"campaign_display_name": CampaignRegistry.display_name(raw_campaign_id),
+			"campaign_completed": bool(raw_durable.get("campaign_completed", false)),
 			"error": inspected.error if not inspected.error.is_empty() else recovery.error,
 		}
 	return {
@@ -361,6 +409,8 @@ func _slot_entry(slot_id: int) -> Dictionary:
 		"campaign_id": inspected.campaign_id,
 		"saved_scene": inspected.saved_scene,
 		"last_safe_boundary": inspected.last_safe_boundary,
+		"campaign_display_name": inspected.campaign_display_name,
+		"campaign_completed": inspected.campaign_completed,
 		"error": "",
 	}
 

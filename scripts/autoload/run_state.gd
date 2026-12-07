@@ -1,5 +1,7 @@
 extends Node
 
+const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+
 signal state_changed
 signal recovery_started
 
@@ -11,6 +13,7 @@ var last_error: String = ""
 var selected_slot_id: int = 0
 var selected_slot_name: String = ""
 var selected_campaign_id: String = ""
+var selected_campaign_name: String = ""
 var _checkpoint_transient: Dictionary = {}
 
 
@@ -18,49 +21,65 @@ func _ready() -> void:
 	reset_new_run()
 
 
-func reset_new_run(slot_id: int = 0, display_name: String = "") -> void:
+func reset_new_run(
+	slot_id: int = 0,
+	display_name: String = "",
+	campaign_id: String = CampaignRegistry.DEFAULT_CAMPAIGN_ID,
+) -> void:
 	selected_slot_id = slot_id
 	selected_slot_name = display_name.strip_edges()
-	selected_campaign_id = (
-		SaveSchema.GRAYBOX_CAMPAIGN_ID if slot_id > 0 else ""
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	if slot_id > 0 and (campaign.is_empty() or not bool(campaign.available)):
+		last_error = "Cannot start an unavailable campaign."
+		return
+	selected_campaign_id = campaign_id if slot_id > 0 else ""
+	selected_campaign_name = (
+		str(campaign.display_name) if slot_id > 0 else ""
 	)
-	durable = {
-		"checkpoint_id": "town-arrival",
-		"checkpoint_scene": "town",
-		"checkpoint_position": [96.0, 272.0],
-		"arena_arrived": false,
-	}
+	durable = _initial_durable(campaign_id)
 	transient = RunStateLogic.fresh_transient()
 	_checkpoint_transient = transient.duplicate(true)
-	current_scene_id = "town"
-	pending_spawn = GrayboxConfig.SAFE_SPAWNS["town"]
+	current_scene_id = str(campaign.start_scene) if slot_id > 0 else "town"
+	pending_spawn = GrayboxConfig.SAFE_SPAWNS.get(current_scene_id, Vector2(96, 272))
 	last_error = ""
 	state_changed.emit()
 
 
-func new_run_save(slot_id: int, display_name: String) -> Dictionary:
+func new_run_save(
+	slot_id: int,
+	display_name: String,
+	campaign_id: String = CampaignRegistry.DEFAULT_CAMPAIGN_ID,
+) -> Dictionary:
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	if campaign.is_empty() or not bool(campaign.available):
+		return {}
+	var start_scene: String = str(campaign.start_scene)
 	return SaveSchema.build_save(
-		"town",
-		GrayboxConfig.SAFE_SPAWNS["town"],
-		{
-			"checkpoint_id": "town-arrival",
-			"checkpoint_scene": "town",
-			"checkpoint_position": [96.0, 272.0],
-			"arena_arrived": false,
-		},
+		start_scene,
+		GrayboxConfig.SAFE_SPAWNS[start_scene],
+		_initial_durable(campaign_id),
 		slot_id,
 		display_name,
-		SaveSchema.GRAYBOX_CAMPAIGN_ID,
+		campaign_id,
 	)
 
 
-func select_slot(slot_id: int, display_name: String) -> bool:
+func select_slot(
+	slot_id: int,
+	display_name: String,
+	campaign_id: String = CampaignRegistry.DEFAULT_CAMPAIGN_ID,
+) -> bool:
 	if slot_id < 1 or slot_id > SaveSchema.SLOT_COUNT:
 		last_error = "Save slot identity is invalid."
 		return false
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	if campaign.is_empty() or not bool(campaign.available):
+		last_error = "Save campaign is unavailable."
+		return false
 	selected_slot_id = slot_id
 	selected_slot_name = display_name.strip_edges()
-	selected_campaign_id = SaveSchema.GRAYBOX_CAMPAIGN_ID
+	selected_campaign_id = campaign_id
+	selected_campaign_name = str(campaign.display_name)
 	last_error = ""
 	state_changed.emit()
 	return true
@@ -70,6 +89,7 @@ func clear_selected_slot() -> void:
 	selected_slot_id = 0
 	selected_slot_name = ""
 	selected_campaign_id = ""
+	selected_campaign_name = ""
 
 
 func set_safe_boundary(
@@ -95,7 +115,8 @@ func set_safe_boundary(
 func apply_save(save: Dictionary) -> bool:
 	var slot_id := int(save.get("slot_id", 0))
 	var display_name: String = str(save.get("display_name", ""))
-	if not select_slot(slot_id, display_name):
+	var campaign_id: String = str(save.get("campaign_id", ""))
+	if not select_slot(slot_id, display_name, campaign_id):
 		return false
 	current_scene_id = str(save.get("scene_id", "town"))
 	pending_spawn = save["spawn_position"]
@@ -116,6 +137,53 @@ func build_save() -> Dictionary:
 		selected_slot_name,
 		selected_campaign_id,
 	)
+
+
+func complete_campaign() -> Dictionary:
+	var campaign := CampaignRegistry.get_campaign(selected_campaign_id)
+	if campaign.is_empty() or not bool(campaign.available):
+		return {"ok": false, "error": "No playable campaign is selected."}
+	if selected_slot_id <= 0:
+		return {"ok": false, "error": "Select a named save slot before completing."}
+	if not bool(durable.get("arena_arrived", false)):
+		return {
+			"ok": false,
+			"error": "Visit the side-scroll proving scene before completing.",
+		}
+	var completion_scene: String = str(campaign.completion_scene)
+	var changed: bool = not bool(durable.get("campaign_completed", false))
+	var previous_durable := durable.duplicate(true)
+	var previous_scene_id := current_scene_id
+	var previous_spawn := pending_spawn
+	if changed:
+		durable["campaign_completed"] = true
+		durable["campaign_state"] = "completed"
+		durable["checkpoint_id"] = "campaign-complete"
+		durable["checkpoint_scene"] = completion_scene
+		durable["checkpoint_position"] = [
+			GrayboxConfig.SAFE_SPAWNS[completion_scene].x,
+			GrayboxConfig.SAFE_SPAWNS[completion_scene].y,
+		]
+	current_scene_id = completion_scene
+	pending_spawn = GrayboxConfig.SAFE_SPAWNS[completion_scene]
+	_checkpoint_transient = transient.duplicate(true)
+	state_changed.emit()
+	return {
+		"ok": true,
+		"changed": changed,
+		"save": build_save(),
+		"previous_durable": previous_durable,
+		"previous_scene_id": previous_scene_id,
+		"previous_spawn": previous_spawn,
+		"error": "",
+	}
+
+
+func rollback_campaign_completion(previous: Dictionary) -> void:
+	durable = previous["durable"].duplicate(true)
+	current_scene_id = str(previous["scene_id"])
+	pending_spawn = previous["spawn"]
+	state_changed.emit()
 
 
 func recover_at_checkpoint() -> void:
@@ -156,3 +224,16 @@ func consume_spawn(default_scene_id: String) -> Vector2:
 	return spawn if spawn != Vector2.ZERO else GrayboxConfig.SAFE_SPAWNS.get(
 		default_scene_id, Vector2(96, 272)
 	)
+
+
+func _initial_durable(campaign_id: String) -> Dictionary:
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	if campaign.is_empty():
+		return {}
+	var initial: Dictionary = (campaign.initial_state as Dictionary).duplicate(true)
+	var state: String = str(initial.get("state", "active"))
+	initial.erase("state")
+	initial["campaign_chapter"] = str(campaign.initial_chapter)
+	initial["campaign_state"] = state
+	initial["campaign_completed"] = false
+	return initial

@@ -64,6 +64,62 @@ offset_bottom = 238.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="CampaignPanel" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="CampaignHeading" type="Label" parent="CampaignPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 64.0
+offset_right = 600.0
+offset_bottom = 88.0
+horizontal_alignment = 1
+
+[node name="CampaignList" type="ItemList" parent="CampaignPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 54.0
+offset_top = 96.0
+offset_right = 586.0
+offset_bottom = 224.0
+allow_reselect = true
+
+[node name="CampaignActions" type="HBoxContainer" parent="CampaignPanel"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 238.0
+offset_right = 470.0
+offset_bottom = 272.0
+alignment = 1
+
+[node name="CampaignChooseButton" type="Button" parent="CampaignPanel/CampaignActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "CHOOSE"
+
+[node name="CampaignCancelButton" type="Button" parent="CampaignPanel/CampaignActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "CANCEL"
+
+[node name="CampaignHelp" type="Label" parent="CampaignPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 44.0
+offset_top = 282.0
+offset_right = 596.0
+offset_bottom = 320.0
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="SlotPanel" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
