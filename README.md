@@ -71,10 +71,27 @@ attack the purple demon, and jump the marked gap to reach the town return
 gate. Falling into the gap eventually reaches zero HP and reloads the last
 checkpoint with full HP and fresh transient challenge state.
 
-New game and safe scene arrivals write one autosave slot at
-`user://graybox_autosave.json`. Continue accepts only the current schema,
-playable scene, and finite in-bounds spawn. Malformed saves remain untouched
-and report a friendly title-screen error.
+### Named slots and saving
+
+The title screen provides five stable keyboard-selectable named save slots.
+Choose **New Game**, select an empty slot, enter a name, and confirm with
+**Enter**. Choose **Continue** to select any valid occupied slot. The slot
+panel also supports renaming and confirmed deletion with **Tab**, arrows,
+**Enter/Space**, and **Escape** for cancel; it never requires a mouse.
+
+When all five slots are occupied, New Game refuses to create a sixth slot and
+directs the player to continue or delete an existing slot. Corrupt, unsupported,
+or unreadable records appear as unavailable and remain on disk; deleting one
+explicitly is the only operation that removes it. Their neighbors remain
+independently continuable.
+
+Committed records use stable internal filenames
+`user://graybox_saves/slot_1.json` through `slot_5.json`; names are display
+metadata, never filenames. Each slot has its own temporary and previous
+recovery files. Safe scene arrivals and other approved boundaries autosave
+only to the currently selected slot. Continue validates the full selected
+record before applying run state or changing scenes, then returns to its
+validated Safe Resume Point.
 
 ### Headless verification
 
@@ -85,10 +102,11 @@ and report a friendly title-screen error.
 
 Headless checks use the console executable; manual launch does not.
 
-The focused test runner covers save schema validation, corrupt-file
-preservation, checkpoint durability, innocent/demon rules, target cooldown,
-graybox scene loading, display contracts, movement input parity, title keyboard
-navigation, and arena guidance.
+The focused test runner covers five-slot isolation, create/rename/select/delete,
+sixth-slot refusal, corrupt and interrupted-write preservation, selected-slot
+autosave routing, safe Continue, keyboard title actions, save schema validation,
+checkpoint durability, innocent/demon rules, target cooldown, graybox scene
+loading, display contracts, movement input parity, and arena guidance.
 
 ## First implementation gate
 
@@ -103,7 +121,8 @@ golden assets only; none are approved yet.
 ## Graybox milestone boundary
 
 This milestone intentionally does **not** include final art, external
-assets/dependencies, Jonah scenes or story content, prototype resources or
-geometry, named save slots, save migration, gamepad input, or broad campaign
-systems. The movement values are temporary playtest dials centralized in
-`scripts/graybox_config.gd`.
+assets/dependencies, Jonah production scenes or story content, prototype
+resources or geometry, Campaign Selector content, legacy save migration or
+re-homing, completed-campaign replay, gamepad input, cloud saves, or broad
+campaign systems. The movement values are temporary playtest dials centralized
+in `scripts/graybox_config.gd`.
