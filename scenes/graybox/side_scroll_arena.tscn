@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/graybox/side_scroll_player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/target_actor.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/actors/transition_area.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/actors/checkpoint.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/actors/danger_zone.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/challenges/local_puzzle.gd" id="7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_left"]
 size = Vector2(480, 72)
@@ -21,6 +22,9 @@ size = Vector2(64, 1024)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_world_wall"]
 size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_relay"]
+size = Vector2(40, 72)
 
 [node name="SideScrollArena" type="Node2D"]
 
@@ -106,6 +110,86 @@ offset_bottom = -34.0
 text = "CHECKPOINT"
 horizontal_alignment = 1
 
+[node name="LocalPuzzle" type="Node2D" parent="."]
+script = ExtResource("7")
+
+[node name="RelayA" type="Area2D" parent="LocalPuzzle"]
+position = Vector2(128, 276)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Visual" type="ColorRect" parent="LocalPuzzle/RelayA"]
+offset_left = -10.0
+offset_top = -32.0
+offset_right = 10.0
+offset_bottom = 12.0
+color = Color(0.28, 0.31, 0.38, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="LocalPuzzle/RelayA"]
+shape = SubResource("RectangleShape2D_relay")
+
+[node name="Label" type="Label" parent="LocalPuzzle/RelayA"]
+offset_left = -24.0
+offset_top = -54.0
+offset_right = 24.0
+offset_bottom = -34.0
+text = "1"
+horizontal_alignment = 1
+
+[node name="RelayB" type="Area2D" parent="LocalPuzzle"]
+position = Vector2(192, 276)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Visual" type="ColorRect" parent="LocalPuzzle/RelayB"]
+offset_left = -10.0
+offset_top = -32.0
+offset_right = 10.0
+offset_bottom = 12.0
+color = Color(0.28, 0.31, 0.38, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="LocalPuzzle/RelayB"]
+shape = SubResource("RectangleShape2D_relay")
+
+[node name="Label" type="Label" parent="LocalPuzzle/RelayB"]
+offset_left = -24.0
+offset_top = -54.0
+offset_right = 24.0
+offset_bottom = -34.0
+text = "2"
+horizontal_alignment = 1
+
+[node name="RelayC" type="Area2D" parent="LocalPuzzle"]
+position = Vector2(240, 276)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Visual" type="ColorRect" parent="LocalPuzzle/RelayC"]
+offset_left = -10.0
+offset_top = -32.0
+offset_right = 10.0
+offset_bottom = 12.0
+color = Color(0.28, 0.31, 0.38, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="LocalPuzzle/RelayC"]
+shape = SubResource("RectangleShape2D_relay")
+
+[node name="Label" type="Label" parent="LocalPuzzle/RelayC"]
+offset_left = -24.0
+offset_top = -54.0
+offset_right = 24.0
+offset_bottom = -34.0
+text = "3"
+horizontal_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="LocalPuzzle"]
+offset_left = 104.0
+offset_top = 196.0
+offset_right = 276.0
+offset_bottom = 238.0
+text = "LOCAL RELAYS 0/3\nE at relay • H hint • R reset"
+horizontal_alignment = 1
+
 [node name="Innocent" parent="." instance=ExtResource("2")]
 position = Vector2(336, 288)
 target_kind = "innocent"
@@ -188,9 +272,10 @@ offset_right = 614.0
 offset_bottom = 178.0
 z_index = 10
 mouse_filter = 2
-text = "OBJECTIVE: Attack the purple demon, touch the checkpoint,
+text = "OBJECTIVE: E-activate all 3 local relays, touch the checkpoint,
+attack the purple demon,
 then jump the red gap and reach the town exit.
-WASD / arrows move  •  Z / F attack  •  Space jumps
+WASD / arrows move  •  Z / F attack  •  E relay  •  H hint  •  R reset  •  Space jumps
 The green checkpoint saves the run; the gate is far right."
 vertical_alignment = 1
 autowrap_mode = 2

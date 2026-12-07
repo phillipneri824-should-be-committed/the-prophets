@@ -3,7 +3,11 @@ extends RefCounted
 
 const VIEWPORT_SIZE := Vector2i(640, 360)
 const WORLD_TILE := 32.0
-const STARTING_HP := 3
+const STARTING_HP := 8
+const PLAYER_HIT_DAMAGE := 1
+const POST_HIT_PROTECTION_SECONDS := 1.5
+const PUZZLE_SWITCH_COUNT := 3
+const HINT_THRESHOLDS_SECONDS := [30.0, 60.0, 90.0]
 
 const TOP_DOWN_SPEED := 112.0
 const SIDE_SCROLL_SPEED := 120.0
