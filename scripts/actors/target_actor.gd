@@ -9,6 +9,7 @@ signal reacted(is_innocent: bool)
 
 var _state: TargetState
 var _reaction_tween: Tween
+var _defeat_started := false
 
 
 func _ready() -> void:
@@ -16,7 +17,14 @@ func _ready() -> void:
 	if target_kind == "demon":
 		kind = TargetState.Kind.DEMON
 	_state = TargetState.new(kind, starting_hp)
+	_sync_from_run_state()
+	RunState.state_changed.connect(_sync_from_run_state)
 	_update_status()
+
+
+func _exit_tree() -> void:
+	if RunState.state_changed.is_connected(_sync_from_run_state):
+		RunState.state_changed.disconnect(_sync_from_run_state)
 
 
 func receive_attack(damage: int) -> Dictionary:
@@ -25,6 +33,9 @@ func receive_attack(damage: int) -> Dictionary:
 		return result
 	reacted.emit(target_kind == "innocent")
 	_play_reaction()
+	if target_kind == "demon":
+		RunState.transient["demon_hp"] = _state.hp
+		RunState.state_changed.emit()
 	_update_status()
 	if result.defeated:
 		_run_defeat()
@@ -45,6 +56,9 @@ func _play_reaction() -> void:
 
 
 func _run_defeat() -> void:
+	if _defeat_started:
+		return
+	_defeat_started = true
 	collision_layer = 0
 	collision_mask = 0
 	var tween := create_tween()
@@ -57,3 +71,13 @@ func _update_status() -> void:
 		status_label.text = "INNOCENT\n(no damage)"
 	else:
 		status_label.text = "DEMON HP %d" % _state.hp
+
+
+func _sync_from_run_state() -> void:
+	if target_kind != "demon" or _state == null:
+		return
+	_state.hp = maxi(0, int(RunState.transient.get("demon_hp", starting_hp)))
+	_state.is_defeated = _state.hp == 0
+	_update_status()
+	if _state.is_defeated:
+		_run_defeat()

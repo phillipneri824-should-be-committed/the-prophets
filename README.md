@@ -63,13 +63,30 @@ pixel-snapped 2D transforms.
 - **E:** interact
 - **Z / F:** attack (the innocent only reacts; only the demon takes damage)
 - **Space:** jump in the side-scroll arena
+- **H:** request a penalty-free puzzle hint immediately
+- **R:** reset only the current local puzzle
 - **Escape:** pause/resume
 - **M:** show/close the town map (no fast travel)
 
-Walk east in the top-down town to enter the arena. Cross the arena checkpoint,
-attack the purple demon, and jump the marked gap to reach the town return
-gate. Falling into the gap eventually reaches zero HP and reloads the last
-checkpoint with full HP and fresh transient challenge state.
+Walk east in the top-down town to enter the arena. The player starts with
+**8 HP**; each accepted harmful hit removes exactly 1 HP, followed by exactly
+**1.5 seconds** of post-hit protection. The HUD shows current HP and the
+remaining protection time.
+
+In the arena, stand near each of the three numbered relays and press **E** to
+activate it. With no new puzzle progress, contextual, directional, and
+explicit hints become available at 30, 60, and 90 seconds. Press **H** at any
+time for the currently allowed hint without a moral, score, save, or progress
+penalty. Press **R** to restart only the local relay arrangement; this never
+changes the selected slot, checkpoint, HP, demon state, or durable run
+progress.
+
+Cross the green arena checkpoint after solving the relay circuit, attack the
+purple demon, and jump the marked gap to reach the town return gate. The
+innocent only reacts and cannot be damaged. The demon shows readable HP and
+defeats safely at zero. Falling into the gap eventually reaches zero HP and
+reloads the checkpoint's local player, demon, and puzzle snapshot immediately;
+the selected slot and durable save progress survive unchanged.
 
 ### Named slots and saving
 
@@ -105,7 +122,9 @@ Headless checks use the console executable; manual launch does not.
 The focused test runner covers five-slot isolation, create/rename/select/delete,
 sixth-slot refusal, corrupt and interrupted-write preservation, selected-slot
 autosave routing, safe Continue, keyboard title actions, save schema validation,
-checkpoint durability, innocent/demon rules, target cooldown, graybox scene
+exact 8-HP/1.5-second combat protection boundaries, local checkpoint overlays,
+innocent/demon rules, target cooldown and safe defeat, 30/60/90-second hint
+escalation, immediate hint requests, local-only puzzle reset, graybox scene
 loading, display contracts, movement input parity, and arena guidance.
 
 ## First implementation gate

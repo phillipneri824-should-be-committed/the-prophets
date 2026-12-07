@@ -10,6 +10,9 @@ const TEST_SCRIPTS := [
 	"res://tests/test_save_slots.gd",
 	"res://tests/test_title_slots.gd",
 	"res://tests/test_project_contract.gd",
+	"res://tests/test_player_combat_state.gd",
+	"res://tests/test_puzzle_state.gd",
+	"res://tests/test_combat_puzzle_flow.gd",
 ]
 
 var _failures: int = 0

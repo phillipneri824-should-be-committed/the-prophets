@@ -110,6 +110,28 @@ func test_attack_binds_z_and_f_but_not_j() -> Dictionary:
 	}
 
 
+func test_puzzle_controls_bind_h_and_r() -> Dictionary:
+	var failures: Array[String] = []
+	for contract in [
+		{"action": "hint", "key": KEY_H},
+		{"action": "puzzle_reset", "key": KEY_R},
+	]:
+		var found := false
+		for input_event in InputMap.action_get_events(contract.action):
+			if input_event is InputEventKey and input_event.keycode == contract.key:
+				found = true
+				break
+		if not found:
+			failures.append("%s is not bound to %s" % [
+				contract.action,
+				OS.get_keycode_string(contract.key),
+			])
+	return {
+		"ok": failures.is_empty(),
+		"message": "; ".join(failures),
+	}
+
+
 func test_title_keyboard_navigation_skips_disabled_continue_and_activates() -> Dictionary:
 	var scene := load("res://scenes/graybox/title.tscn") as PackedScene
 	if scene == null:
