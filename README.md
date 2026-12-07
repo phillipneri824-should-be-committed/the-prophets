@@ -61,7 +61,7 @@ pixel-snapped 2D transforms.
 
 - **WASD / arrows:** move
 - **E:** interact
-- **Z / J:** attack (the innocent only reacts; only the demon takes damage)
+- **Z / F:** attack (the innocent only reacts; only the demon takes damage)
 - **Space:** jump in the side-scroll arena
 - **Escape:** pause/resume
 - **M:** show/close the town map (no fast travel)

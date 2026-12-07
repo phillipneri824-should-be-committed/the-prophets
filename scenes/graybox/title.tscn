@@ -107,5 +107,5 @@ offset_top = -112.0
 offset_bottom = -74.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "WASD / ARROWS  MOVE   E  INTERACT   Z / J  ATTACK   SPACE  JUMP   ESC  PAUSE   M  MAP"
+text = "WASD / ARROWS  MOVE   E  INTERACT   Z / F  ATTACK   SPACE  JUMP   ESC  PAUSE   M  MAP"
 horizontal_alignment = 1

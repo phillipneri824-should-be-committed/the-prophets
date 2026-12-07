@@ -98,6 +98,18 @@ func test_injected_wasd_and_arrows_activate_directional_actions_equally() -> Dic
 	}
 
 
+func test_attack_binds_z_and_f_but_not_j() -> Dictionary:
+	var keycodes: Array[Key] = []
+	for input_event in InputMap.action_get_events("attack"):
+		if input_event is InputEventKey:
+			keycodes.append((input_event as InputEventKey).keycode)
+	var missing := keycodes.has(KEY_Z) == false or keycodes.has(KEY_F) == false
+	return {
+		"ok": not missing and not keycodes.has(KEY_J),
+		"message": "attack must bind Z/F and exclude J",
+	}
+
+
 func test_title_keyboard_navigation_skips_disabled_continue_and_activates() -> Dictionary:
 	var scene := load("res://scenes/graybox/title.tscn") as PackedScene
 	if scene == null:

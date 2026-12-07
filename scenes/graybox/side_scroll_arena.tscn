@@ -190,7 +190,7 @@ z_index = 10
 mouse_filter = 2
 text = "OBJECTIVE: Attack the purple demon, touch the checkpoint,
 then jump the red gap and reach the town exit.
-WASD / arrows move  •  Z / J attack  •  Space jumps
+WASD / arrows move  •  Z / F attack  •  Space jumps
 The green checkpoint saves the run; the gate is far right."
 vertical_alignment = 1
 autowrap_mode = 2

@@ -74,6 +74,7 @@ context:
 - 2026-12-06: Implemented and verified keyboard title navigation, normalized directional mappings, persistent arena guidance, input regression coverage, and GUI/console launch documentation. Godot 4.7.2 GUI smoke and headless project import passed; full headless suite passed 20/20.
 - 2026-12-06: Review strengthened input tests to require nonzero full-strength activation and dispatch title keys through Godot's real GUI pipeline; suite remains 20/20.
 - 2026-12-06: Manual retest exposed a late autosave signal reaching the detached outgoing HUD. HUD teardown now disconnects global signals and ignores tree-dependent messages while detached; lifecycle regression passes and suite is 21/21.
+- 2026-12-06: User preferred F over J for attack. Replaced J with F in the binding, all player-facing guidance, control documentation, and regression checks.
 
 ## Verification
 

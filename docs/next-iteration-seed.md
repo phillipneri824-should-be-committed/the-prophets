@@ -754,7 +754,7 @@ Preserve these baseline bindings, subject to accessibility review:
 
 - Move: A/D or left/right.
 - Jump: Space or up.
-- Attack: Z/J.
+- Attack: Z/F.
 
 ### Menus and dialogue
 
