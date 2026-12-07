@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/target_actor.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/actors/transition_area.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/actors/campaign_completion.gd" id="5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
 size = Vector2(96, 64)
@@ -16,6 +17,9 @@ size = Vector2(16, 360)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
 size = Vector2(32, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_completion"]
+size = Vector2(32, 48)
 
 [node name="TopDownTown" type="Node2D"]
 
@@ -125,6 +129,31 @@ offset_right = 10.0
 offset_bottom = -54.0
 text = "SIDE-SCROLL →"
 horizontal_alignment = 2
+
+[node name="CampaignCompletion" type="StaticBody2D" parent="."]
+position = Vector2(464, 272)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("5")
+
+[node name="Visual" type="ColorRect" parent="CampaignCompletion"]
+offset_left = -16.0
+offset_top = -32.0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(0.92, 0.78, 0.3, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="CampaignCompletion"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_completion")
+
+[node name="Label" type="Label" parent="CampaignCompletion"]
+offset_left = -78.0
+offset_top = -58.0
+offset_right = 78.0
+offset_bottom = -36.0
+text = "E  •  COMPLETE SYNTHETIC CAMPAIGN"
+horizontal_alignment = 1
 
 [node name="Location" type="Label" parent="."]
 offset_left = 20.0

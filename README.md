@@ -88,27 +88,39 @@ defeats safely at zero. Falling into the gap eventually reaches zero HP and
 reloads the checkpoint's local player, demon, and puzzle snapshot immediately;
 the selected slot and durable save progress survive unchanged.
 
-### Named slots and saving
+### Campaigns, named slots, and saving
 
-The title screen provides five stable keyboard-selectable named save slots.
-Choose **New Game**, select an empty slot, enter a name, and confirm with
-**Enter**. Choose **Continue** to select any valid occupied slot. The slot
-panel also supports renaming and confirmed deletion with **Tab**, arrows,
+Choose **New Game** to open the keyboard-only Campaign Selector before named
+slot selection. The data-defined **Synthetic Shared-State Campaign** is the
+only playable entry; future-capacity Campaigns remain visible with a clear
+unavailable reason and do not navigate when activated. Select the synthetic
+Campaign, choose an empty slot, enter a name, and confirm with **Enter**.
+Choose **Continue** to select any valid occupied slot directly. The slot panel
+supports renaming and confirmed deletion with **Tab**, arrows,
 **Enter/Space**, and **Escape** for cancel; it never requires a mouse.
 
 When all five slots are occupied, New Game refuses to create a sixth slot and
 directs the player to continue or delete an existing slot. Corrupt, unsupported,
-or unreadable records appear as unavailable and remain on disk; deleting one
-explicitly is the only operation that removes it. Their neighbors remain
-independently continuable.
+unknown-Campaign, or unavailable-Campaign records appear as unavailable and
+remain on disk; deleting one explicitly is the only operation that removes
+it. Their neighbors remain independently continuable.
 
 Committed records use stable internal filenames
 `user://graybox_saves/slot_1.json` through `slot_5.json`; names are display
 metadata, never filenames. Each slot has its own temporary and previous
 recovery files. Safe scene arrivals and other approved boundaries autosave
 only to the currently selected slot. Continue validates the full selected
-record before applying run state or changing scenes, then returns to its
-validated Safe Resume Point.
+record and Campaign against the shared registry before applying run state or
+changing scenes, then returns to its validated Safe Resume Point.
+
+### Synthetic completion proof
+
+After returning to town from the arena, approach the yellow marker labeled
+**COMPLETE SYNTHETIC CAMPAIGN** and press **E**. Completion writes a durable
+campaign-complete Safe Resume Point, opens a stable completion summary, and
+stays idempotent if repeated. Completed named slots are identified on the
+Continue list; choosing one always returns to the stable summary rather than a
+partial dialogue, transition, or gameplay midpoint.
 
 ### Headless verification
 
@@ -121,7 +133,9 @@ Headless checks use the console executable; manual launch does not.
 
 The focused test runner covers five-slot isolation, create/rename/select/delete,
 sixth-slot refusal, corrupt and interrupted-write preservation, selected-slot
-autosave routing, safe Continue, keyboard title actions, save schema validation,
+autosave routing, Campaign registry and unavailable selection, New Game
+selector ordering, campaign-aware safe Continue, unknown-Campaign preservation,
+durable idempotent completion, keyboard title actions, save schema validation,
 exact 8-HP/1.5-second combat protection boundaries, local checkpoint overlays,
 innocent/demon rules, target cooldown and safe defeat, 30/60/90-second hint
 escalation, immediate hint requests, local-only puzzle reset, graybox scene
@@ -141,7 +155,8 @@ golden assets only; none are approved yet.
 
 This milestone intentionally does **not** include final art, external
 assets/dependencies, Jonah production scenes or story content, prototype
-resources or geometry, Campaign Selector content, legacy save migration or
-re-homing, completed-campaign replay, gamepad input, cloud saves, or broad
-campaign systems. The movement values are temporary playtest dials centralized
-in `scripts/graybox_config.gd`.
+resources or geometry, a second playable Campaign, legacy save migration or
+re-homing, reward inventory or protected-key capacity, gamepad input, cloud
+saves, or map/story scripting. The later E1-S04-B/C follow-up scope remains
+deferred rather than partially implemented here. The movement values are
+temporary playtest dials centralized in `scripts/graybox_config.gd`.

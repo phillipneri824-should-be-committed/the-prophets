@@ -1,10 +1,18 @@
 extends Control
 
+const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+
 @onready var new_button: Button = %NewButton
 @onready var continue_button: Button = %ContinueButton
 @onready var error_label: Label = %ErrorLabel
 @onready var save_label: Label = %SaveLabel
 @onready var main_menu: Control = %MainMenu
+@onready var campaign_panel: Control = %CampaignPanel
+@onready var campaign_list: ItemList = %CampaignList
+@onready var campaign_heading: Label = %CampaignHeading
+@onready var campaign_help: Label = %CampaignHelp
+@onready var campaign_choose_button: Button = %CampaignChooseButton
+@onready var campaign_cancel_button: Button = %CampaignCancelButton
 @onready var slot_panel: Control = %SlotPanel
 @onready var slot_list: ItemList = %SlotList
 @onready var slot_heading: Label = %SlotHeading
@@ -26,11 +34,15 @@ var _selected_slot_id: int = 0
 var _name_action: String = "create"
 var _rename_slot_id: int = 0
 var _confirmation_slot_id: int = 0
+var _selected_campaign_id: String = ""
+var _slot_from_campaign_selector: bool = false
 
 
 func _ready() -> void:
 	new_button.pressed.connect(_start_new)
 	continue_button.pressed.connect(_continue)
+	campaign_choose_button.pressed.connect(_confirm_campaign)
+	campaign_cancel_button.pressed.connect(_cancel_campaign_panel)
 	create_button.pressed.connect(_begin_create)
 	select_button.pressed.connect(_continue_selected_slot)
 	rename_button.pressed.connect(_begin_rename)
@@ -39,6 +51,7 @@ func _ready() -> void:
 	confirm_button.pressed.connect(_confirm_delete)
 	cancel_button.pressed.connect(_cancel_confirmation)
 	slot_list.item_selected.connect(_slot_selected)
+	campaign_list.item_selected.connect(_campaign_selected)
 	name_edit.text_submitted.connect(_name_submitted)
 	SaveService.error_reported.connect(_show_error)
 	SaveService.slots_changed.connect(_refresh_main)
@@ -55,6 +68,8 @@ func _input(event: InputEvent) -> void:
 	if key_event.keycode == KEY_ESCAPE:
 		if confirm_panel.visible:
 			_cancel_confirmation()
+		elif campaign_panel.visible:
+			_cancel_campaign_panel()
 		elif slot_panel.visible:
 			_cancel_slot_panel()
 		get_viewport().set_input_as_handled()
@@ -70,6 +85,20 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	var focused := get_viewport().gui_get_focus_owner()
+	if campaign_panel.visible and focused == campaign_list:
+		match key_event.keycode:
+			KEY_UP, KEY_LEFT:
+				_move_campaign_focus(-1)
+				get_viewport().set_input_as_handled()
+				return
+			KEY_DOWN, KEY_RIGHT:
+				_move_campaign_focus(1)
+				get_viewport().set_input_as_handled()
+				return
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_confirm_campaign()
+				get_viewport().set_input_as_handled()
+				return
 	if focused == name_edit:
 		if key_event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 			_name_submitted(name_edit.text)
@@ -107,11 +136,89 @@ func _refresh_main() -> void:
 
 
 func _start_new() -> void:
-	_open_slot_panel("new")
+	_open_campaign_panel()
 
 
 func _continue() -> void:
 	_open_slot_panel("continue")
+
+
+func _open_campaign_panel() -> void:
+	_selected_campaign_id = ""
+	_slot_from_campaign_selector = false
+	_panel_mode = ""
+	error_label.visible = false
+	main_menu.visible = false
+	slot_panel.visible = false
+	confirm_panel.visible = false
+	campaign_panel.visible = true
+	campaign_heading.text = "NEW GAME — CHOOSE A CAMPAIGN"
+	_refresh_campaign_panel()
+	if campaign_list.item_count > 0:
+		_select_campaign_item(0)
+		campaign_list.grab_focus()
+
+
+func _refresh_campaign_panel() -> void:
+	campaign_list.clear()
+	for campaign in CampaignRegistry.all_campaigns():
+		var text := "AVAILABLE  —  %s" % str(campaign.display_name)
+		if not bool(campaign.available):
+			text = "UNAVAILABLE  —  %s  —  %s" % [
+				str(campaign.display_name),
+				str(campaign.unavailable_reason),
+			]
+		var index := campaign_list.add_item(text)
+		campaign_list.set_item_metadata(index, campaign)
+		if not bool(campaign.available):
+			campaign_list.set_item_icon_modulate(index, Color(0.65, 0.65, 0.7))
+	_update_campaign_actions()
+
+
+func _campaign_selected(index: int) -> void:
+	if index < 0 or index >= campaign_list.item_count:
+		return
+	var campaign: Dictionary = campaign_list.get_item_metadata(index)
+	_selected_campaign_id = str(campaign.id)
+	_update_campaign_actions()
+
+
+func _select_campaign_item(index: int) -> void:
+	if index < 0 or index >= campaign_list.item_count:
+		return
+	campaign_list.select(index)
+	_campaign_selected(index)
+
+
+func _confirm_campaign() -> Dictionary:
+	if _selected_campaign_id.is_empty():
+		var selected := campaign_list.get_selected_items()
+		if not selected.is_empty():
+			_campaign_selected(selected[0])
+	var campaign := CampaignRegistry.get_campaign(_selected_campaign_id)
+	if campaign.is_empty() or not bool(campaign.available):
+		var reason := (
+			str(campaign.unavailable_reason)
+			if not campaign.is_empty()
+			else "Choose a campaign first."
+		)
+		_show_error(reason)
+		return {"ok": false, "error": reason}
+	_slot_from_campaign_selector = true
+	campaign_panel.visible = false
+	_open_slot_panel("new")
+	return {"ok": true, "error": ""}
+
+
+func _cancel_campaign_panel() -> void:
+	campaign_panel.visible = false
+	slot_panel.visible = false
+	main_menu.visible = true
+	_selected_campaign_id = ""
+	_panel_mode = ""
+	_slot_from_campaign_selector = false
+	_refresh_main()
+	new_button.grab_focus()
 
 
 func _open_slot_panel(mode: String) -> void:
@@ -122,6 +229,7 @@ func _open_slot_panel(mode: String) -> void:
 	_confirmation_slot_id = 0
 	error_label.visible = false
 	main_menu.visible = false
+	campaign_panel.visible = false
 	slot_panel.visible = true
 	confirm_panel.visible = false
 	slot_heading.text = "NEW GAME — CHOOSE AN EMPTY SLOT" if mode == "new" else "CONTINUE — CHOOSE A SLOT"
@@ -146,14 +254,18 @@ func _refresh_slot_panel() -> void:
 	for entry in entries:
 		var text := "SLOT %d  —  EMPTY" % int(entry.slot_id)
 		if entry.status == "valid":
-			text = "SLOT %d  —  %s  (%s)" % [
+			text = "SLOT %d  —  %s  [%s • %s%s]" % [
 				int(entry.slot_id),
 				str(entry.display_name),
+				str(entry.campaign_display_name),
 				str(entry.saved_scene).to_upper(),
+				" • COMPLETED" if bool(entry.campaign_completed) else "",
 			]
 		elif entry.status == "unavailable":
-			text = "SLOT %d  —  UNAVAILABLE  (%s)" % [
+			text = "SLOT %d  —  %s  [%s]  —  %s" % [
 				int(entry.slot_id),
+				str(entry.display_name),
+				str(entry.campaign_display_name),
 				str(entry.error),
 			]
 		var index := slot_list.add_item(text)
@@ -205,6 +317,11 @@ func _update_action_visibility() -> void:
 	slot_help.text = (
 		"Arrows choose. Enter/Space activates. Tab reaches actions. Escape cancels."
 	)
+	if _panel_mode == "new":
+		slot_help.text = (
+			"%s selected. " % CampaignRegistry.display_name(_selected_campaign_id)
+			+ slot_help.text
+		)
 	if _panel_mode == "new" and SaveService.first_available_slot_id() == 0:
 		slot_help.text += " Delete a slot before creating another."
 
@@ -228,17 +345,32 @@ func _create_named_slot() -> Dictionary:
 	var entry := _selected_entry()
 	if entry.is_empty() or entry.status != "empty":
 		return _operation_error("Choose an empty slot before creating a new game.")
+	var campaign_id := _selected_campaign_id
+	if campaign_id.is_empty():
+		campaign_id = CampaignRegistry.DEFAULT_CAMPAIGN_ID
+		_selected_campaign_id = campaign_id
+	if not CampaignRegistry.is_available(campaign_id):
+		return _operation_error("Choose an available campaign before creating a slot.")
 	var result := SaveService.create_slot(
 		_selected_slot_id,
 		name_edit.text,
-		RunState.new_run_save(_selected_slot_id, name_edit.text),
+		RunState.new_run_save(_selected_slot_id, name_edit.text, campaign_id),
 	)
 	if not result.ok:
 		_show_error(result.error)
 		name_edit.grab_focus()
 		return result
-	RunState.reset_new_run(_selected_slot_id, name_edit.text.strip_edges())
-	TransitionService.request("town", GrayboxConfig.SAFE_SPAWNS["town"], true)
+	RunState.reset_new_run(
+		_selected_slot_id,
+		name_edit.text.strip_edges(),
+		campaign_id,
+	)
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	TransitionService.request(
+		str(campaign.start_scene),
+		GrayboxConfig.SAFE_SPAWNS[str(campaign.start_scene)],
+		true,
+	)
 	return result
 
 
@@ -324,11 +456,18 @@ func _cancel_confirmation() -> void:
 
 
 func _cancel_slot_panel() -> void:
+	var previous_campaign_id := _selected_campaign_id
 	confirm_panel.visible = false
 	_confirmation_slot_id = 0
 	slot_panel.visible = false
+	if _panel_mode == "new" and _slot_from_campaign_selector:
+		_slot_from_campaign_selector = false
+		_open_campaign_panel()
+		_select_campaign_item(_campaign_index(previous_campaign_id))
+		return
 	main_menu.visible = true
 	_panel_mode = ""
+	_slot_from_campaign_selector = false
 	_selected_slot_id = 0
 	_refresh_main()
 	new_button.grab_focus()
@@ -397,6 +536,37 @@ func _activate_focused_control() -> void:
 			_begin_create()
 		elif entry.status != "empty":
 			_begin_delete()
+
+
+func _update_campaign_actions() -> void:
+	var campaign := CampaignRegistry.get_campaign(_selected_campaign_id)
+	campaign_choose_button.disabled = (
+		campaign.is_empty() or not bool(campaign.available)
+	)
+	campaign_help.text = (
+		(
+			str(campaign.unavailable_reason)
+			if not campaign.is_empty() and not bool(campaign.available)
+			else "Arrows choose. Enter/Space selects. Escape cancels."
+		)
+	)
+
+
+func _move_campaign_focus(direction: int) -> void:
+	if campaign_list.item_count == 0:
+		return
+	var current := campaign_list.get_selected_items()
+	var selected := current[0] if not current.is_empty() else 0
+	var next := wrapi(selected + direction, 0, campaign_list.item_count)
+	_select_campaign_item(next)
+
+
+func _campaign_index(campaign_id: String) -> int:
+	for index in range(campaign_list.item_count):
+		var campaign: Dictionary = campaign_list.get_item_metadata(index)
+		if str(campaign.id) == campaign_id:
+			return index
+	return 0
 
 
 func _set_underlying_slot_controls_enabled(value: bool) -> void:
