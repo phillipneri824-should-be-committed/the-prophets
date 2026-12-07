@@ -16,8 +16,17 @@ func _ready() -> void:
 	%TitleButton.pressed.connect(_return_to_title)
 	RunState.state_changed.connect(_refresh)
 	SaveService.error_reported.connect(_show_message)
-	SaveService.save_written.connect(func(_path: String): _show_message("Autosave committed at a safe boundary."))
+	SaveService.save_written.connect(_on_save_written)
 	_refresh()
+
+
+func _exit_tree() -> void:
+	if RunState.state_changed.is_connected(_refresh):
+		RunState.state_changed.disconnect(_refresh)
+	if SaveService.error_reported.is_connected(_show_message):
+		SaveService.error_reported.disconnect(_show_message)
+	if SaveService.save_written.is_connected(_on_save_written):
+		SaveService.save_written.disconnect(_on_save_written)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,10 +50,17 @@ func _refresh() -> void:
 	]
 
 
-func _show_message(text: String) -> void:
+func _show_message(text: String) -> bool:
+	if not is_inside_tree():
+		return false
 	message.text = text
 	message.visible = true
 	get_tree().create_timer(3.0).timeout.connect(func(): message.visible = false)
+	return true
+
+
+func _on_save_written(_path: String) -> void:
+	_show_message("Autosave committed at a safe boundary.")
 
 
 func _set_pause(value: bool) -> void:
