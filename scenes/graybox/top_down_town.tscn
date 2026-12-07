@@ -1,0 +1,139 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/target_actor.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/actors/transition_area.gd" id="4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
+size = Vector2(96, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
+size = Vector2(640, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_v"]
+size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(32, 64)
+
+[node name="TopDownTown" type="Node2D"]
+
+[node name="Ground" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.23, 0.29, 0.22, 1)
+
+[node name="Road" type="ColorRect" parent="."]
+offset_top = 224.0
+offset_right = 640.0
+offset_bottom = 288.0
+color = Color(0.38, 0.33, 0.25, 1)
+
+[node name="TileGuideA" type="ColorRect" parent="."]
+offset_left = 320.0
+offset_top = 224.0
+offset_right = 352.0
+offset_bottom = 256.0
+color = Color(0.45, 0.4, 0.3, 1)
+
+[node name="TileGuideB" type="ColorRect" parent="."]
+offset_left = 352.0
+offset_top = 256.0
+offset_right = 384.0
+offset_bottom = 288.0
+color = Color(0.45, 0.4, 0.3, 1)
+
+[node name="BuildingNorth" type="StaticBody2D" parent="."]
+position = Vector2(176, 112)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="BuildingNorth"]
+offset_left = -48.0
+offset_top = -64.0
+offset_right = 48.0
+color = Color(0.36, 0.36, 0.42, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="BuildingNorth"]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_building")
+
+[node name="BuildingSouth" type="StaticBody2D" parent="."]
+position = Vector2(400, 336)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="BuildingSouth"]
+offset_left = -48.0
+offset_top = -64.0
+offset_right = 48.0
+color = Color(0.31, 0.34, 0.4, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="BuildingSouth"]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_building")
+
+[node name="NorthBorder" type="StaticBody2D" parent="."]
+position = Vector2(320, 8)
+
+[node name="Collision" type="CollisionShape2D" parent="NorthBorder"]
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="SouthBorder" type="StaticBody2D" parent="."]
+position = Vector2(320, 352)
+
+[node name="Collision" type="CollisionShape2D" parent="SouthBorder"]
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="WestBorder" type="StaticBody2D" parent="."]
+position = Vector2(8, 180)
+
+[node name="Collision" type="CollisionShape2D" parent="WestBorder"]
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(96, 272)
+
+[node name="Innocent" parent="." instance=ExtResource("2")]
+position = Vector2(256, 256)
+target_kind = "innocent"
+starting_hp = 3
+
+[node name="ArenaGate" type="Area2D" parent="."]
+position = Vector2(592, 256)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4")
+target_scene = "arena"
+
+[node name="GateVisual" type="ColorRect" parent="ArenaGate"]
+offset_left = -16.0
+offset_top = -48.0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(0.72, 0.5, 0.2, 1)
+
+[node name="GateShape" type="CollisionShape2D" parent="ArenaGate"]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="GateLabel" type="Label" parent="ArenaGate"]
+offset_left = -70.0
+offset_top = -78.0
+offset_right = 10.0
+offset_bottom = -54.0
+text = "SIDE-SCROLL →"
+horizontal_alignment = 2
+
+[node name="Location" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 260.0
+offset_bottom = 86.0
+text = "TOP-DOWN TEST TOWN"
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+map_allowed = true
+
+[connection signal="body_entered" from="ArenaGate" to="ArenaGate" method="_on_body_entered"]
