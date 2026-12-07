@@ -7,6 +7,8 @@ const TEST_SCRIPTS := [
 	"res://tests/test_scene_smoke.gd",
 	"res://tests/test_transition_flow.gd",
 	"res://tests/test_save_service.gd",
+	"res://tests/test_save_slots.gd",
+	"res://tests/test_title_slots.gd",
 	"res://tests/test_project_contract.gd",
 ]
 

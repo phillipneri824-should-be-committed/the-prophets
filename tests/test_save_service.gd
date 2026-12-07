@@ -9,9 +9,9 @@ func test_continue_round_trip_reloads_safe_spawn() -> Dictionary:
 		"arena-checkpoint",
 		GrayboxConfig.SAFE_CHECKPOINTS["arena-checkpoint"],
 	)
-	var written := SaveService.write_safe(save)
+	var created := SaveService.create_slot(1, "Continue Test", save)
 	RunState.reset_new_run()
-	var continued := SaveService.continue_run()
+	var continued := SaveService.continue_run(1)
 	await _wait_for_transition()
 	var player: Node = Engine.get_main_loop().current_scene.get_node_or_null("Player")
 	var restored_safe_spawn: bool = (
@@ -23,10 +23,10 @@ func test_continue_round_trip_reloads_safe_spawn() -> Dictionary:
 	_remove_paths(paths)
 	SaveService.restore_default_paths()
 	return {
-		"ok": written.ok and continued.ok and restored_safe_spawn,
+		"ok": created.ok and continued.ok and restored_safe_spawn,
 		"message": (
 			"write, Continue, or safe-spawn restoration failed"
-			if not (written.ok and continued.ok and restored_safe_spawn)
+			if not (created.ok and continued.ok and restored_safe_spawn)
 			else ""
 		),
 	}

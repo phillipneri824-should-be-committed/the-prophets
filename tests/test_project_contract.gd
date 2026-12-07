@@ -118,8 +118,8 @@ func test_title_keyboard_navigation_skips_disabled_continue_and_activates() -> D
 	Engine.get_main_loop().root.add_child(title)
 	await Engine.get_main_loop().process_frame
 
-	var new_button: Button = title.get_node("NewButton")
-	var continue_button: Button = title.get_node("ContinueButton")
+	var new_button: Button = title.get_node("MainMenu/NewButton")
+	var continue_button: Button = title.get_node("MainMenu/ContinueButton")
 	var activations := {"new": 0, "continue": 0}
 	new_button.pressed.disconnect(title._start_new)
 	continue_button.pressed.disconnect(title._continue)
