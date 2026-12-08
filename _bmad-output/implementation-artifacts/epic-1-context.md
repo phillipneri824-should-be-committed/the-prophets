@@ -28,6 +28,8 @@ Prove a clean, playable 32px foundation before producing Campaign content: estab
 - Unreadable, corrupt, or migratable saves must use a child-readable recovery path while preserving every other slot. Legacy schema/world-layout fixtures must migrate or re-home safely without prototype coordinates. Continuing a completed slot must offer final replay or Campaign selection, not reopen a partial finale.
 - Use a synthetic Campaign to prove that select/start/save/resume/complete flows, controls, Active Gate behavior, and the common save model do not require Campaign-specific rewrites. Show future Campaign capacity without making unimplemented prophets selectable.
 - Protected key-item capacity must prevent a full optional-reward bag from blocking required progress. Trophies/cosmetics remain outside usable-item capacity and ordinary optional rewards must never be required.
+- Cold launch must remain under 10 seconds and ordinary Site, Chapter, or map returns under 2 seconds.
+- The map must show useful whole-map guidance while paused, but it cannot open when doing so would break dialogue, menus, interaction, or active adventure state.
 
 ## Technical Decisions
 
@@ -37,6 +39,8 @@ Prove a clean, playable 32px foundation before producing Campaign content: estab
 - Keep one documented world-unit, viewport/scaling, pixel-snap/filtering, and camera policy across art, collision, movement, interaction, and scene tooling. Establish bottom-center/feet actor anchors, smaller feet/body collision where useful, shared animation contact points, and explicit exceptions.
 - Keep actor definitions and animation contracts usable in both top-down and side-scroll contexts while preserving separate visual, physical, and interaction metadata.
 - Treat movement and combat values as vertical-slice tuning targets: roughly 3.2 tiles/s movement, 0.08s direction response, a 3-tile/0.65s side-scroll jump, 6-frame coyote time, 8-frame jump buffer, and a 0.20s/0.18s/0.22s attack cadence with 1.5-tile reach. Do not copy prototype 16px-era values.
+- Viewport dimensions, integer scaling policy, world-unit conversion, camera behavior, and snapping/filtering remain architecture-owned decisions not resolved by the supplied planning artifacts. Verify the preferred GL Compatibility baseline; establish one coherent scale policy before broad production.
+- The 32px Production Package is still pending; broad asset production is blocked on approved anchors, pivots, bounds, transition families, palette/silhouette locks, provenance, generation metadata, and mutation rules.
 
 ## UX & Interaction Patterns
 

@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const ItemRegistry = preload("res://scripts/data/item_registry.gd")
+
 @export var map_allowed := true
 
 @onready var pause_panel: Panel = %PausePanel
@@ -83,13 +85,24 @@ func _refresh() -> void:
 		if protection > 0.0
 		else "PROTECTION READY"
 	)
-	diagnostics.text = "SCENE %s   HP %d/%d   %s\nCHECKPOINT %s" % [
+	var inventory: Dictionary = RunState.durable.get("inventory", {})
+	var optional_items: Array = inventory.get("optional_items", [])
+	var protected_keys: Array = inventory.get("protected_key_items", [])
+	var rewards: Array = RunState.durable.get("rewards", [])
+	diagnostics.text = (
+		"SCENE %s   HP %d/%d   %s\nCHECKPOINT %s   OPTIONAL %d/%d   KEYS %d   TROPHIES %d"
+		% [
 		RunState.current_scene_id.to_upper(),
 		hp,
 		GrayboxConfig.STARTING_HP,
 		protection_text,
 		RunState.durable.get("checkpoint_id", "none"),
+		optional_items.size(),
+		ItemRegistry.OPTIONAL_CAPACITY,
+		protected_keys.size(),
+		rewards.size(),
 	]
+	)
 
 
 func _show_message(text: String) -> bool:

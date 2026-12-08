@@ -194,6 +194,8 @@ func complete_campaign() -> Dictionary:
 				"durable": completion.previous_durable,
 				"scene_id": completion.previous_scene_id,
 				"spawn": completion.previous_spawn,
+				"safe_resume_position": completion.previous_safe_resume_position,
+				"checkpoint_transient": completion.previous_checkpoint_transient,
 			})
 			return written
 		slots_changed.emit()
@@ -203,6 +205,26 @@ func complete_campaign() -> Dictionary:
 		false,
 	)
 	return completion
+
+
+func acquire_item(item_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.acquire_item(item_id))
+
+
+func grant_reward(reward_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.grant_reward(reward_id))
+
+
+func record_story_flag(flag_id: String, value: bool = true) -> Dictionary:
+	return _commit_durable_mutation(
+		RunState.record_story_flag(flag_id, value)
+	)
+
+
+func remember_reply(reply_id: String, choice_id: String) -> Dictionary:
+	return _commit_durable_mutation(
+		RunState.remember_reply(reply_id, choice_id)
+	)
 
 
 func write_safe(data: Dictionary) -> Dictionary:
@@ -522,6 +544,18 @@ func _commit_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionar
 	_remove_if_present(temp_path)
 	save_written.emit(save_path)
 	return {"ok": true, "error": ""}
+
+
+func _commit_durable_mutation(mutation: Dictionary) -> Dictionary:
+	if not bool(mutation.get("ok", false)):
+		return _report(str(mutation.get("error", "Durable state change was refused.")))
+	if not bool(mutation.get("changed", false)):
+		return mutation
+	var written := write_safe(mutation.save)
+	if not written.ok:
+		RunState.rollback_durable(mutation.previous_durable)
+		return written
+	return mutation
 
 
 func _slot_entry(slot_id: int) -> Dictionary:

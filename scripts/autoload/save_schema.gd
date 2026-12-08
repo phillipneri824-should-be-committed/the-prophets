@@ -2,6 +2,7 @@ class_name SaveSchema
 extends RefCounted
 
 const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 
 const SCHEMA_VERSION := 3
 const LEGACY_SCHEMA_VERSION := 2
@@ -141,6 +142,10 @@ static func validate_save(data: Variant) -> Dictionary:
 	):
 		return _failure("Save scene and spawn do not match its registered checkpoint.")
 	var normalized_durable := durable_data.duplicate(true)
+	var durable_result := _validate_durable_state(normalized_durable)
+	if not durable_result.ok:
+		return durable_result
+	normalized_durable = durable_result.durable
 	if normalized_durable.has("campaign_completed"):
 		if not normalized_durable.campaign_completed is bool:
 			return _failure("Save campaign-completion state is invalid.")
@@ -165,6 +170,12 @@ static func validate_save(data: Variant) -> Dictionary:
 	var completed: bool = bool(normalized_durable.campaign_completed)
 	if completed != (scene_id == str(campaign.completion_scene)):
 		return _failure("Save campaign-completion scene state is inconsistent.")
+	var arena_arrived: Variant = normalized_durable.get("arena_arrived", false)
+	if completed and (
+		not arena_arrived is bool
+		or not bool(arena_arrived)
+	):
+		return _failure("Completed Campaign save is missing its arena prerequisite.")
 
 	return {
 		"ok": true,
@@ -221,6 +232,14 @@ static func resolve_save(data: Variant) -> Dictionary:
 	durable["checkpoint_id"] = checkpoint_id
 	durable["checkpoint_scene"] = scene_id
 	durable["checkpoint_position"] = [spawn.x, spawn.y]
+	var legacy_arena_arrived: Variant = durable.get("arena_arrived")
+	if (
+		checkpoint_id == "campaign-complete"
+		and durable.get("campaign_completed") == true
+		and (legacy_arena_arrived == null or legacy_arena_arrived is bool)
+	):
+		# Legacy completion already required the arena visit.
+		durable["arena_arrived"] = true
 	migrated["durable"] = durable
 	var validated := validate_save(migrated)
 	if not validated.ok:
@@ -279,6 +298,84 @@ static func _registered_checkpoint(
 	):
 		return _failure("Save checkpoint does not match its registered safe point.")
 	return {"ok": true, "error": ""}
+
+
+static func _validate_durable_state(value: Dictionary) -> Dictionary:
+	var durable := value.duplicate(true)
+	var inventory_value: Variant = durable.get("inventory", {})
+	if not inventory_value is Dictionary:
+		return _failure("Save durable inventory is invalid.")
+	var inventory: Dictionary = (inventory_value as Dictionary).duplicate(true)
+	var optional_value: Variant = inventory.get("optional_items", [])
+	if not optional_value is Array:
+		return _failure("Save optional inventory is invalid.")
+	var optional_items: Array = optional_value
+	if optional_items.size() > ItemRegistry.OPTIONAL_CAPACITY:
+		return _failure("Save optional inventory exceeds protected capacity.")
+	var optional_seen: Array[String] = []
+	for raw_item_id in optional_items:
+		if not raw_item_id is String:
+			return _failure("Save optional inventory identity is invalid.")
+		var item_id: String = raw_item_id
+		if optional_seen.has(item_id) or not ItemRegistry.has_kind(item_id, "optional_item"):
+			return _failure("Save optional inventory contains an invalid or duplicate item.")
+		optional_seen.append(item_id)
+
+	var protected_value: Variant = inventory.get("protected_key_items", [])
+	if not protected_value is Array:
+		return _failure("Save protected key inventory is invalid.")
+	var protected_items: Array = protected_value
+	var protected_seen: Array[String] = []
+	for raw_key_id in protected_items:
+		if not raw_key_id is String:
+			return _failure("Save protected key identity is invalid.")
+		var key_id: String = raw_key_id
+		if protected_seen.has(key_id) or not ItemRegistry.has_kind(key_id, "required_key"):
+			return _failure("Save protected keys contain an invalid or duplicate item.")
+		protected_seen.append(key_id)
+
+	var rewards_value: Variant = durable.get("rewards", [])
+	if not rewards_value is Array:
+		return _failure("Save durable rewards are invalid.")
+	var rewards: Array = rewards_value
+	var reward_seen: Array[String] = []
+	for raw_reward_id in rewards:
+		if not raw_reward_id is String:
+			return _failure("Save durable reward identity is invalid.")
+		var reward_id: String = raw_reward_id
+		if reward_seen.has(reward_id) or not ItemRegistry.has_kind(reward_id, "trophy"):
+			return _failure("Save durable rewards contain an invalid or duplicate reward.")
+		reward_seen.append(reward_id)
+
+	var flags_value: Variant = durable.get("story_flags", {})
+	if not flags_value is Dictionary:
+		return _failure("Save story flags are invalid.")
+	var flags: Dictionary = flags_value
+	for flag_id in flags:
+		if str(flag_id).strip_edges().is_empty() or not flags[flag_id] is bool:
+			return _failure("Save story flag is invalid.")
+
+	var replies_value: Variant = durable.get("reply_memory", {})
+	if not replies_value is Dictionary:
+		return _failure("Save Reply Memory is invalid.")
+	var replies: Dictionary = replies_value
+	for reply_id in replies:
+		if (
+			str(reply_id).strip_edges().is_empty()
+			or not replies[reply_id] is String
+			or str(replies[reply_id]).strip_edges().is_empty()
+		):
+			return _failure("Save Reply Memory entry is invalid.")
+	if durable.has("arena_arrived") and not durable.arena_arrived is bool:
+		return _failure("Save arena-arrival state is invalid.")
+
+	inventory["optional_items"] = optional_seen
+	inventory["protected_key_items"] = protected_seen
+	durable["inventory"] = inventory
+	durable["rewards"] = reward_seen
+	durable["story_flags"] = flags.duplicate(true)
+	durable["reply_memory"] = replies.duplicate(true)
+	return {"ok": true, "error": "", "durable": durable}
 
 
 static func _failure(message: String) -> Dictionary:

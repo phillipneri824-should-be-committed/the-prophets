@@ -73,6 +73,13 @@ Walk east in the top-down town to enter the arena. The player starts with
 **1.5 seconds** of post-hit protection. The HUD shows current HP and the
 remaining protection time.
 
+The top-down town also proves durable shared state without making optional
+content necessary. Two blue optional tokens fill a finite two-item bag and a
+purple optional trophy is stored as a durable reward. The yellow required
+gate key uses separate protected capacity, so a full optional bag cannot block
+it. All three categories, plus story flags and Reply Memory, autosave only to
+the selected named slot.
+
 In the arena, stand near each of the three numbered relays and press **E** to
 activate it. With no new puzzle progress, contextual, directional, and
 explicit hints become available at 30, 60, and 90 seconds. Press **H** at any
@@ -86,7 +93,8 @@ purple demon, and jump the marked gap to reach the town return gate. The
 innocent only reacts and cannot be damaged. The demon shows readable HP and
 defeats safely at zero. Falling into the gap eventually reaches zero HP and
 reloads the checkpoint's local player, demon, and puzzle snapshot immediately;
-the selected slot and durable save progress survive unchanged.
+the selected slot, inventory, keys, rewards, flags, replies, and durable save
+progress survive unchanged.
 
 ### Campaigns, named slots, and saving
 
@@ -139,12 +147,14 @@ or transient-only state.
 
 ### Synthetic completion proof
 
-After returning to town from the arena, approach the yellow marker labeled
-**COMPLETE SYNTHETIC CAMPAIGN** and press **E**. Completion writes a durable
-campaign-complete Safe Resume Point, opens a stable completion summary, and
-stays idempotent if repeated. Completed named slots are identified on the
-Continue list; choosing one always returns to the stable summary rather than a
-partial dialogue, transition, or gameplay midpoint.
+After returning to town from the arena, interact with the required-key fixture
+and then the marker labeled **COMPLETE (REQUIRES KEY)**. Pressing **E** is a
+no-reward baseline path: optional tokens and the trophy may all remain
+unearned. Completion writes a durable campaign-complete Safe Resume Point,
+opens a stable completion summary, and stays idempotent if repeated. Completed
+named slots are identified on the Continue list; choosing one always returns
+to the stable summary rather than a partial dialogue, transition, or gameplay
+midpoint.
 
 ### Headless verification
 
@@ -166,8 +176,9 @@ unknown-Campaign preservation, durable idempotent completion, keyboard title
 actions, save validation, exact 8-HP/1.5-second combat protection boundaries,
 local checkpoint overlays, innocent/demon rules, target cooldown and safe
 defeat, 30/60/90-second hint escalation, immediate hint requests, local-only
-puzzle reset, graybox scene loading, display contracts, movement input parity,
-and arena guidance.
+puzzle reset, protected-key capacity, durable reward/flag/Reply Memory round
+trips, failed-write rollback, no-reward completion, graybox scene loading,
+display contracts, movement input parity, and arena guidance.
 
 ## First implementation gate
 
@@ -183,9 +194,9 @@ golden assets only; none are approved yet.
 
 This milestone intentionally does **not** include final art, external
 assets/dependencies, Jonah production scenes or story content, prototype
-resources or geometry, a second playable Campaign, inventory or protected-key
-capacity, visual-art generation, Jonah production/story content, cloud saves,
-whole-map fast travel, or map/story scripting. The movement values are
+resources or geometry, a second playable Campaign, gamepad input, Jonah
+production/story content, cloud saves, whole-map fast travel, or map/story
+scripting. The movement values are
 temporary playtest dials centralized in `scripts/graybox_config.gd`. The
 documented legacy-save path is limited to the approved identifier-safe E1-S04-B
 fixture and does not claim support for unrelated historical coordinate or

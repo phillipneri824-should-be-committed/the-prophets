@@ -46,6 +46,10 @@ func test_supported_legacy_save_rehomes_by_identifier_atomically() -> Dictionary
 			or int(migrated.get("world_layout_version", -1)) != SaveSchema.WORLD_LAYOUT_VERSION
 			or inspected.scene_id != str(anchor.scene)
 			or not (inspected.spawn_position as Vector2).is_equal_approx(anchor.spawn)
+			or (
+				str(anchor.id) == "campaign-complete"
+				and not bool(inspected.get("durable", {}).get("arena_arrived", false))
+			)
 		):
 			failures.append("legacy anchor %s did not migrate safely" % str(anchor.id))
 	var healthy_after := FileAccess.get_file_as_string(paths["2"])

@@ -3,7 +3,7 @@ extends CharacterBody2D
 const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_state.gd")
 
 @onready var attack_area: Area2D = $AttackArea
-@onready var visual: ColorRect = $Visual
+@onready var visual: Sprite2D = $Visual
 
 var facing := 1.0
 var _attack_timer := 0.0
