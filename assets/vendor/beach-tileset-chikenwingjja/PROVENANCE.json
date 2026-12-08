@@ -1,0 +1,22 @@
+{
+  "slug": "beach-tileset-chikenwingjja",
+  "title": "Beach tileset",
+  "creator": "chikenwingjja",
+  "license": "CC0",
+  "source": "https://opengameart.org/content/beach-tileset",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:49.708125+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/beach_tiles_1.png",
+      "path": "files/beach_tiles_1.png",
+      "bytes": 9658,
+      "sha256": "a62b1e63f432500a34c3c3bd023c9a979c2ceeef602e5f3bee5e5ed7a136abce",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

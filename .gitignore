@@ -8,3 +8,8 @@ __pycache__/
 # Godot generated state.
 .godot/
 *.import
+
+# Large vendor investigation packs (keep index/provenance only in git).
+/assets/vendor/*/files/
+/assets/vendor/*/source_page.html
+/assets/vendor/*/downloads/

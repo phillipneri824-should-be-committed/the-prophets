@@ -1,0 +1,22 @@
+{
+  "slug": "lost-garden-32x32-resized",
+  "title": "Lost Garden Zelda-style tiles resized to 32x32",
+  "creator": "Daniel Cook / Jetrel / zabin",
+  "license": "CC-BY 3.0",
+  "source": "https://opengameart.org/content/2d-lost-garden-zelda-style-tiles-resized-to-32x32-with-additions",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:52.672346+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/mountain_landscape_23.png",
+      "path": "files/mountain_landscape_23.png",
+      "bytes": 515630,
+      "sha256": "57675628e230acb0bb57d734cf0cd9c2495297a14a234fe29022c47602cf8863",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

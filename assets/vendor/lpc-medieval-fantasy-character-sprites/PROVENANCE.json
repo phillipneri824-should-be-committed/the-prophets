@@ -1,0 +1,29 @@
+{
+  "slug": "lpc-medieval-fantasy-character-sprites",
+  "title": "[LPC] Medieval fantasy character sprites",
+  "creator": "wulax et al.",
+  "license": "CC-BY-SA 3.0 / GPL / OGA-BY",
+  "source": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:03:00.636538+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/lpc_entry.zip",
+      "path": "files/lpc_entry.zip",
+      "bytes": 3227927,
+      "sha256": "709896aa94fd9f190934901065f0e8f0bf74ca8a258b4160d1bff9af803a1db9",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/expansion_pack-0.04.zip",
+      "path": "files/expansion_pack-0.04.zip",
+      "bytes": 1119984,
+      "sha256": "d36aae0085ecc1ca467a0957bc12fd9b3f1e147836d7ecf623685aae6df7d77c",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

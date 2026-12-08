@@ -1,0 +1,23 @@
+{
+  "slug": "blackhole42-32x32-character-animations",
+  "title": "32x32 Top-Down Character Animations",
+  "creator": "BlackHole42",
+  "license": "itch commercial OK; no asset redistrib",
+  "source": "https://blackhole42.itch.io/32x32-character-animations",
+  "kind": "itch",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:10:50.330780+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/3809877/14660894",
+      "upload_id": "14660894",
+      "path": "files/Animations.zip",
+      "bytes": 38045,
+      "sha256": "1f531d8da80b10f24868fc0adee3ace58160049f1156f90f752b2077840cf5b7"
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art",
+  "download_page": "https://blackhole42.itch.io/32x32-character-animations/download/eyJpZCI6MzgwOTg3NywiZXhwaXJlcyI6MTc5NjY5NTg1N30%3D.igrknTJ%2BiQy7nUScpE7KAeDFPZg%3D"
+}

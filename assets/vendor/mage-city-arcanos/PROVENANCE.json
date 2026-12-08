@@ -1,0 +1,22 @@
+{
+  "slug": "mage-city-arcanos",
+  "title": "Mage City Arcanos",
+  "creator": "hyptosis",
+  "license": "CC0 (per OGA upload)",
+  "source": "https://opengameart.org/content/mage-city-arcanos",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:54.954534+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/magecity_1.png",
+      "path": "files/magecity_1.png",
+      "bytes": 166930,
+      "sha256": "4190a879c1df16fffacf8386f61f95581fa4a4e2c1902de4d7d4e4769b21e629",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

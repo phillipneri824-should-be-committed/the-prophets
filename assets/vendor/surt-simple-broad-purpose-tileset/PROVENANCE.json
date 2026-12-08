@@ -1,0 +1,22 @@
+{
+  "slug": "surt-simple-broad-purpose-tileset",
+  "title": "Simple broad-purpose tileset",
+  "creator": "Surt",
+  "license": "CC0",
+  "source": "https://opengameart.org/content/simple-broad-purpose-tileset",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:03:02.725865+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/simples_pimples.png",
+      "path": "files/simples_pimples.png",
+      "bytes": 60485,
+      "sha256": "dda8d0e40d3be84b333e19e61e0db520643938dda1147bb11e2d9c48db577600",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "tiny-skelly-rpg-enemies-rework",
+  "title": "Tiny Skelly RPG enemies rework",
+  "creator": "AntumDeluge (from Redshrike)",
+  "license": "CC-BY 3.0 / OGA-BY 3.0",
+  "source": "https://opengameart.org/content/tiny-skelly-rpg-enemies-rework",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:36.954174+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/tiny_skelly-1.1.zip",
+      "path": "files/tiny_skelly-1.1.zip",
+      "bytes": 30860,
+      "sha256": "751abb86edecf30e3faf762e71bce2639a15a18081d9bc9747fa3b7d81fe4338",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

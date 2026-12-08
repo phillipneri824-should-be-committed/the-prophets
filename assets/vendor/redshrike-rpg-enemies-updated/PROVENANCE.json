@@ -1,0 +1,22 @@
+{
+  "slug": "redshrike-rpg-enemies-updated",
+  "title": "16x16 / 16x24 / 32x32 RPG enemies (updated)",
+  "creator": "Stephen Challener (Redshrike)",
+  "license": "CC-BY 3.0 / OGA-BY 3.0",
+  "source": "https://opengameart.org/content/16x16-16x24-32x32-rpg-enemies-updated",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:36.610721+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/rpgcritter%20update%20formatted%20transparent.png",
+      "path": "files/rpgcritter update formatted transparent.png",
+      "bytes": 16759,
+      "sha256": "2b7033f39cc7b6904bba3d8b9a7beeb6814d6c6c304f987ecde1d1ef4ea8c7fb",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

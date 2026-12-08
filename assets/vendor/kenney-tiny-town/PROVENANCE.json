@@ -1,0 +1,22 @@
+{
+  "slug": "kenney-tiny-town",
+  "title": "Kenney Tiny Town",
+  "creator": "Kenney",
+  "license": "CC0",
+  "source": "https://kenney.nl/assets/tiny-town",
+  "kind": "kenney",
+  "notes": "16x16 scaffolding",
+  "downloaded_at": "2026-12-08T02:03:51.930516+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://kenney.nl/download/6173736574732f74696e792d746f776e/10837c44395e80a11bcb7f213318a1a23409ea5f0fa771d82564012d0e0688d2",
+      "path": "files/kenney-tiny-town.zip",
+      "bytes": 182243,
+      "sha256": "9768692dccff1d706408a5aedd6ca4f6cd1409506cbc84cb2f862919764be977",
+      "cached": false
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

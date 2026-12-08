@@ -1,0 +1,23 @@
+{
+  "slug": "kettoman-farmer-base-32x32",
+  "title": "Kettoman Farmer Base Pack 32x32",
+  "creator": "Kettoman",
+  "license": "itch commercial OK; credit appreciated",
+  "source": "https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations",
+  "kind": "itch",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:07:03.720530+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/4012624/15439509",
+      "upload_id": "15439509",
+      "path": "files/Pack.zip",
+      "bytes": 16931,
+      "sha256": "6f2b613c22a6f29534aa0542ab0109dccb13d4606500044afc578b696c0e10b3"
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art",
+  "download_page": "https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations/download/eyJpZCI6NDAxMjYyNCwiZXhwaXJlcyI6MTc5NjY5NTYzMX0%3D.%2Bs01PPWscpDUGkKXwH%2FSQfb6MWs%3D"
+}
