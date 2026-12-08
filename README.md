@@ -63,18 +63,64 @@ pixel-snapped 2D transforms.
 - **E:** interact
 - **Z / F:** attack (the innocent only reacts; only the demon takes damage)
 - **Space:** jump in the side-scroll arena
+- **H:** request a penalty-free puzzle hint immediately
+- **R:** reset only the current local puzzle
 - **Escape:** pause/resume
 - **M:** show/close the town map (no fast travel)
 
-Walk east in the top-down town to enter the arena. Cross the arena checkpoint,
-attack the purple demon, and jump the marked gap to reach the town return
-gate. Falling into the gap eventually reaches zero HP and reloads the last
-checkpoint with full HP and fresh transient challenge state.
+Walk east in the top-down town to enter the arena. The player starts with
+**8 HP**; each accepted harmful hit removes exactly 1 HP, followed by exactly
+**1.5 seconds** of post-hit protection. The HUD shows current HP and the
+remaining protection time.
 
-New game and safe scene arrivals write one autosave slot at
-`user://graybox_autosave.json`. Continue accepts only the current schema,
-playable scene, and finite in-bounds spawn. Malformed saves remain untouched
-and report a friendly title-screen error.
+In the arena, stand near each of the three numbered relays and press **E** to
+activate it. With no new puzzle progress, contextual, directional, and
+explicit hints become available at 30, 60, and 90 seconds. Press **H** at any
+time for the currently allowed hint without a moral, score, save, or progress
+penalty. Press **R** to restart only the local relay arrangement; this never
+changes the selected slot, checkpoint, HP, demon state, or durable run
+progress.
+
+Cross the green arena checkpoint after solving the relay circuit, attack the
+purple demon, and jump the marked gap to reach the town return gate. The
+innocent only reacts and cannot be damaged. The demon shows readable HP and
+defeats safely at zero. Falling into the gap eventually reaches zero HP and
+reloads the checkpoint's local player, demon, and puzzle snapshot immediately;
+the selected slot and durable save progress survive unchanged.
+
+### Campaigns, named slots, and saving
+
+Choose **New Game** to open the keyboard-only Campaign Selector before named
+slot selection. The data-defined **Synthetic Shared-State Campaign** is the
+only playable entry; future-capacity Campaigns remain visible with a clear
+unavailable reason and do not navigate when activated. Select the synthetic
+Campaign, choose an empty slot, enter a name, and confirm with **Enter**.
+Choose **Continue** to select any valid occupied slot directly. The slot panel
+supports renaming and confirmed deletion with **Tab**, arrows,
+**Enter/Space**, and **Escape** for cancel; it never requires a mouse.
+
+When all five slots are occupied, New Game refuses to create a sixth slot and
+directs the player to continue or delete an existing slot. Corrupt, unsupported,
+unknown-Campaign, or unavailable-Campaign records appear as unavailable and
+remain on disk; deleting one explicitly is the only operation that removes
+it. Their neighbors remain independently continuable.
+
+Committed records use stable internal filenames
+`user://graybox_saves/slot_1.json` through `slot_5.json`; names are display
+metadata, never filenames. Each slot has its own temporary and previous
+recovery files. Safe scene arrivals and other approved boundaries autosave
+only to the currently selected slot. Continue validates the full selected
+record and Campaign against the shared registry before applying run state or
+changing scenes, then returns to its validated Safe Resume Point.
+
+### Synthetic completion proof
+
+After returning to town from the arena, approach the yellow marker labeled
+**COMPLETE SYNTHETIC CAMPAIGN** and press **E**. Completion writes a durable
+campaign-complete Safe Resume Point, opens a stable completion summary, and
+stays idempotent if repeated. Completed named slots are identified on the
+Continue list; choosing one always returns to the stable summary rather than a
+partial dialogue, transition, or gameplay midpoint.
 
 ### Headless verification
 
@@ -85,10 +131,15 @@ and report a friendly title-screen error.
 
 Headless checks use the console executable; manual launch does not.
 
-The focused test runner covers save schema validation, corrupt-file
-preservation, checkpoint durability, innocent/demon rules, target cooldown,
-graybox scene loading, display contracts, movement input parity, title keyboard
-navigation, and arena guidance.
+The focused test runner covers five-slot isolation, create/rename/select/delete,
+sixth-slot refusal, corrupt and interrupted-write preservation, selected-slot
+autosave routing, Campaign registry and unavailable selection, New Game
+selector ordering, campaign-aware safe Continue, unknown-Campaign preservation,
+durable idempotent completion, keyboard title actions, save schema validation,
+exact 8-HP/1.5-second combat protection boundaries, local checkpoint overlays,
+innocent/demon rules, target cooldown and safe defeat, 30/60/90-second hint
+escalation, immediate hint requests, local-only puzzle reset, graybox scene
+loading, display contracts, movement input parity, and arena guidance.
 
 ## First implementation gate
 
@@ -103,7 +154,9 @@ golden assets only; none are approved yet.
 ## Graybox milestone boundary
 
 This milestone intentionally does **not** include final art, external
-assets/dependencies, Jonah scenes or story content, prototype resources or
-geometry, named save slots, save migration, gamepad input, or broad campaign
-systems. The movement values are temporary playtest dials centralized in
-`scripts/graybox_config.gd`.
+assets/dependencies, Jonah production scenes or story content, prototype
+resources or geometry, a second playable Campaign, legacy save migration or
+re-homing, reward inventory or protected-key capacity, gamepad input, cloud
+saves, or map/story scripting. The later E1-S04-B/C follow-up scope remains
+deferred rather than partially implemented here. The movement values are
+temporary playtest dials centralized in `scripts/graybox_config.gd`.

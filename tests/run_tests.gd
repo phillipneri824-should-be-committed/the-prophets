@@ -7,7 +7,14 @@ const TEST_SCRIPTS := [
 	"res://tests/test_scene_smoke.gd",
 	"res://tests/test_transition_flow.gd",
 	"res://tests/test_save_service.gd",
+	"res://tests/test_save_slots.gd",
+	"res://tests/test_title_slots.gd",
 	"res://tests/test_project_contract.gd",
+	"res://tests/test_player_combat_state.gd",
+	"res://tests/test_puzzle_state.gd",
+	"res://tests/test_combat_puzzle_flow.gd",
+	"res://tests/test_campaign_registry.gd",
+	"res://tests/test_campaign_flow.gd",
 ]
 
 var _failures: int = 0

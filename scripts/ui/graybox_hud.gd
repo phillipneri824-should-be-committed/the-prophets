@@ -6,6 +6,8 @@ extends CanvasLayer
 @onready var map_panel: Panel = %MapPanel
 @onready var diagnostics: Label = %Diagnostics
 @onready var message: Label = %Message
+@onready var hint_button: Button = %HintButton
+@onready var reset_puzzle_button: Button = %ResetPuzzleButton
 
 
 func _ready() -> void:
@@ -14,9 +16,12 @@ func _ready() -> void:
 	map_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
 	%TitleButton.pressed.connect(_return_to_title)
+	hint_button.pressed.connect(_request_hint)
+	reset_puzzle_button.pressed.connect(_reset_puzzle)
 	RunState.state_changed.connect(_refresh)
 	SaveService.error_reported.connect(_show_message)
 	SaveService.save_written.connect(_on_save_written)
+	call_deferred("_connect_puzzle_feedback")
 	_refresh()
 
 
@@ -39,13 +44,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("map") and map_allowed:
 		_set_map(not map_panel.visible)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("hint") and not pause_panel.visible:
+		_request_hint()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("puzzle_reset") and not pause_panel.visible:
+		_reset_puzzle()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	_refresh()
 
 
 func _refresh() -> void:
 	var hp: int = int(RunState.transient.get("player_hp", GrayboxConfig.STARTING_HP))
-	diagnostics.text = "SCENE %s   HP %d   CHECKPOINT %s" % [
+	var protection := float(RunState.transient.get("protection_remaining", 0.0))
+	var protection_text := (
+		"PROTECTED %.1fs" % protection
+		if protection > 0.0
+		else "PROTECTION READY"
+	)
+	diagnostics.text = "SCENE %s   HP %d/%d   %s\nCHECKPOINT %s" % [
 		RunState.current_scene_id.to_upper(),
 		hp,
+		GrayboxConfig.STARTING_HP,
+		protection_text,
 		RunState.durable.get("checkpoint_id", "none"),
 	]
 
@@ -80,3 +103,37 @@ func _set_map(value: bool) -> void:
 func _return_to_title() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")
+
+
+func _connect_puzzle_feedback() -> void:
+	var current_scene := get_tree().current_scene
+	if current_scene == null:
+		return
+	var puzzle := current_scene.get_node_or_null("LocalPuzzle")
+	if puzzle == null:
+		hint_button.visible = false
+		reset_puzzle_button.visible = false
+		return
+	puzzle.feedback_requested.connect(_show_message)
+
+
+func _request_hint() -> void:
+	if get_tree().paused or pause_panel.visible or map_panel.visible:
+		return
+	var current_scene := get_tree().current_scene
+	if current_scene == null:
+		return
+	var puzzle := current_scene.get_node_or_null("LocalPuzzle")
+	if puzzle != null:
+		puzzle.request_hint()
+
+
+func _reset_puzzle() -> void:
+	if get_tree().paused or pause_panel.visible or map_panel.visible:
+		return
+	var current_scene := get_tree().current_scene
+	if current_scene == null:
+		return
+	var puzzle := current_scene.get_node_or_null("LocalPuzzle")
+	if puzzle != null:
+		puzzle.reset_local_puzzle()

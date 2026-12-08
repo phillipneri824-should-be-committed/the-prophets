@@ -1,8 +1,13 @@
 class_name SaveSchema
 extends RefCounted
 
-const SCHEMA_VERSION := 1
+const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+
+const SCHEMA_VERSION := 2
+const SLOT_COUNT := 5
+const MAX_DISPLAY_NAME_LENGTH := 24
 const WORLD_UNIT := "authored-pixel"
+const GRAYBOX_CAMPAIGN_ID := CampaignRegistry.DEFAULT_CAMPAIGN_ID
 const REQUIRED_DURABLE_FIELDS := [
 	"checkpoint_id",
 	"checkpoint_scene",
@@ -10,14 +15,44 @@ const REQUIRED_DURABLE_FIELDS := [
 ]
 
 
-static func build_save(scene_id: String, spawn: Vector2, durable: Dictionary) -> Dictionary:
+static func build_save(
+	scene_id: String,
+	spawn: Vector2,
+	durable: Dictionary,
+	slot_id: int = 1,
+	display_name: String = "Graybox Run",
+	campaign_id: String = GRAYBOX_CAMPAIGN_ID,
+	last_safe_boundary: String = "",
+) -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
+		"slot_id": slot_id,
+		"display_name": display_name.strip_edges(),
+		"campaign_id": campaign_id,
+		"saved_scene": scene_id,
+		"last_safe_boundary": (
+			last_safe_boundary
+			if not last_safe_boundary.is_empty()
+			else Time.get_datetime_string_from_system(true)
+		),
 		"world_unit": WORLD_UNIT,
 		"scene_id": scene_id,
 		"spawn_position": [float(spawn.x), float(spawn.y)],
 		"durable": durable.duplicate(true),
 	}
+
+
+static func validate_display_name(value: Variant) -> Dictionary:
+	if not value is String:
+		return _failure("Enter a name for this save slot.")
+	var name: String = str(value).strip_edges()
+	if name.is_empty():
+		return _failure("Enter a name for this save slot.")
+	if name.length() > MAX_DISPLAY_NAME_LENGTH:
+		return _failure(
+			"Save names must be %d characters or fewer." % MAX_DISPLAY_NAME_LENGTH
+		)
+	return {"ok": true, "error": "", "name": name}
 
 
 static func validate_save(data: Variant) -> Dictionary:
@@ -26,12 +61,38 @@ static func validate_save(data: Variant) -> Dictionary:
 	var save: Dictionary = data
 	if save.get("schema_version") != SCHEMA_VERSION:
 		return _failure("Save schema version is not supported.")
+	var slot_value: Variant = save.get("slot_id")
+	if not slot_value is int and not slot_value is float:
+		return _failure("Save slot identity is not an integer.")
+	var numeric_slot_id: float = float(slot_value)
+	if not is_equal_approx(numeric_slot_id, floorf(numeric_slot_id)):
+		return _failure("Save slot identity is not an integer.")
+	var slot_id := int(numeric_slot_id)
+	if slot_id < 1 or slot_id > SLOT_COUNT:
+		return _failure("Save slot identity is invalid.")
+	var name_result := validate_display_name(save.get("display_name"))
+	if not name_result.ok:
+		return name_result
+	var campaign_id: String = str(save.get("campaign_id", ""))
+	var campaign := CampaignRegistry.get_campaign(campaign_id)
+	if campaign.is_empty():
+		return _failure("Save campaign is unknown and was preserved.")
+	if not bool(campaign.available):
+		return _failure("Save campaign is unavailable.")
+	var timestamp_value: Variant = save.get("last_safe_boundary")
+	if not timestamp_value is String:
+		return _failure("Save safe-boundary timestamp is invalid.")
+	var timestamp: String = timestamp_value
+	if not _is_valid_timestamp(timestamp):
+		return _failure("Save safe-boundary timestamp is invalid.")
 	if save.get("world_unit") != WORLD_UNIT:
 		return _failure("Save world-unit convention does not match.")
 
 	var scene_id: String = str(save.get("scene_id", ""))
-	if not scene_id in ["town", "arena"]:
+	if not CampaignRegistry.is_campaign_scene(campaign_id, scene_id):
 		return _failure("Save scene is not playable.")
+	if str(save.get("saved_scene", "")) != scene_id:
+		return _failure("Saved scene metadata does not match the safe state.")
 	var spawn_result := _validate_position(save.get("spawn_position"), scene_id)
 	if not spawn_result.ok:
 		return spawn_result
@@ -45,21 +106,63 @@ static func validate_save(data: Variant) -> Dictionary:
 			return _failure("Save checkpoint is incomplete.")
 	var checkpoint_id: String = str(durable_data.get("checkpoint_id", ""))
 	var checkpoint_scene: String = str(durable_data.get("checkpoint_scene", ""))
-	if checkpoint_id.is_empty() or not checkpoint_scene in ["town", "arena"]:
+	if (
+		checkpoint_id.is_empty()
+		or not CampaignRegistry.is_campaign_scene(campaign_id, checkpoint_scene)
+	):
 		return _failure("Save checkpoint identity is invalid.")
 	var checkpoint_result := _validate_position(
 		durable_data.get("checkpoint_position"), checkpoint_scene
 	)
 	if not checkpoint_result.ok:
 		return checkpoint_result
+	var normalized_durable := durable_data.duplicate(true)
+	if normalized_durable.has("campaign_completed"):
+		if not normalized_durable.campaign_completed is bool:
+			return _failure("Save campaign-completion state is invalid.")
+	else:
+		normalized_durable["campaign_completed"] = false
+	normalized_durable["campaign_chapter"] = str(
+		normalized_durable.get(
+			"campaign_chapter",
+			campaign.initial_chapter,
+		)
+	)
+	normalized_durable["campaign_state"] = str(
+		normalized_durable.get(
+			"campaign_state",
+			campaign.initial_state.state,
+		)
+	)
+	if normalized_durable.campaign_chapter.is_empty():
+		return _failure("Save campaign chapter is invalid.")
+	if normalized_durable.campaign_state.is_empty():
+		return _failure("Save campaign state is invalid.")
+	var completed: bool = bool(normalized_durable.campaign_completed)
+	if completed != (scene_id == str(campaign.completion_scene)):
+		return _failure("Save campaign-completion scene state is inconsistent.")
 
 	return {
 		"ok": true,
 		"error": "",
+		"slot_id": slot_id,
+		"display_name": name_result.name,
+		"campaign_id": campaign_id,
+		"saved_scene": scene_id,
+		"last_safe_boundary": timestamp,
 		"scene_id": scene_id,
 		"spawn_position": spawn_result.position,
-		"durable": durable_data.duplicate(true),
+		"durable": normalized_durable,
+		"campaign_completed": completed,
+		"campaign_display_name": str(campaign.display_name),
 	}
+
+
+static func validate_save_for_slot(data: Variant, expected_slot_id: int) -> Dictionary:
+	var result := validate_save(data)
+	if result.ok and int(result.slot_id) != expected_slot_id:
+		return _failure("Save record does not belong to slot %d." % expected_slot_id)
+	return result
 
 
 static func _validate_position(value: Variant, scene_id: String) -> Dictionary:
@@ -83,3 +186,22 @@ static func _validate_position(value: Variant, scene_id: String) -> Dictionary:
 
 static func _failure(message: String) -> Dictionary:
 	return {"ok": false, "error": message}
+
+
+static func _is_valid_timestamp(value: String) -> bool:
+	var pattern := RegEx.new()
+	pattern.compile(
+		"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+		+ "T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z?$"
+	)
+	if pattern.search(value) == null:
+		return false
+	var date_part := value.trim_suffix("Z").split("T")[0]
+	var parts := date_part.split("-")
+	var year := int(parts[0])
+	var month := int(parts[1])
+	var day := int(parts[2])
+	var days_in_month := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	if month == 2 and (year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)):
+		days_in_month[1] = 29
+	return day <= int(days_in_month[month - 1])

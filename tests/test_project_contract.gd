@@ -110,6 +110,28 @@ func test_attack_binds_z_and_f_but_not_j() -> Dictionary:
 	}
 
 
+func test_puzzle_controls_bind_h_and_r() -> Dictionary:
+	var failures: Array[String] = []
+	for contract in [
+		{"action": "hint", "key": KEY_H},
+		{"action": "puzzle_reset", "key": KEY_R},
+	]:
+		var found := false
+		for input_event in InputMap.action_get_events(contract.action):
+			if input_event is InputEventKey and input_event.keycode == contract.key:
+				found = true
+				break
+		if not found:
+			failures.append("%s is not bound to %s" % [
+				contract.action,
+				OS.get_keycode_string(contract.key),
+			])
+	return {
+		"ok": failures.is_empty(),
+		"message": "; ".join(failures),
+	}
+
+
 func test_title_keyboard_navigation_skips_disabled_continue_and_activates() -> Dictionary:
 	var scene := load("res://scenes/graybox/title.tscn") as PackedScene
 	if scene == null:
@@ -118,8 +140,8 @@ func test_title_keyboard_navigation_skips_disabled_continue_and_activates() -> D
 	Engine.get_main_loop().root.add_child(title)
 	await Engine.get_main_loop().process_frame
 
-	var new_button: Button = title.get_node("NewButton")
-	var continue_button: Button = title.get_node("ContinueButton")
+	var new_button: Button = title.get_node("MainMenu/NewButton")
+	var continue_button: Button = title.get_node("MainMenu/ContinueButton")
 	var activations := {"new": 0, "continue": 0}
 	new_button.pressed.disconnect(title._start_new)
 	continue_button.pressed.disconnect(title._continue)

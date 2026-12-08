@@ -1,16 +1,26 @@
 extends CharacterBody2D
 
+const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_state.gd")
+
 @onready var attack_area: Area2D = $AttackArea
+@onready var visual: ColorRect = $Visual
 
 var facing := 1.0
 var _attack_timer := 0.0
-var _invulnerability_timer := 0.0
+var _combat: RefCounted
+var _hit_tween: Tween
 
 
 func _ready() -> void:
 	global_position = RunState.consume_spawn("arena")
 	attack_area.monitoring = false
-	RunState.transient["player_hp"] = GrayboxConfig.STARTING_HP
+	_sync_combat_from_run_state()
+	RunState.state_changed.connect(_sync_combat_from_run_state)
+
+
+func _exit_tree() -> void:
+	if RunState.state_changed.is_connected(_sync_combat_from_run_state):
+		RunState.state_changed.disconnect(_sync_combat_from_run_state)
 
 
 func _physics_process(delta: float) -> void:
@@ -26,17 +36,24 @@ func _physics_process(delta: float) -> void:
 		attack_area.monitoring = true
 		_attack_timer = GrayboxConfig.ATTACK_DURATION_SECONDS
 	_update_attack(delta)
-	_invulnerability_timer = maxf(0.0, _invulnerability_timer - delta)
+	_combat.advance(delta)
+	RunState.transient["protection_remaining"] = _combat.protection_remaining
 	move_and_slide()
 
 
 func take_damage(amount: int) -> void:
-	if _invulnerability_timer > 0.0:
+	_combat.hp = int(RunState.transient.get("player_hp", _combat.hp))
+	_combat.protection_remaining = float(
+		RunState.transient.get("protection_remaining", _combat.protection_remaining)
+	)
+	var outcome: Dictionary = _combat.receive_hit(amount)
+	if not outcome.damaged:
 		return
-	_invulnerability_timer = 0.65
-	RunState.transient["player_hp"] = maxi(0, int(RunState.transient["player_hp"]) - amount)
+	RunState.transient["player_hp"] = _combat.hp
+	RunState.transient["protection_remaining"] = _combat.protection_remaining
+	_play_hit_feedback()
 	RunState.state_changed.emit()
-	if RunState.transient["player_hp"] == 0:
+	if outcome.defeated:
 		RunState.recover_at_checkpoint()
 
 
@@ -58,3 +75,21 @@ func _update_attack(delta: float) -> void:
 func _on_attack_area_body_entered(body: Node) -> void:
 	if body != self and body.has_method("receive_attack"):
 		body.receive_attack(GrayboxConfig.ATTACK_DAMAGE)
+
+
+func _sync_combat_from_run_state() -> void:
+	_combat = PlayerCombatStateScript.new(
+		int(RunState.transient.get("player_hp", GrayboxConfig.STARTING_HP))
+	)
+	_combat.protection_remaining = float(
+		RunState.transient.get("protection_remaining", 0.0)
+	)
+	visual.modulate = Color.WHITE
+
+
+func _play_hit_feedback() -> void:
+	if _hit_tween != null:
+		_hit_tween.kill()
+	_hit_tween = create_tween()
+	_hit_tween.tween_property(visual, "modulate", Color(1.0, 0.45, 0.45), 0.08)
+	_hit_tween.tween_property(visual, "modulate", Color.WHITE, 0.1)
