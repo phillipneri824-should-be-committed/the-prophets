@@ -1,0 +1,46 @@
+﻿{
+    "average_fps":  58.9882850371303,
+    "correctness_pass":  true,
+    "cycles_completed":  1152,
+    "duration_seconds":  1800.098,
+    "error_count":  0,
+    "errors":  [
+
+               ],
+    "final_save_valid":  true,
+    "map_max_ms":  1.0,
+    "map_p95_ms":  1.0,
+    "map_pass":  true,
+    "map_samples":  1152,
+    "max_frame_ms":  116.666666666667,
+    "mixed_frame_count":  35541,
+    "mixed_sample_seconds":  600.0,
+    "p95_frame_ms":  16.949,
+    "performance_pass":  false,
+    "requested_duration_seconds":  1800.0,
+    "slot_path":  "user://epic1_nfr_validation/slot_1.json",
+    "target_fps":  60.0,
+    "transition_max_ms":  106.0,
+    "transition_p95_ms":  50.0,
+    "transition_pass":  true,
+    "transition_samples":  2304,
+    "unsafe_state":  false,
+    "cold_launch_runs_ms":  [
+                                788,
+                                684,
+                                780
+                            ],
+    "cold_launch_max_ms":  788,
+    "cold_launch_pass":  true,
+    "overall_pass":  false,
+    "hardware":  {
+                     "cpu":  "AMD Ryzen 9 7900X 12-Core Processor            ",
+                     "ram_bytes":  67839250432,
+                     "gpu":  [
+                                 "NVIDIA GeForce RTX 4080 SUPER",
+                                 "AMD Radeon(TM) Graphics"
+                             ],
+                     "resolution":  "1920x1080",
+                     "rendering_method":  "gl_compatibility"
+                 }
+}
