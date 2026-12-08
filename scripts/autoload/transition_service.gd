@@ -59,3 +59,16 @@ func _transition(scene_id: String, path: String, spawn: Vector2, save_arrival: b
 
 func is_transitioning() -> bool:
 	return _busy
+
+
+func go_to_title() -> void:
+	get_tree().paused = false
+	_busy = false
+	RunState.clear_unsafe_states()
+	_load_title.call_deferred()
+
+
+func _load_title() -> void:
+	var error := get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")
+	if error != OK:
+		push_error("Could not return to title scene (error %s)." % error)

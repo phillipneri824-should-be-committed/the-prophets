@@ -188,6 +188,36 @@ func test_delete_only_removes_selected_slot_and_focuses_fallback() -> Dictionary
 	)
 
 
+func test_wipe_all_slots_removes_every_artifact_and_clears_selection() -> Dictionary:
+	var paths := SaveService.configure_slot_paths_for_tests("wipe_all_slots_test")
+	_remove_paths(paths)
+	SaveService.create_slot(1, "One", RunState.new_run_save(1, "One"))
+	SaveService.create_slot(2, "Two", RunState.new_run_save(2, "Two"))
+	RunState.select_slot(1, "One")
+	FileAccess.open(paths["temporary_1"], FileAccess.WRITE).store_string("{}")
+	FileAccess.open(paths["previous_2"], FileAccess.WRITE).store_string("{}")
+	var wiped := SaveService.wipe_all_slots()
+	var slots := SaveService.list_slots()
+	var artifacts_gone := (
+		not FileAccess.file_exists(paths["1"])
+		and not FileAccess.file_exists(paths["2"])
+		and not FileAccess.file_exists(paths["temporary_1"])
+		and not FileAccess.file_exists(paths["previous_2"])
+	)
+	var selection_cleared := RunState.selected_slot_id == 0
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	return _expect(
+		wiped.ok
+		and int(wiped.removed_count) >= 4
+		and artifacts_gone
+		and selection_cleared
+		and slots[0].status == "empty"
+		and slots[1].status == "empty",
+		"wipe_all_slots must remove every slot artifact and clear selection",
+	)
+
+
 func test_run_state_routes_safe_boundary_to_selected_slot() -> Dictionary:
 	RunState.select_slot(4, "Fourth")
 	var save := RunState.set_safe_boundary(

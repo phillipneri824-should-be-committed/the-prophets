@@ -45,4 +45,4 @@ func _return_to_title() -> void:
 			)
 		)
 		return
-	get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")
+	TransitionService.go_to_title()

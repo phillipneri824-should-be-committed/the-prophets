@@ -13,7 +13,7 @@ func test_unsafe_partial_states_never_write_and_always_offer_cancel() -> Diction
 	)
 	var before := FileAccess.get_file_as_string(paths["1"])
 	var failures: Array[String] = []
-	for state in ["dialogue", "menu", "map", "transition", "transient-only"]:
+	for state in ["dialogue", "menu", "map", "transition"]:
 		RunState.enter_unsafe_state(state)
 		var result: Dictionary = SaveService.request_safe_action("save")
 		if result.get("ok", false) or not result.get("prompt", "").is_empty() == false:
@@ -26,6 +26,73 @@ func test_unsafe_partial_states_never_write_and_always_offer_cancel() -> Diction
 	_remove_paths(paths)
 	SaveService.restore_default_paths()
 	return _result(failures)
+
+
+func test_transient_only_allows_registered_boundary_save_and_title_return() -> Dictionary:
+	var paths := SaveService.configure_slot_paths_for_tests("transient_only_exit_test")
+	_remove_paths(paths)
+	SaveService.create_slot(1, "Transient", RunState.new_run_save(1, "Transient"))
+	SaveService.select_slot(1)
+	RunState.set_safe_boundary(
+		"arena",
+		"arena-arrival",
+		GrayboxConfig.SAFE_SPAWNS["arena"],
+	)
+	RunState.enter_unsafe_state("transient-only")
+	var save_result: Dictionary = SaveService.request_safe_action("save")
+	RunState.enter_unsafe_state("transient-only")
+	var title_result: Dictionary = SaveService.request_safe_action("return_to_title")
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	return _expect(
+		save_result.ok
+		and bool(save_result.get("wrote", false))
+		and title_result.ok
+		and bool(title_result.get("continue_exit", false))
+		and not RunState.has_unsafe_state(),
+		"transient-only must not block registered-boundary save or return-to-title",
+	)
+
+
+func test_pause_return_to_title_loads_title_splash() -> Dictionary:
+	var paths := SaveService.configure_slot_paths_for_tests("pause_return_title_test")
+	_remove_paths(paths)
+	SaveService.create_slot(1, "Return", RunState.new_run_save(1, "Return"))
+	SaveService.select_slot(1)
+	RunState.set_safe_boundary(
+		"town",
+		"town-arrival",
+		GrayboxConfig.SAFE_SPAWNS["town"],
+	)
+	var tree: SceneTree = Engine.get_main_loop()
+	tree.change_scene_to_file(GrayboxConfig.TOWN_SCENE)
+	await tree.process_frame
+	await tree.process_frame
+	var town := tree.current_scene
+	var hud: Node = town.get_node("HUD")
+	RunState.update_local_puzzle({
+		"progress": [true, false, false],
+		"no_progress_elapsed": 0.0,
+		"completed": false,
+	})
+	hud._set_pause(true)
+	hud._return_to_title()
+	await tree.process_frame
+	await tree.process_frame
+	var title := tree.current_scene
+	var path := str(title.get_scene_file_path()) if title != null else ""
+	var main_menu: Control = title.get_node_or_null("MainMenu") if title != null else null
+	var new_button: Button = title.get_node_or_null("%NewButton") if title != null else null
+	var ok := (
+		path.ends_with("title.tscn")
+		and main_menu != null
+		and main_menu.visible
+		and new_button != null
+		and not tree.paused
+	)
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	return _expect(ok, "pause TITLE must reopen the title splash with the main menu visible")
 
 
 func test_safe_close_and_quit_write_registered_boundary_only() -> Dictionary:
