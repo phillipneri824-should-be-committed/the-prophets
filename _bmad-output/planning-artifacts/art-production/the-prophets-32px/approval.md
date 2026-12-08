@@ -1,12 +1,15 @@
 ---
 title: '32px Production Package Approval'
-status: 'authorities-selected'
+status: 'golden-candidates-ready'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 artifact_path: '_bmad-output/planning-artifacts/art-production/the-prophets-32px/'
-actor_authority: 'pipoya-free-rpg-character-sprites-32x32'
-terrain_authority: 'ivan-voirol-slates-32x32'
+actor_authority: 'Lively_NPCs_v3.1'
+terrain_authority: 'brown_rock_tileset_v1_1'
+library_root: 'E:/libraries/sprites'
+spriteai_root: 'G:/SpriteAI'
 authorities_selected_date: '2026-12-08'
+golden_candidates_path: 'assets/golden/'
 ---
 
 # Production Approval Record
@@ -27,31 +30,41 @@ authorities_selected_date: '2026-12-08'
 
 - [x] Tony selects and signs off the final Jonah/actor authority standard.
 - [x] Tony selects and signs off the terrain transition/license family.
-- [ ] Final family palette hexes are locked with the first coherent golden sheets.
+- [ ] Tony confirms proposed palette against Brown Rock + Lively review sheets.
 - [ ] Golden assets pass dimensions, anchors, palette, provenance, tile neighbors, animation contact, and Godot-scale review.
-- [ ] Selected external gap-fill candidates have exact terms and mutation/distribution decisions recorded.
+- [x] Provisional Jonah/NPC/imp baselines selected from SpriteAI cast32_v2 option #2 (strength 0.8, seed 202).
+- [ ] Full Jonah sheet produced (facings, walk, jump/attack) from the selected baseline.
+- [ ] Sheep regenerated (option #2 remains a near-copy at 95% silhouette).
+- [ ] Production terrain autotiles produced (tile32 spine / SpriteAI gen, not nearest-neighbor Brown Rock downscales).
+- [ ] Architecture + animated-prop golden rows completed.
 - [ ] `assets/manifest.json` family policies move from `draft` to `locked` only after the above.
 
 ## Authority Selections (2026-12-08)
 
-Provisional and evolvable. These set the production standard; they do not approve shipping the vendor packs as golden art.
-
-| Role | Authority | Slug | License posture |
+| Role | Authority | Library path | License |
 | --- | --- | --- | --- |
-| Jonah/actor | Pipoya Free RPG Character Sprites 32×32 | `pipoya-free-rpg-character-sprites-32x32` | Commercial OK; no asset redistribution. Use as proportion/walk/silhouette authority only. Jonah costume/identity remains custom or generated. |
-| Terrain | Ivan Voirol Slates 32×32 | `ivan-voirol-slates-32x32` | CC-BY 4.0. Non-ShareAlike orthogonal 32px transition spine. Coast/water and other gaps filled later from compatible CC0/CC-BY sources. |
+| Actor look | Lively NPCs v3.1 | `E:\libraries\sprites\additional-sources-32\Lively_NPCs_v3.1` | CC BY 4.0 — credit chierit |
+| Terrain look | Brown Rock | `E:\libraries\sprites\additional-sources-32\brown_rock_tileset_v1_1` | OGA-BY 3.0 — credit Mushra Games |
+| Jonah seed | the-prophets player | `E:\libraries\sprites\the-prophets\characters\player\player.png` | project original |
+| Tile generation spine | Lucifer + magecity (+ LA GALIGO in SpriteAI) | `additional-sources-32/` | per SOURCES.txt |
+
+## SpriteAI
+
+Later tweaks use `G:\SpriteAI` (`HANDOFF.md`). Character LoRA: **pxl32_v2** (chibi). Tile LoRA: **tile32** @ 0.8.
+
+## Golden Candidates
+
+Curator: `tools/curate_golden_from_library.py` → `assets/golden/`
+
+Review first:
+
+- `assets/golden/review/terrain_contact.png`
+- `assets/golden/review/architecture_contact.png`
+- `assets/golden/review/actor_contact.png`
+- `assets/golden/review/actor_authority_walk.png`
+- `assets/golden/authority/jonah_seed/`
+- `assets/golden/authority/spriteai_cast32_v2_s2500/` (if present)
 
 ## Approval Decision
 
-**Current decision:** AUTHORITIES SELECTED — package not fully approved
-
-```text
-Actor and terrain authorities selected for production baseline.
-Approver: Tony DaWundaful
-Date: 2026-12-08
-Selected actor authority: Pipoya Free RPG Character Sprites 32x32 (reference/standard; custom Jonah costume)
-Selected terrain authority: Ivan Voirol Slates 32x32 (CC-BY 4.0)
-Signature/confirmation: Session decision 2026-12-08 — provisional, may evolve
-```
-
-Broad library generation remains blocked until remaining gates pass. Generated or downloaded art remains a candidate only until golden-set review and palette lock.
+**Current decision:** AUTHORITIES RETARGETED — awaiting Tony review of Brown Rock + Lively sheets

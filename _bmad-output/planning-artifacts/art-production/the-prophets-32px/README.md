@@ -4,30 +4,31 @@ project: 'The Prophets'
 package_date: '2026-12-05'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
-status: 'authorities-selected'
-version: '1.1'
+status: 'golden-candidates-ready'
+version: '1.3'
 artifact_path: '_bmad-output/planning-artifacts/art-production/the-prophets-32px/'
 manifest: '../../../../assets/manifest.json'
 schema: '../../../../assets/manifest.schema.json'
 pipeline: '../../../../docs/asset-pipeline.md'
-actor_authority: 'pipoya-free-rpg-character-sprites-32x32'
-terrain_authority: 'ivan-voirol-slates-32x32'
+library_root: 'E:/libraries/sprites'
+spriteai_root: 'G:/SpriteAI'
+actor_authority: 'Lively_NPCs_v3.1'
+terrain_authority: 'brown_rock_tileset_v1_1'
 authorities_selected_date: '2026-12-08'
 ---
 
 # 32px Production Package
 
-This package is the blocking production baseline for broad Jonah art generation. It defines the golden set, transition families, pivots and bounds, mutation rules, palette and silhouette locks, provenance gates, and approval checks required before family policies move from `draft` to `locked`.
+Blocking production baseline for Jonah art. Golden review assets are curated from the master sprite library and can be regenerated / restyled through SpriteAI.
 
 ## Production State
 
-- Actor authority (provisional): **Pipoya Free RPG Character Sprites 32×32** — proportion/walk/silhouette standard; Jonah costume remains custom.
-- Terrain authority (provisional): **Ivan Voirol Slates 32×32** — CC-BY 4.0 orthogonal transition spine.
-- No external pack or downloaded candidate is approved production art.
-- `assets/vendor/` is a provenance-preserving reference ledger only.
-- Final assets must be added to `assets/manifest.json` and satisfy `assets/manifest.schema.json`.
-- AI-generated, handmade, and external records follow the same palette, dimensions, anchor, contact-point, and review contract.
-- Tony DaWundaful owns and approves the final sign-off.
+- Actor look authority: **Lively NPCs v3.1** (CC BY 4.0, credit chierit).
+- Terrain look authority: **Brown Rock** (OGA-BY 3.0, credit Mushra Games).
+- Jonah identity seed: `the-prophets` 16×16 player (restyle via SpriteAI `pxl32_v2`).
+- Tile generation spine: Lucifer + magecity (+ LA GALIGO) matching SpriteAI `tile32`.
+- Master library: `E:\libraries\sprites` (read-only for tooling).
+- Generative tweaks: `G:\SpriteAI` — see `HANDOFF.md`.
 
 ## Contents
 
@@ -42,4 +43,4 @@ This package is the blocking production baseline for broad Jonah art generation.
 
 ## Blocking Decision
 
-Actor and terrain authorities are selected (2026-12-08) and may evolve. The package is still **not fully approved**: palette hex lock, golden-set review, gap-pack terms, and manifest `draft` → `locked` remain. Broad library generation stays blocked until those gates pass.
+Authorities are selected and golden review sheets are staged under `assets/golden/`. Broad library generation remains blocked until palette confirmation, custom Jonah sheet, production autotiles, and manifest `draft` → `locked`.

@@ -1,0 +1,17 @@
+character,option,strength,seed,silhouette_pct,colours,opaque_px,file
+player,1,0.8,101,61,51,476,player/candidates/player_w0.8_s101.png
+player,2,0.8,202,74,54,572,player/candidates/player_w0.8_s202.png
+player,3,1.0,101,68,78,525,player/candidates/player_w1.0_s101.png
+player,4,1.0,202,85,76,659,player/candidates/player_w1.0_s202.png
+harbor_friend,1,0.8,101,83,42,586,harbor_friend/candidates/harbor_friend_w0.8_s101.png
+harbor_friend,2,0.8,202,91,32,660,harbor_friend/candidates/harbor_friend_w0.8_s202.png
+harbor_friend,3,1.0,101,82,55,581,harbor_friend/candidates/harbor_friend_w1.0_s101.png
+harbor_friend,4,1.0,202,81,56,589,harbor_friend/candidates/harbor_friend_w1.0_s202.png
+sheep,1,0.8,101,95,28,580,sheep/candidates/sheep_w0.8_s101.png
+sheep,2,0.8,202,95,10,580,sheep/candidates/sheep_w0.8_s202.png
+sheep,3,1.0,101,95,34,580,sheep/candidates/sheep_w1.0_s101.png
+sheep,4,1.0,202,95,10,580,sheep/candidates/sheep_w1.0_s202.png
+imp,1,0.8,101,91,31,394,imp/candidates/imp_w0.8_s101.png
+imp,2,0.8,202,76,20,473,imp/candidates/imp_w0.8_s202.png
+imp,3,1.0,101,65,32,542,imp/candidates/imp_w1.0_s101.png
+imp,4,1.0,202,69,36,514,imp/candidates/imp_w1.0_s202.png
