@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/graybox_hud.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/unsafe_state_prompt.tscn" id="2"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
@@ -75,9 +76,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -120.0
-offset_top = -72.0
+offset_top = -116.0
 offset_right = 120.0
-offset_bottom = 72.0
+offset_bottom = 116.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -100,9 +101,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -64.0
-offset_top = -2.0
+offset_top = -56.0
 offset_right = 64.0
-offset_bottom = 28.0
+offset_bottom = -26.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "RESUME"
@@ -110,18 +111,50 @@ text = "RESUME"
 [node name="TitleButton" type="Button" parent="PausePanel"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 7
+anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 1.0
+anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 1.0
+anchor_bottom = 0.5
 offset_left = -64.0
-offset_top = -40.0
+offset_top = 22.0
 offset_right = 64.0
-offset_bottom = -10.0
+offset_bottom = 52.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "TITLE"
+
+[node name="SaveButton" type="Button" parent="PausePanel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = -18.0
+offset_right = 64.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "SAVE SAFE POINT"
+
+[node name="QuitButton" type="Button" parent="PausePanel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = 60.0
+offset_right = 64.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "QUIT SAFELY"
 
 [node name="MapPanel" type="Panel" parent="."]
 unique_name_in_owner = true
@@ -204,3 +237,6 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="UnsafeStatePrompt" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true

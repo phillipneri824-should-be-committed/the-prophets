@@ -36,4 +36,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _return_to_title() -> void:
+	var result := SaveService.request_safe_action("return_to_title")
+	if not result.ok:
+		summary_label.text = str(
+			result.get(
+				"prompt",
+				"Return to title was blocked. Nothing was saved.",
+			)
+		)
+		return
 	get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")

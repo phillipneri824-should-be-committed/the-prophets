@@ -96,6 +96,36 @@ func test_safe_map_pauses_renders_guidance_and_preserves_run_state() -> Dictiona
 	)
 
 
+func test_map_obeys_shared_unsafe_state_and_blocks_safe_exit() -> Dictionary:
+	RunState.reset_new_run(1, "Map Safety")
+	var scene := load(GrayboxConfig.TOWN_SCENE) as PackedScene
+	var town := scene.instantiate()
+	Engine.get_main_loop().root.add_child(town)
+	await Engine.get_main_loop().process_frame
+	var hud: Node = town.get_node("HUD")
+	RunState.enter_unsafe_state("dialogue")
+	var blocked: Dictionary = hud._set_map(true)
+	var preserved: bool = RunState.unsafe_reason() == "dialogue"
+	RunState.leave_unsafe_state("dialogue")
+	var opened: Dictionary = hud._set_map(true)
+	var map_unsafe: bool = RunState.unsafe_reason() == "map"
+	var exit_result: Dictionary = SaveService.request_safe_action("close")
+	hud._set_map(false)
+	var cleared: bool = not RunState.has_unsafe_state()
+	town.queue_free()
+	await Engine.get_main_loop().process_frame
+	return _expect(
+		not blocked.ok
+		and preserved
+		and opened.ok
+		and map_unsafe
+		and not exit_result.ok
+		and not exit_result.wrote
+		and cleared,
+		"map must respect existing unsafe states and block exit until it closes",
+	)
+
+
 func test_dialogue_modal_and_interaction_rejections_preserve_state() -> Dictionary:
 	RunState.reset_new_run(1, "Blocked Map")
 	var scene := load(GrayboxConfig.TOWN_SCENE) as PackedScene

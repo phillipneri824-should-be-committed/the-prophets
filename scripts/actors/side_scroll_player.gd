@@ -3,7 +3,7 @@ extends CharacterBody2D
 const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_state.gd")
 
 @onready var attack_area: Area2D = $AttackArea
-@onready var visual: ColorRect = $Visual
+@onready var visual: Sprite2D = $Visual
 
 var facing := 1.0
 var _attack_timer := 0.0
@@ -24,6 +24,9 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if RunState.has_unsafe_state():
+		velocity = Vector2.ZERO
+		return
 	_apply_gravity(delta)
 	var direction := Input.get_axis("move_left", "move_right")
 	velocity.x = direction * GrayboxConfig.SIDE_SCROLL_SPEED

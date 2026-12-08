@@ -1,6 +1,7 @@
 extends Node
 
 const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 
 signal state_changed
 signal recovery_started
@@ -9,12 +10,15 @@ var durable: Dictionary = {}
 var transient: Dictionary = {}
 var current_scene_id: String = "town"
 var pending_spawn: Vector2 = Vector2.ZERO
+var safe_resume_position: Vector2 = Vector2.ZERO
 var last_error: String = ""
 var selected_slot_id: int = 0
 var selected_slot_name: String = ""
 var selected_campaign_id: String = ""
 var selected_campaign_name: String = ""
 var _checkpoint_transient: Dictionary = {}
+var _unsafe_states: Array[String] = []
+var _registered_safe_save: Dictionary = {}
 
 
 func _ready() -> void:
@@ -39,8 +43,13 @@ func reset_new_run(
 	durable = _initial_durable(campaign_id)
 	transient = RunStateLogic.fresh_transient()
 	_checkpoint_transient = transient.duplicate(true)
+	_unsafe_states.clear()
 	current_scene_id = str(campaign.start_scene) if slot_id > 0 else "town"
 	pending_spawn = GrayboxConfig.SAFE_SPAWNS.get(current_scene_id, Vector2(96, 272))
+	safe_resume_position = pending_spawn
+	_registered_safe_save = {}
+	if selected_slot_id > 0:
+		_register_safe_save()
 	last_error = ""
 	state_changed.emit()
 
@@ -90,6 +99,8 @@ func clear_selected_slot() -> void:
 	selected_slot_name = ""
 	selected_campaign_id = ""
 	selected_campaign_name = ""
+	_unsafe_states.clear()
+	_registered_safe_save = {}
 
 
 func set_safe_boundary(
@@ -100,6 +111,7 @@ func set_safe_boundary(
 ) -> Dictionary:
 	current_scene_id = scene_id
 	pending_spawn = spawn
+	safe_resume_position = spawn
 	durable["checkpoint_id"] = checkpoint_id
 	durable["checkpoint_scene"] = scene_id
 	durable["checkpoint_position"] = [float(spawn.x), float(spawn.y)]
@@ -108,8 +120,10 @@ func set_safe_boundary(
 	if reset_local_state:
 		transient = RunStateLogic.fresh_transient()
 	_checkpoint_transient = transient.duplicate(true)
+	_unsafe_states.erase("transient-only")
 	state_changed.emit()
-	return build_save()
+	_register_safe_save()
+	return registered_safe_save()
 
 
 func apply_save(save: Dictionary) -> bool:
@@ -120,9 +134,12 @@ func apply_save(save: Dictionary) -> bool:
 		return false
 	current_scene_id = str(save.get("scene_id", "town"))
 	pending_spawn = save["spawn_position"]
+	safe_resume_position = save["spawn_position"]
 	durable = save["durable"].duplicate(true)
 	transient = RunStateLogic.fresh_transient()
 	_checkpoint_transient = transient.duplicate(true)
+	clear_unsafe_states()
+	_register_safe_save()
 	last_error = ""
 	state_changed.emit()
 	return true
@@ -131,11 +148,51 @@ func apply_save(save: Dictionary) -> bool:
 func build_save() -> Dictionary:
 	return SaveSchema.build_save(
 		current_scene_id,
-		pending_spawn,
+		safe_resume_position,
 		durable,
 		selected_slot_id,
 		selected_slot_name,
 		selected_campaign_id,
+	)
+
+
+func registered_safe_save() -> Dictionary:
+	return _registered_safe_save.duplicate(true)
+
+
+func has_registered_safe_boundary() -> bool:
+	return not _registered_safe_save.is_empty()
+
+
+func enter_unsafe_state(reason: String) -> void:
+	if reason.is_empty() or _unsafe_states.has(reason):
+		return
+	_unsafe_states.append(reason)
+	state_changed.emit()
+
+
+func leave_unsafe_state(reason: String) -> void:
+	_unsafe_states.erase(reason)
+	state_changed.emit()
+
+
+func clear_unsafe_states() -> void:
+	_unsafe_states.clear()
+	state_changed.emit()
+
+
+func has_unsafe_state() -> bool:
+	return not _unsafe_states.is_empty()
+
+
+func unsafe_reason() -> String:
+	return str(_unsafe_states[0]) if not _unsafe_states.is_empty() else ""
+
+
+func is_registered_safe_save(data: Dictionary) -> bool:
+	return (
+		not _registered_safe_save.is_empty()
+		and data == _registered_safe_save
 	)
 
 
@@ -150,11 +207,18 @@ func complete_campaign() -> Dictionary:
 			"ok": false,
 			"error": "Visit the side-scroll proving scene before completing.",
 		}
+	if not has_required_key(ItemRegistry.REQUIRED_COMPLETION_KEY):
+		return {
+			"ok": false,
+			"error": "Acquire the protected synthetic gate key before completing.",
+		}
 	var completion_scene: String = str(campaign.completion_scene)
 	var changed: bool = not bool(durable.get("campaign_completed", false))
 	var previous_durable := durable.duplicate(true)
 	var previous_scene_id := current_scene_id
 	var previous_spawn := pending_spawn
+	var previous_safe_resume_position := safe_resume_position
+	var previous_checkpoint_transient := _checkpoint_transient.duplicate(true)
 	if changed:
 		durable["campaign_completed"] = true
 		durable["campaign_state"] = "completed"
@@ -166,15 +230,19 @@ func complete_campaign() -> Dictionary:
 		]
 	current_scene_id = completion_scene
 	pending_spawn = GrayboxConfig.SAFE_SPAWNS[completion_scene]
+	safe_resume_position = pending_spawn
 	_checkpoint_transient = transient.duplicate(true)
+	_register_safe_save()
 	state_changed.emit()
 	return {
 		"ok": true,
 		"changed": changed,
-		"save": build_save(),
+		"save": registered_safe_save(),
 		"previous_durable": previous_durable,
 		"previous_scene_id": previous_scene_id,
 		"previous_spawn": previous_spawn,
+		"previous_safe_resume_position": previous_safe_resume_position,
+		"previous_checkpoint_transient": previous_checkpoint_transient,
 		"error": "",
 	}
 
@@ -183,6 +251,47 @@ func rollback_campaign_completion(previous: Dictionary) -> void:
 	durable = previous["durable"].duplicate(true)
 	current_scene_id = str(previous["scene_id"])
 	pending_spawn = previous["spawn"]
+	var safe_position: Variant = previous.get("safe_resume_position", previous["spawn"])
+	if safe_position is Vector2:
+		safe_resume_position = safe_position
+	var checkpoint_snapshot: Variant = previous.get(
+		"checkpoint_transient",
+		_checkpoint_transient,
+	)
+	if checkpoint_snapshot is Dictionary:
+		_checkpoint_transient = (checkpoint_snapshot as Dictionary).duplicate(true)
+	_register_safe_save()
+	state_changed.emit()
+
+
+func acquire_item(item_id: String) -> Dictionary:
+	return _apply_durable_mutation(RunStateLogic.acquire_item(durable, item_id))
+
+
+func grant_reward(reward_id: String) -> Dictionary:
+	return _apply_durable_mutation(RunStateLogic.grant_reward(durable, reward_id))
+
+
+func record_story_flag(flag_id: String, value: bool = true) -> Dictionary:
+	return _apply_durable_mutation(
+		RunStateLogic.record_flag(durable, flag_id, value)
+	)
+
+
+func remember_reply(reply_id: String, choice_id: String) -> Dictionary:
+	return _apply_durable_mutation(
+		RunStateLogic.remember_reply(durable, reply_id, choice_id)
+	)
+
+
+func has_required_key(item_id: String) -> bool:
+	return RunStateLogic.has_item(durable, item_id, "required_key")
+
+
+func rollback_durable(previous: Dictionary) -> void:
+	durable = previous.duplicate(true)
+	if not _registered_safe_save.is_empty():
+		_registered_safe_save["durable"] = durable.duplicate(true)
 	state_changed.emit()
 
 
@@ -190,9 +299,11 @@ func recover_at_checkpoint() -> void:
 	var recovery := RunStateLogic.recover(durable, _checkpoint_transient, transient)
 	durable = recovery.durable
 	transient = recovery.transient
+	_unsafe_states.erase("transient-only")
 	current_scene_id = str(durable["checkpoint_scene"])
 	var checkpoint: Array = durable["checkpoint_position"]
 	pending_spawn = Vector2(float(checkpoint[0]), float(checkpoint[1]))
+	safe_resume_position = pending_spawn
 	state_changed.emit()
 	recovery_started.emit()
 	TransitionService.request_checkpoint_recovery(current_scene_id, pending_spawn)
@@ -200,6 +311,7 @@ func recover_at_checkpoint() -> void:
 
 func update_local_puzzle(state: Dictionary) -> void:
 	transient["puzzle"] = state.duplicate(true)
+	enter_unsafe_state("transient-only")
 	state_changed.emit()
 
 
@@ -215,6 +327,7 @@ func update_local_combat(player_hp: int, demon_hp: int, protection_remaining: fl
 	transient["player_hp"] = clampi(player_hp, 0, GrayboxConfig.STARTING_HP)
 	transient["demon_hp"] = maxi(0, demon_hp)
 	transient["protection_remaining"] = maxf(0.0, protection_remaining)
+	enter_unsafe_state("transient-only")
 	state_changed.emit()
 
 
@@ -224,6 +337,13 @@ func consume_spawn(default_scene_id: String) -> Vector2:
 	return spawn if spawn != Vector2.ZERO else GrayboxConfig.SAFE_SPAWNS.get(
 		default_scene_id, Vector2(96, 272)
 	)
+
+
+func _register_safe_save() -> void:
+	var save := build_save()
+	_registered_safe_save = {}
+	if SaveSchema.validate_save(save).ok:
+		_registered_safe_save = save
 
 
 func _initial_durable(campaign_id: String) -> Dictionary:
@@ -236,4 +356,21 @@ func _initial_durable(campaign_id: String) -> Dictionary:
 	initial["campaign_chapter"] = str(campaign.initial_chapter)
 	initial["campaign_state"] = state
 	initial["campaign_completed"] = false
-	return initial
+	return RunStateLogic.fresh_durable(initial)
+
+
+func _apply_durable_mutation(mutation: Dictionary) -> Dictionary:
+	if not bool(mutation.get("ok", false)):
+		return mutation
+	var previous_durable := durable.duplicate(true)
+	durable = (mutation.durable as Dictionary).duplicate(true)
+	if bool(mutation.changed) and not _registered_safe_save.is_empty():
+		_registered_safe_save["durable"] = durable.duplicate(true)
+	state_changed.emit()
+	return {
+		"ok": true,
+		"changed": bool(mutation.changed),
+		"previous_durable": previous_durable,
+		"save": registered_safe_save(),
+		"error": "",
+	}

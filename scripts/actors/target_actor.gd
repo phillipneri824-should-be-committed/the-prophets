@@ -1,10 +1,13 @@
 extends CharacterBody2D
 
+const FRIENDLY_TEXTURE := preload("res://assets/visual_foundation/actors/friendly.png")
+const DEMON_TEXTURE := preload("res://assets/visual_foundation/actors/demon.png")
+
 signal reacted(is_innocent: bool)
 
 @export_enum("innocent", "demon") var target_kind: String = "innocent"
 @export var starting_hp: int = 2
-@onready var visual: ColorRect = $Visual
+@onready var visual: Sprite2D = $Visual
 @onready var status_label: Label = $Status
 
 var _state: TargetState
@@ -14,6 +17,7 @@ var _owns_interaction_lock := false
 
 
 func _ready() -> void:
+	visual.texture = DEMON_TEXTURE if target_kind == "demon" else FRIENDLY_TEXTURE
 	var kind := TargetState.Kind.INNOCENT
 	if target_kind == "demon":
 		kind = TargetState.Kind.DEMON
