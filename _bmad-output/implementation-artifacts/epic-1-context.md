@@ -15,7 +15,7 @@ Prove that the new 32px visual contract and shared game foundation support reada
 
 ## Requirements & Constraints
 
-- Target Godot 4 on Windows desktop with keyboard-only launch input. Preserve a viable later path to web and mobile, but do not implement those platforms or gamepad support in this epic.
+- Target Godot 4 with GDScript on Windows desktop with keyboard-only launch input. Preserve a viable later path to web and mobile, but do not implement those platforms or gamepad support in this epic.
 - Support move, jump, interact, attack, pause, and map actions in both relevant play planes. Launch bindings are WASD/arrows to move, E to interact or advance, Z/J to attack, Space/Up to jump, M for map, Esc for pause, and Up/Down for reply selection.
 - Sustain 60 FPS at 1920×1080 through a 10-minute mixed loop on integrated-graphics-class hardware with 8 GB RAM. Cold launch must remain under 10 seconds and ordinary Site, Chapter, or map returns under 2 seconds.
 - Establish the 32px baseline with readable actor silhouettes, feet/contact points, interaction anchors, camera transitions, and at least three coherent terrain variants including cardinal and corner transitions.
@@ -36,7 +36,7 @@ Prove that the new 32px visual contract and shared game foundation support reada
 - Target a 0.20-second attack startup, 0.18-second active window, 0.22-second recovery, and 1.5-tile reach. Do not carry these values from prototype implementation data; verify them in the vertical slice.
 - Use data-driven registries for Campaigns, Chapters, Sites, actors, dialogue/Story Scenes, state flags, Reply Memory, Active Gate, map guidance, terrain transitions, and assets. Scenes should consume shared definitions rather than duplicate state rules or world geometry.
 - Save schema and world-layout versions must support explicit migration or safe re-homing. Saved state includes slot name, Campaign/prophet identity, Chapter, Sites, Safe Resume Point, Checkpoint, position, HP, inventory, Narrative Charge, Active Gate, Reply Memory, flags, durable rewards/upgrades, and both version fields.
-- Viewport dimensions, integer scaling policy, world-unit conversion, camera behavior, snapping/filtering, and any GL Compatibility commitment remain architecture-owned decisions not resolved by the supplied planning artifacts. Establish them coherently before broad production.
+- Viewport dimensions, integer scaling policy, world-unit conversion, camera behavior, and snapping/filtering remain architecture-owned decisions not resolved by the supplied planning artifacts. Verify the preferred GL Compatibility baseline; establish one coherent scale policy before broad production.
 - The 32px Production Package is still pending; broad asset production is blocked on approved anchors, pivots, bounds, transition families, palette/silhouette locks, provenance, generation metadata, and mutation rules.
 
 ## UX & Interaction Patterns
