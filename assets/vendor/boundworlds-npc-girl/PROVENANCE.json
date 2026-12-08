@@ -1,0 +1,22 @@
+{
+  "slug": "boundworlds-npc-girl",
+  "title": "BoundWorlds NPC girl",
+  "creator": "IndigoFenix",
+  "license": "GPL 3.0 / OGA-BY 3.0",
+  "source": "https://opengameart.org/content/boundworlds-npc-girl",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:33.765378+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/hpants_girl.png",
+      "path": "files/hpants_girl.png",
+      "bytes": 2637,
+      "sha256": "909cbbd6f09ad22545e9555418cc449818686d9358c8ce4af3af05432d77d802",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

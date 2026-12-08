@@ -136,5 +136,38 @@ func test_overlapping_relay_exit_preserves_remaining_target() -> Dictionary:
 	)
 
 
+func test_relay_activation_keeps_player_control_while_marking_transient_only() -> Dictionary:
+	RunState.reset_new_run(1, "Relay Control")
+	RunState.set_safe_boundary(
+		"arena",
+		"arena-arrival",
+		GrayboxConfig.SAFE_SPAWNS["arena"],
+	)
+	var scene := load(GrayboxConfig.ARENA_SCENE) as PackedScene
+	var arena := scene.instantiate()
+	Engine.get_main_loop().root.add_child(arena)
+	await Engine.get_main_loop().process_frame
+	var puzzle: Node = arena.get_node("LocalPuzzle")
+	var player: Node = arena.get_node("Player")
+	puzzle._on_relay_body_entered(player, 0)
+	puzzle._activate_relay(0)
+	await Engine.get_main_loop().process_frame
+	var keeps_control: bool = (
+		RunState.has_unsafe_state()
+		and RunState.unsafe_reason() == "transient-only"
+		and not RunState.blocks_player_control()
+		and bool(puzzle._state.progress[0])
+	)
+	RunState.enter_unsafe_state("menu")
+	var menu_still_blocks: bool = RunState.blocks_player_control()
+	RunState.leave_unsafe_state("menu")
+	arena.queue_free()
+	await Engine.get_main_loop().process_frame
+	return _expect(
+		keeps_control and menu_still_blocks,
+		"relay progress must mark transient-only without freezing controls",
+	)
+
+
 func _expect(condition: bool, message: String) -> Dictionary:
 	return {"ok": condition, "message": message if not condition else ""}

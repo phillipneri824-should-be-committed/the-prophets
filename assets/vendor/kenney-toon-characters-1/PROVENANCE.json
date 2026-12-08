@@ -1,0 +1,22 @@
+{
+  "slug": "kenney-toon-characters-1",
+  "title": "Kenney Toon Characters 1",
+  "creator": "Kenney",
+  "license": "CC0",
+  "source": "https://kenney.nl/assets/toon-characters",
+  "kind": "kenney",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:03:48.198662+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://kenney.nl/download/6173736574732f746f6f6e2d63686172616374657273/95952ca8354f1453c3070e2c9a30ab93393236653d1ab96482f22812735db191",
+      "path": "files/kenney-toon-characters-1.zip",
+      "bytes": 5474287,
+      "sha256": "d4c0eb31f9d9af074315af251a53e8c74925dec84fbd53703c91c9ed4a4cace9",
+      "cached": false
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

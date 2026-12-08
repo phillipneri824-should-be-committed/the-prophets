@@ -40,6 +40,12 @@ var _slot_from_campaign_selector: bool = false
 
 
 func _ready() -> void:
+	get_tree().paused = false
+	get_viewport().canvas_transform = Transform2D.IDENTITY
+	main_menu.visible = true
+	campaign_panel.visible = false
+	slot_panel.visible = false
+	confirm_panel.visible = false
 	new_button.pressed.connect(_start_new)
 	continue_button.pressed.connect(_continue)
 	campaign_choose_button.pressed.connect(_confirm_campaign)

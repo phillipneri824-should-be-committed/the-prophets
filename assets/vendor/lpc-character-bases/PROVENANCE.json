@@ -1,0 +1,29 @@
+{
+  "slug": "lpc-character-bases",
+  "title": "LPC Character Bases",
+  "creator": "LPC contributors",
+  "license": "CC-BY-SA 3.0 / GPL 3.0",
+  "source": "https://opengameart.org/content/lpc-character-bases",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:59.503882+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/lpc_character_bases-v2.zip",
+      "path": "files/lpc_character_bases-v2.zip",
+      "bytes": 1973979,
+      "sha256": "c8d7c571cb95fded9f00fece6e2ee8a0c09854135bc7c59f76c637f90f595fd5",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/lpc-character-bases-v3_1.zip",
+      "path": "files/lpc-character-bases-v3_1.zip",
+      "bytes": 33962640,
+      "sha256": "f2ff8125c8ba5692d269046c26f534fda6e18b52178f6e3a7d5473dce6d44cb7",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

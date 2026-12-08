@@ -1,3 +1,5 @@
 # Deferred Work
 
-- **Transactional checkpoint/transition arrival saves** — `scripts/actors/checkpoint.gd:13` and `scripts/autoload/transition_service.gd:44` publish a live checkpoint before checking the result of `SaveService.write_safe()`. The review confirmed this predates E1-S04-B. A failed disk write can therefore leave live recovery targeting a boundary absent from the committed slot; address as a focused save-boundary hardening slice.
+- source_spec: `_bmad-output/implementation-artifacts/spec-transactional-save-boundaries.md`
+  summary: A simultaneous failure of normal save rollback and all recovery-artifact restoration can leave a slot unreconciled on catastrophic storage failure.
+  evidence: The save layer attempts in-memory artifact restoration, but a storage device that rejects both rename and restore cannot guarantee byte recovery. A fault-injection mode for failed restoration and a recovery workflow would settle the remaining behavior.

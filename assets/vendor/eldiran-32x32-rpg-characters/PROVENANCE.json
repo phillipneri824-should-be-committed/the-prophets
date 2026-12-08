@@ -1,0 +1,29 @@
+{
+  "slug": "eldiran-32x32-rpg-characters",
+  "title": "32x32 RPG Character Sprites",
+  "creator": "Eldiran",
+  "license": "CC0",
+  "source": "https://opengameart.org/content/32x32-rpg-character-sprites",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:34.606070+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/RPGCharacterSprites32x32.png",
+      "path": "files/RPGCharacterSprites32x32.png",
+      "bytes": 52335,
+      "sha256": "40345d2eee59f06006b2fe420f83eed288a084f7e19e9c4ba1dbd16a861c75b7",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/RPGSoldier32x32.png",
+      "path": "files/RPGSoldier32x32.png",
+      "bytes": 8936,
+      "sha256": "e8ad9f6cfb74191accc0ece2e999f471e7aefd0f6d89ff52be26879abecbb62f",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

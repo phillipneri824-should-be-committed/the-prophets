@@ -41,17 +41,34 @@ func _transition(scene_id: String, path: String, spawn: Vector2, save_arrival: b
 		push_error("Could not load transition scene %s" % path)
 		return
 	await get_tree().process_frame
-	RunState.leave_unsafe_state("transition")
 	if save_arrival:
-		var save: Dictionary = RunState.set_safe_boundary(
+		var candidate := RunState.build_safe_boundary_candidate(
 			scene_id,
 			"%s-arrival" % scene_id,
 			arrival_spawn,
 		)
-		SaveService.write_safe(save)
+		var committed := SaveService.commit_safe_boundary(candidate)
+		if not committed.ok:
+			_busy = false
+			RunState.leave_unsafe_state("transition")
+			return
+	RunState.leave_unsafe_state("transition")
 	transition_finished.emit(scene_id)
 	_busy = false
 
 
 func is_transitioning() -> bool:
 	return _busy
+
+
+func go_to_title() -> void:
+	get_tree().paused = false
+	_busy = false
+	RunState.clear_unsafe_states()
+	_load_title.call_deferred()
+
+
+func _load_title() -> void:
+	var error := get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")
+	if error != OK:
+		push_error("Could not return to title scene (error %s)." % error)

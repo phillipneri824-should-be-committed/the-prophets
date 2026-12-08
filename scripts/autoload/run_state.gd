@@ -109,21 +109,163 @@ func set_safe_boundary(
 	spawn: Vector2,
 	reset_local_state: bool = true,
 ) -> Dictionary:
-	current_scene_id = scene_id
-	pending_spawn = spawn
-	safe_resume_position = spawn
-	durable["checkpoint_id"] = checkpoint_id
-	durable["checkpoint_scene"] = scene_id
-	durable["checkpoint_position"] = [float(spawn.x), float(spawn.y)]
-	if scene_id == "arena":
-		durable["arena_arrived"] = true
-	if reset_local_state:
-		transient = RunStateLogic.fresh_transient()
-	_checkpoint_transient = transient.duplicate(true)
-	_unsafe_states.erase("transient-only")
-	state_changed.emit()
+	var candidate := build_safe_boundary_candidate(
+		scene_id,
+		checkpoint_id,
+		spawn,
+		reset_local_state,
+	)
+	_adopt_safe_boundary(candidate)
 	_register_safe_save()
 	return registered_safe_save()
+
+
+func build_safe_boundary_candidate(
+	scene_id: String,
+	checkpoint_id: String,
+	spawn: Vector2,
+	reset_local_state: bool = true,
+) -> Dictionary:
+	var candidate_durable := durable.duplicate(true)
+	candidate_durable["checkpoint_id"] = checkpoint_id
+	candidate_durable["checkpoint_scene"] = scene_id
+	candidate_durable["checkpoint_position"] = [float(spawn.x), float(spawn.y)]
+	if scene_id == "arena":
+		candidate_durable["arena_arrived"] = true
+	var candidate_transient: Dictionary = (
+		RunStateLogic.fresh_transient()
+		if reset_local_state
+		else transient.duplicate(true)
+	)
+	var save := SaveSchema.build_save(
+		scene_id,
+		spawn,
+		candidate_durable,
+		selected_slot_id,
+		selected_slot_name,
+		selected_campaign_id,
+	)
+	return {
+		"ok": true,
+		"source_scene_id": current_scene_id,
+		"source_pending_spawn": pending_spawn,
+		"source_safe_resume_position": safe_resume_position,
+		"source_durable": durable.duplicate(true),
+		"source_transient": transient.duplicate(true),
+		"source_checkpoint_transient": _checkpoint_transient.duplicate(true),
+		"source_registered_safe_save": _registered_safe_save.duplicate(true),
+		"scene_id": scene_id,
+		"checkpoint_id": checkpoint_id,
+		"spawn": spawn,
+		"reset_local_state": reset_local_state,
+		"durable": candidate_durable,
+		"transient": candidate_transient,
+		"checkpoint_transient": candidate_transient.duplicate(true),
+		"save": save,
+	}
+
+
+func validate_safe_boundary_candidate(candidate: Variant) -> Dictionary:
+	if not candidate is Dictionary:
+		return {"ok": false, "error": "Safe Resume Point candidate is invalid."}
+	var data: Dictionary = candidate
+	if (
+		not data.get("ok", false) is bool
+		or not bool(data.get("ok", false))
+		or not data.get("source_scene_id") is String
+		or not data.get("source_pending_spawn") is Vector2
+		or not data.get("source_safe_resume_position") is Vector2
+		or not data.get("source_durable") is Dictionary
+		or not data.get("source_transient") is Dictionary
+		or not data.get("source_checkpoint_transient") is Dictionary
+		or not data.get("source_registered_safe_save") is Dictionary
+		or not data.get("scene_id") is String
+		or not data.get("checkpoint_id") is String
+		or not data.get("spawn") is Vector2
+		or not data.get("reset_local_state") is bool
+		or not data.get("durable") is Dictionary
+		or not data.get("transient") is Dictionary
+		or not data.get("checkpoint_transient") is Dictionary
+		or not data.get("save") is Dictionary
+	):
+		return {"ok": false, "error": "Safe Resume Point candidate is incomplete."}
+	if (
+		str(data["source_scene_id"]) != current_scene_id
+		or data["source_pending_spawn"] != pending_spawn
+		or data["source_safe_resume_position"] != safe_resume_position
+		or data["source_durable"] != durable
+		or data["source_transient"] != transient
+		or data["source_checkpoint_transient"] != _checkpoint_transient
+		or data["source_registered_safe_save"] != _registered_safe_save
+	):
+		return {
+			"ok": false,
+			"error": "Safe Resume Point candidate is stale; the previous boundary was preserved.",
+		}
+	var expected_durable: Dictionary = (
+		data["source_durable"] as Dictionary
+	).duplicate(true)
+	expected_durable["checkpoint_id"] = str(data["checkpoint_id"])
+	expected_durable["checkpoint_scene"] = str(data["scene_id"])
+	expected_durable["checkpoint_position"] = [
+		float((data["spawn"] as Vector2).x),
+		float((data["spawn"] as Vector2).y),
+	]
+	if str(data["scene_id"]) == "arena":
+		expected_durable["arena_arrived"] = true
+	var expected_transient: Dictionary = (
+		RunStateLogic.fresh_transient()
+		if bool(data["reset_local_state"])
+		else (data["source_transient"] as Dictionary).duplicate(true)
+	)
+	if (
+		data["durable"] != expected_durable
+		or data["transient"] != expected_transient
+		or data["checkpoint_transient"] != expected_transient
+	):
+		return {
+			"ok": false,
+			"error": "Safe Resume Point candidate contains unrelated state changes.",
+		}
+	var save: Dictionary = data["save"]
+	var expected := SaveSchema.build_save(
+		str(data["scene_id"]),
+		data["spawn"],
+		data["durable"],
+		selected_slot_id,
+		selected_slot_name,
+		selected_campaign_id,
+		str(save.get("last_safe_boundary", "")),
+	)
+	if save != expected:
+		return {
+			"ok": false,
+			"error": "Safe Resume Point candidate does not match its boundary state.",
+		}
+	return SaveSchema.validate_save_for_slot(save, selected_slot_id)
+
+
+func publish_safe_boundary(candidate: Variant) -> Dictionary:
+	var validation := validate_safe_boundary_candidate(candidate)
+	if not validation.ok:
+		return {}
+	_adopt_safe_boundary(candidate as Dictionary)
+	return registered_safe_save()
+
+
+func _adopt_safe_boundary(candidate: Dictionary) -> void:
+	var data: Dictionary = candidate
+	current_scene_id = str(data["scene_id"])
+	pending_spawn = data["spawn"]
+	safe_resume_position = data["spawn"]
+	durable = (data["durable"] as Dictionary).duplicate(true)
+	transient = (data["transient"] as Dictionary).duplicate(true)
+	_checkpoint_transient = (
+		data["checkpoint_transient"] as Dictionary
+	).duplicate(true)
+	_unsafe_states.erase("transient-only")
+	_registered_safe_save = (data["save"] as Dictionary).duplicate(true)
+	state_changed.emit()
 
 
 func apply_save(save: Dictionary) -> bool:
@@ -183,6 +325,22 @@ func clear_unsafe_states() -> void:
 
 func has_unsafe_state() -> bool:
 	return not _unsafe_states.is_empty()
+
+
+func has_only_unsafe_states(allowed: Array[String]) -> bool:
+	for reason in _unsafe_states:
+		if not allowed.has(reason):
+			return false
+	return true
+
+
+func blocks_player_control() -> bool:
+	# transient-only marks live combat/puzzle divergence for save safety.
+	# It must not freeze movement or action keys mid-play.
+	for reason in _unsafe_states:
+		if reason != "transient-only":
+			return true
+	return false
 
 
 func unsafe_reason() -> String:

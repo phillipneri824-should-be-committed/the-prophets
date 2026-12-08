@@ -1,0 +1,22 @@
+{
+  "slug": "ghostbyte-shepherd-dogs-32x32",
+  "title": "GhostByte shepherd dogs 32x32",
+  "creator": "GhostByte Dev",
+  "license": "CC-BY 3.0",
+  "source": "https://opengameart.org/content/ghostbyte-dev-shepherd-dogs-32x32",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:36.029162+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/ghostbyte_devshephred_dogs_32x32.zip",
+      "path": "files/ghostbyte_devshephred_dogs_32x32.zip",
+      "bytes": 4623,
+      "sha256": "be8fa57a426c57c5ba798620bdc41458de9536d17c3f69b08e4f1ef99d8061bb",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

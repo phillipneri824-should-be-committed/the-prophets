@@ -246,6 +246,34 @@ func write_safe(data: Dictionary) -> Dictionary:
 	return _write_atomic(slot_id, data, false)
 
 
+func commit_safe_boundary(candidate: Variant) -> Dictionary:
+	var validation := RunState.validate_safe_boundary_candidate(candidate)
+	if not validation.ok:
+		return _report(str(validation.error))
+	var data: Dictionary = candidate
+	var save: Dictionary = data["save"]
+	var slot_id := _resolve_slot_id(int(save.get("slot_id", 0)))
+	if slot_id == 0:
+		return _report("Autosave refused because no named slot is selected.")
+	if RunState.selected_slot_id != slot_id:
+		return _report("Autosave refused because the save belongs to another slot.")
+	if not RunState.has_only_unsafe_states(["transition", "transient-only"]):
+		return _blocked_safe_action(
+			RunState.unsafe_reason(),
+			"Autosave was cancelled because the game is in %s." % RunState.unsafe_reason(),
+		)
+	var written := _write_atomic(slot_id, save, false, false)
+	if not written.ok:
+		return written
+	var published := RunState.publish_safe_boundary(candidate)
+	if published.is_empty():
+		return _report(
+			"Slot save committed, but its Safe Resume Point could not be published."
+		)
+	save_written.emit(slot_path(slot_id))
+	return {"ok": true, "error": "", "wrote": true, "save": published}
+
+
 func request_safe_action(action: String) -> Dictionary:
 	if _safe_action_running:
 		return _blocked_safe_action(
@@ -254,13 +282,13 @@ func request_safe_action(action: String) -> Dictionary:
 		)
 	_safe_action_running = true
 	var result := {"ok": false, "error": "", "wrote": false, "continue_exit": false}
-	if RunState.has_unsafe_state():
-		result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
-		result["error"] = str(result["prompt"])
-		_safe_action_running = false
-		exit_blocked.emit(str(result["prompt"]), action)
-		return result
 	if action == "map":
+		if RunState.has_unsafe_state():
+			result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
+			result["error"] = str(result["prompt"])
+			_safe_action_running = false
+			exit_blocked.emit(str(result["prompt"]), action)
+			return result
 		result = {
 			"ok": true,
 			"error": "",
@@ -277,6 +305,14 @@ func request_safe_action(action: String) -> Dictionary:
 		)
 		_safe_action_running = false
 		return result
+	# These actions write the registered Safe Resume Point, not live combat/puzzle
+	# divergence. transient-only must not freeze return-to-title / safe exit.
+	if RunState.has_unsafe_state() and not RunState.has_only_unsafe_states(["transient-only"]):
+		result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
+		result["error"] = str(result["prompt"])
+		_safe_action_running = false
+		exit_blocked.emit(str(result["prompt"]), action)
+		return result
 	if not RunState.has_registered_safe_boundary():
 		result = _blocked_safe_action(
 			"boundary",
@@ -284,6 +320,8 @@ func request_safe_action(action: String) -> Dictionary:
 		)
 		_safe_action_running = false
 		return result
+	if RunState.has_only_unsafe_states(["transient-only"]):
+		RunState.leave_unsafe_state("transient-only")
 	var written := write_safe(RunState.registered_safe_save())
 	_safe_action_running = false
 	if not written.ok:
@@ -322,6 +360,33 @@ func delete_slot(slot_id: int) -> Dictionary:
 		RunState.clear_selected_slot()
 	slots_changed.emit()
 	return {"ok": true, "error": ""}
+
+
+func wipe_all_slots() -> Dictionary:
+	var removed: Array[String] = []
+	var failures: Array[String] = []
+	for slot_id in range(1, SaveSchema.SLOT_COUNT + 1):
+		for path in _paths_for_slot(slot_id):
+			if not FileAccess.file_exists(path):
+				continue
+			var absolute_path := ProjectSettings.globalize_path(path)
+			var error := DirAccess.remove_absolute(absolute_path)
+			if error != OK:
+				failures.append(path)
+			else:
+				removed.append(path)
+	RunState.clear_selected_slot()
+	slots_changed.emit()
+	return {
+		"ok": failures.is_empty(),
+		"error": (
+			""
+			if failures.is_empty()
+			else "Could not delete: %s" % "; ".join(failures)
+		),
+		"removed": removed,
+		"removed_count": removed.size(),
+	}
 
 
 func delete_transient_only() -> void:
@@ -434,7 +499,12 @@ func path_snapshot() -> Dictionary:
 	}
 
 
-func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary:
+func _write_atomic(
+	slot_id: int,
+	data: Dictionary,
+	creating: bool,
+	announce: bool = true,
+) -> Dictionary:
 	var save_path := slot_path(slot_id)
 	if FileAccess.file_exists(save_path):
 		var committed := _load_path(save_path)
@@ -448,10 +518,15 @@ func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary
 		var recovery := recover_slot(slot_id)
 		if not recovery.ok:
 			return recovery
-	return _commit_atomic(slot_id, data, creating)
+	return _commit_atomic(slot_id, data, creating, announce)
 
 
-func _commit_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary:
+func _commit_atomic(
+	slot_id: int,
+	data: Dictionary,
+	creating: bool,
+	announce: bool = true,
+) -> Dictionary:
 	var validation := SaveSchema.validate_save_for_slot(data, slot_id)
 	if not validation.ok:
 		return _report("Refused to save unsafe state: %s" % validation.error)
@@ -542,7 +617,8 @@ func _commit_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionar
 		)
 	_remove_if_present(prior_path)
 	_remove_if_present(temp_path)
-	save_written.emit(save_path)
+	if announce:
+		save_written.emit(save_path)
 	return {"ok": true, "error": ""}
 
 

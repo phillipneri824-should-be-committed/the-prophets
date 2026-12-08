@@ -24,7 +24,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if RunState.has_unsafe_state():
+	if RunState.blocks_player_control():
 		velocity = Vector2.ZERO
 		return
 	_apply_gravity(delta)

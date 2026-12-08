@@ -1,0 +1,36 @@
+{
+  "slug": "buch-field-of-the-floating-islands",
+  "title": "The Field of the Floating Islands",
+  "creator": "Buch",
+  "license": "CC0",
+  "source": "https://opengameart.org/content/the-field-of-the-floating-islands",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:03:02.042856+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/tiles_16.png",
+      "path": "files/tiles_16.png",
+      "bytes": 27426,
+      "sha256": "507a412131be138fedfff1958d55b3b6f8af27d7b71c3e7f0f13213aff02a4b7",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/tiles_packed_1.png",
+      "path": "files/tiles_packed_1.png",
+      "bytes": 21019,
+      "sha256": "d346d07b921f7c8367c743579d1e55caf8d2cfefd656176316bb00ba74f86ba6",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/snow-expansion.png",
+      "path": "files/snow-expansion.png",
+      "bytes": 39984,
+      "sha256": "0690b7a0bafc5f63c93eee3304cfb3b8ffbd3fd4bac338c5f8bf951bc8ebcace",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

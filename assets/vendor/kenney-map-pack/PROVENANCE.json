@@ -1,0 +1,22 @@
+{
+  "slug": "kenney-map-pack",
+  "title": "Kenney Map Pack",
+  "creator": "Kenney",
+  "license": "CC0",
+  "source": "https://kenney.nl/assets/map-pack",
+  "kind": "kenney",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:03:54.368900+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://kenney.nl/download/6173736574732f6d61702d7061636b/e1ac54eb91ee1839180d4a37b8af63886b963a4d41cd01d2237e1046dfc3fc76",
+      "path": "files/kenney-map-pack.zip",
+      "bytes": 2347889,
+      "sha256": "6298e198de4e05e0d573bdca0c58198b6375bb0fed45f29d4f0ecf84abf49c49",
+      "cached": false
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

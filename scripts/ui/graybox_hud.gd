@@ -290,6 +290,6 @@ func _dismiss_action_prompt() -> void:
 
 
 func _exit_to_title() -> void:
-	get_tree().paused = false
-	RunState.clear_unsafe_states()
-	get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")
+	pause_panel.visible = false
+	map_panel.visible = false
+	TransitionService.go_to_title()

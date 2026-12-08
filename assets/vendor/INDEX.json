@@ -1,0 +1,610 @@
+{
+  "generated_at": "2026-12-08T02:11:01.518646+00:00",
+  "root": "assets/vendor",
+  "note": "Reference pack gathering for investigation. Not approved production art.",
+  "packs": [
+    {
+      "slug": "2dpixx-rpg-hero-walking",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/rpg-hero-walking-cycle",
+      "license": "CC-BY 3.0"
+    },
+    {
+      "slug": "andhegames-assorted-32x32-creatures",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/assorted-32x32-creatures",
+      "license": "CC0"
+    },
+    {
+      "slug": "andhegames-more-assorted-32x32-creatures",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/more-assorted-32x32-creatures",
+      "license": "CC0"
+    },
+    {
+      "slug": "animated-ocean-tileset-zabin",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 3,
+      "error": null,
+      "source": "https://opengameart.org/content/animated-ocean-tileset",
+      "license": "CC-BY / GPL (verify on page)"
+    },
+    {
+      "slug": "anokolisa-world-build-pack",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://anokolisa.itch.io/world-build-pack",
+      "license": "UNCLEAR on free page \u2014 verify before shipping use"
+    },
+    {
+      "slug": "antifarea-rpg-sprites-enlarged",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/antifareas-rpg-sprite-set-1-enlarged-w-transparent-background",
+      "license": "CC-BY 3.0 (+ OGA link-back)"
+    },
+    {
+      "slug": "antifarea-twelve-16x18-rpg-sprites",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/twelve-16x18-rpg-sprites-plus-base",
+      "license": "CC-BY 3.0 (+ OGA link-back)"
+    },
+    {
+      "slug": "beach-tileset-chikenwingjja",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/beach-tileset",
+      "license": "CC0"
+    },
+    {
+      "slug": "blackhole42-32x32-character-animations",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://blackhole42.itch.io/32x32-character-animations",
+      "license": "itch commercial OK; no asset redistrib"
+    },
+    {
+      "slug": "boundworlds-acolytes",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://opengameart.org/content/boundworlds-acolytes-human-and-monster",
+      "license": "CC-BY / CC-BY-SA (multi)"
+    },
+    {
+      "slug": "boundworlds-character-base",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/boundworlds-character-base",
+      "license": "CC-BY / CC-BY-SA (multi)"
+    },
+    {
+      "slug": "boundworlds-npc-girl",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/boundworlds-npc-girl",
+      "license": "GPL 3.0 / OGA-BY 3.0"
+    },
+    {
+      "slug": "buch-field-of-the-floating-islands",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 3,
+      "error": null,
+      "source": "https://opengameart.org/content/the-field-of-the-floating-islands",
+      "license": "CC0"
+    },
+    {
+      "slug": "buch-orthographic-outdoor-tiles",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/orthographic-outdoor-tiles",
+      "license": "CC0"
+    },
+    {
+      "slug": "cainos-pixel-art-top-down-basic",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://cainos.itch.io/pixel-art-top-down-basic",
+      "license": "itch commercial OK; no asset redistrib"
+    },
+    {
+      "slug": "chabull-ground-grass-sand",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/ground-tileset-grass-sand",
+      "license": "CC-BY 3.0"
+    },
+    {
+      "slug": "chalaka-simple-2d-character-32x32",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://chalaka-sadew.itch.io/simple-2d-character-32x32-animated-character-pack-free",
+      "license": "itch commercial OK; no raw redistrib"
+    },
+    {
+      "slug": "cozy-ledge-characters-free-lite",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kaymue.itch.io/cozy-ledge-characters",
+      "license": "PERSONAL / NON-COMMERCIAL only (Free Lite)"
+    },
+    {
+      "slug": "craftpix-free-swamp-tileset",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://free-game-assets.itch.io/free-swamp-2d-tileset-pixel-art",
+      "license": "Craftpix freebie (verify page LICENSE)"
+    },
+    {
+      "slug": "desert-tileset-mrbeast",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/desert-tileset-0",
+      "license": "CC-BY 3.0"
+    },
+    {
+      "slug": "docomio-medieval-europe-free-characters",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://docomio.itch.io/medieval-europe-free-characters-32x32",
+      "license": "itch commercial OK; see LICENSE.txt"
+    },
+    {
+      "slug": "eldiran-32x32-rpg-characters",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://opengameart.org/content/32x32-rpg-character-sprites",
+      "license": "CC0"
+    },
+    {
+      "slug": "emcee-flesher-chibi-builder-v3",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 9,
+      "error": null,
+      "source": "https://opengameart.org/content/16x16-chibi-rpg-character-builder-v3",
+      "license": "CC-BY 4.0"
+    },
+    {
+      "slug": "gandalfhardcore-overworld-32x32",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 3,
+      "error": null,
+      "source": "https://gandalfhardcore.itch.io/free-pixel-art-sidescroller-asset-pack-32x32-overworld",
+      "license": "itch free (verify LICENSE)"
+    },
+    {
+      "slug": "ghostbyte-shepherd-dogs-32x32",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/ghostbyte-dev-shepherd-dogs-32x32",
+      "license": "CC-BY 3.0"
+    },
+    {
+      "slug": "hyptosis-lots-of-tiles",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 7,
+      "error": null,
+      "source": "https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis",
+      "license": "CC-BY 3.0"
+    },
+    {
+      "slug": "ivan-voirol-basic-map-32x32",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 6,
+      "error": null,
+      "source": "https://opengameart.org/content/basic-map-32x32-by-ivan-voirol",
+      "license": "CC-BY 3.0 / GPL"
+    },
+    {
+      "slug": "ivan-voirol-slates-32x32",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 3,
+      "error": null,
+      "source": "https://opengameart.org/content/slates-32x32px-orthogonal-tileset-by-ivan-voirol",
+      "license": "CC-BY 4.0"
+    },
+    {
+      "slug": "kenney-map-pack",
+      "kind": "kenney",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kenney.nl/assets/map-pack",
+      "license": "CC0"
+    },
+    {
+      "slug": "kenney-pirate-pack",
+      "kind": "kenney",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kenney.nl/assets/pirate-pack",
+      "license": "CC0"
+    },
+    {
+      "slug": "kenney-pixel-platformer",
+      "kind": "kenney",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kenney.nl/assets/pixel-platformer",
+      "license": "CC0"
+    },
+    {
+      "slug": "kenney-roguelike-rpg-pack",
+      "kind": "kenney",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kenney.nl/assets/roguelike-rpg-pack",
+      "license": "CC0"
+    },
+    {
+      "slug": "kenney-tiny-town",
+      "kind": "kenney",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kenney.nl/assets/tiny-town",
+      "license": "CC0"
+    },
+    {
+      "slug": "kenney-toon-characters-1",
+      "kind": "kenney",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kenney.nl/assets/toon-characters",
+      "license": "CC0"
+    },
+    {
+      "slug": "kettoman-farmer-base-32x32",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations",
+      "license": "itch commercial OK; credit appreciated"
+    },
+    {
+      "slug": "kettoman-free-pixel-characters-32x32",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://kettoman.itch.io/free-pixel-characters-pack-32x32",
+      "license": "itch commercial OK; no asset redistrib"
+    },
+    {
+      "slug": "liberated-pixel-cup-base-assets",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "license": "CC-BY-SA 3.0 / GPL 3.0"
+    },
+    {
+      "slug": "lost-garden-32x32-resized",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/2d-lost-garden-zelda-style-tiles-resized-to-32x32-with-additions",
+      "license": "CC-BY 3.0"
+    },
+    {
+      "slug": "lpc-animated-water-waterfalls",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-animated-water-and-waterfalls",
+      "license": "CC-BY-SA 3.0"
+    },
+    {
+      "slug": "lpc-arabic-elements",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-arabic-elements",
+      "license": "CC-BY 3.0/4.0 / GPL 3.0"
+    },
+    {
+      "slug": "lpc-beach-desert",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-beach-desert",
+      "license": "CC-BY-SA 3.0"
+    },
+    {
+      "slug": "lpc-character-bases",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-character-bases",
+      "license": "CC-BY-SA 3.0 / GPL 3.0"
+    },
+    {
+      "slug": "lpc-colorful-sand-deep-water",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 13,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-colorful-sand-deep-water",
+      "license": "LPC lineage (verify on page)"
+    },
+    {
+      "slug": "lpc-farming-tilesets",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-farming-tilesets-magic-animations-and-ui-elements",
+      "license": "CC-BY-SA 3.0 / GPL 3.0"
+    },
+    {
+      "slug": "lpc-medieval-fantasy-character-sprites",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "license": "CC-BY-SA 3.0 / GPL / OGA-BY"
+    },
+    {
+      "slug": "lpc-ship",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-ship",
+      "license": "CC-BY 4.0 / GPL / OGA-BY 3.0"
+    },
+    {
+      "slug": "lpc-terrains",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-terrains",
+      "license": "CC-BY-SA 3.0 / 4.0"
+    },
+    {
+      "slug": "lpc-tile-atlas",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-tile-atlas",
+      "license": "CC-BY-SA 3.0 / GPL 3.0"
+    },
+    {
+      "slug": "lpc-wooden-ship-tiles",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/lpc-wooden-ship-tiles",
+      "license": "CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0"
+    },
+    {
+      "slug": "mage-city-arcanos",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/mage-city-arcanos",
+      "license": "CC0 (per OGA upload)"
+    },
+    {
+      "slug": "master484-cute-sprites-pack-1",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/cute-sprites-pack-1",
+      "license": "CC-BY 3.0 / OGA-BY 3.0"
+    },
+    {
+      "slug": "obssidian-adventurer-free",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://obssidian-art.itch.io/obssidian-adventurer-free-32x32-top-down-character",
+      "license": "itch commercial OK; no pack redistrib"
+    },
+    {
+      "slug": "pipoya-free-rpg-character-sprites-32x32",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 3,
+      "error": null,
+      "source": "https://pipoya.itch.io/pipoya-free-rpg-character-sprites-32x32",
+      "license": "Pipoya free (commercial OK; no asset redistrib)"
+    },
+    {
+      "slug": "pipoya-free-rpg-character-sprites-nekonin",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://pipoya.itch.io/pipoya-free-rpg-character-sprites-nekonin",
+      "license": "Pipoya free (commercial OK; no asset redistrib)"
+    },
+    {
+      "slug": "pixel-townsfolk-free",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://anemoncreative.itch.io/pixel-townsfolk-free-sprites",
+      "license": "itch commercial OK; no asset redistrib"
+    },
+    {
+      "slug": "rafaelmatos-epic-rpg-world-free-demo",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://rafaelmatos.itch.io/epic-rpg-world-pack-free-demo-ancient-ruins-asset-tileset",
+      "license": "itch free demo (verify LICENSE)"
+    },
+    {
+      "slug": "redshrike-rpg-enemies-updated",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/16x16-16x24-32x32-rpg-enemies-updated",
+      "license": "CC-BY 3.0 / OGA-BY 3.0"
+    },
+    {
+      "slug": "reodesuxz-free-characters-vol1",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://reodesuxz.itch.io/free-pixel-character-sprites-32x32",
+      "license": "itch commercial OK; no pack redistrib"
+    },
+    {
+      "slug": "reodesuxz-free-characters-vol2",
+      "kind": "itch",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://reodesuxz.itch.io/free-pixel-character-sprites-vol-2-32x32",
+      "license": "itch commercial OK; no pack redistrib"
+    },
+    {
+      "slug": "rpg-tiles-cobble-town",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 2,
+      "error": null,
+      "source": "https://opengameart.org/content/rpg-tiles-cobble-stone-paths-town-objects",
+      "license": "CC-BY-SA (verify on page)"
+    },
+    {
+      "slug": "sevarihk-ship-tileset",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 6,
+      "error": null,
+      "source": "https://opengameart.org/content/ship-tileset",
+      "license": "CC-BY 4.0"
+    },
+    {
+      "slug": "surt-simple-broad-purpose-tileset",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/simple-broad-purpose-tileset",
+      "license": "CC0"
+    },
+    {
+      "slug": "tiled-terrains",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/tiled-terrains",
+      "license": "CC-BY-SA 3.0 / GPL 3.0"
+    },
+    {
+      "slug": "tiny-skelly-rpg-enemies-rework",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/tiny-skelly-rpg-enemies-rework",
+      "license": "CC-BY 3.0 / OGA-BY 3.0"
+    },
+    {
+      "slug": "whispers-of-avalon-grassland",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 6,
+      "error": null,
+      "source": "https://opengameart.org/content/whispers-of-avalon-grassland-tileset",
+      "license": "CC-BY 3.0 / GPL"
+    },
+    {
+      "slug": "woa-animated-ocean",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 3,
+      "error": null,
+      "source": "https://opengameart.org/content/whispers-of-avalon-animated-ocean-tileset",
+      "license": "CC-BY / GPL (verify on page)"
+    },
+    {
+      "slug": "zrpg-beach",
+      "kind": "oga",
+      "status": "ok",
+      "file_count": 1,
+      "error": null,
+      "source": "https://opengameart.org/content/zrpg-beach",
+      "license": "verify on page"
+    }
+  ]
+}

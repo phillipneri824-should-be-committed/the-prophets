@@ -1,0 +1,22 @@
+{
+  "slug": "lpc-arabic-elements",
+  "title": "[LPC] Arabic Elements",
+  "creator": "Sharm / Lanea Zimmerman",
+  "license": "CC-BY 3.0/4.0 / GPL 3.0",
+  "source": "https://opengameart.org/content/lpc-arabic-elements",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:50.130414+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/arabic%20set.zip",
+      "path": "files/arabic set.zip",
+      "bytes": 46370,
+      "sha256": "a87ae65de91678003bb7f5ce34acc7c41b164a935e7e41d07a57112c058d5eaa",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}
