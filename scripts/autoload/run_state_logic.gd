@@ -8,6 +8,9 @@ const FRESH_TRANSIENT := {
 	"demon_hp": 2,
 	"attack_on_cooldown": false,
 	"protection_remaining": 0.0,
+	"dialogue_active": false,
+	"modal_active": false,
+	"interaction_active": false,
 	"puzzle": {
 		"progress": [false, false, false],
 		"no_progress_elapsed": 0.0,

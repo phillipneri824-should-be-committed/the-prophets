@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const MapSafetyScript = preload("res://scripts/ui/map_safety.gd")
+const CampaignRegistryScript = preload("res://scripts/data/campaign_registry.gd")
 const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 
 @export var map_allowed := true
@@ -54,16 +56,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_pause(not pause_panel.visible)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("map"):
-		if not map_allowed or RunState.has_unsafe_state():
-			var result := SaveService.request_safe_action("map")
-			_show_action_prompt(
-				str(result.get(
-					"prompt",
-					"The map is unavailable right now. Return safely to play.",
-				))
-			)
-		else:
-			_set_map(not map_panel.visible)
+		var result := _set_map(not map_panel.visible)
+		if not bool(result.ok):
+			_show_action_prompt(str(result.reason))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("hint") and not pause_panel.visible:
 		_request_hint()
@@ -129,15 +124,41 @@ func _set_pause(value: bool) -> void:
 	get_tree().paused = value
 
 
-func _set_map(value: bool) -> void:
-	if pause_panel.visible:
-		return
-	map_panel.visible = value
-	if value:
-		RunState.enter_unsafe_state("map")
-	else:
+func _set_map(value: bool) -> Dictionary:
+	if not value:
+		if not map_panel.visible:
+			return {"ok": true, "allowed": false, "reason": "no map open"}
+		map_panel.visible = false
 		RunState.leave_unsafe_state("map")
-	get_tree().paused = value
+		if not pause_panel.visible:
+			get_tree().paused = false
+		return {"ok": true, "allowed": false, "reason": "closed"}
+	var guidance := _map_guidance()
+	var decision: Dictionary = MapSafetyScript.evaluate({
+		"scene_id": RunState.current_scene_id,
+		"map_allowed": map_allowed,
+		"safe_scene_ids": guidance.get("safe_scene_ids", []),
+		"transitioning": TransitionService.is_transitioning(),
+		"world_paused": get_tree().paused,
+		"pause_visible": pause_panel.visible,
+		"dialogue_active": RunState.transient.get("dialogue_active", false),
+		"modal_active": RunState.transient.get("modal_active", false),
+		"interaction_active": RunState.transient.get("interaction_active", false),
+	})
+	if not bool(decision.ok):
+		_show_message(str(decision.reason))
+		return decision
+	if RunState.has_unsafe_state():
+		return {
+			"ok": false,
+			"allowed": false,
+			"reason": "Map unavailable while the current state is unsafe. Return safely to play.",
+		}
+	_refresh_map(guidance)
+	map_panel.visible = true
+	RunState.enter_unsafe_state("map")
+	get_tree().paused = true
+	return decision
 
 
 func _return_to_title() -> void:
@@ -174,6 +195,47 @@ func _connect_puzzle_feedback() -> void:
 		reset_puzzle_button.visible = false
 		return
 	puzzle.feedback_requested.connect(_show_message)
+
+
+func _map_guidance() -> Dictionary:
+	var campaign := CampaignRegistryScript.get_campaign(RunState.selected_campaign_id)
+	if campaign.is_empty():
+		campaign = CampaignRegistryScript.get_campaign(
+			CampaignRegistryScript.DEFAULT_CAMPAIGN_ID
+		)
+	return campaign.get("map_guidance", {})
+
+
+func _refresh_map(guidance: Dictionary) -> void:
+	var title: Label = %MapTitle
+	var current: Label = %CurrentLocation
+	var sites: Label = %Sites
+	var gate: Label = %ActiveGate
+	var legend: Label = %Legend
+	title.text = str(guidance.get("title", "WHOLE MAP"))
+	var site_lines: Array[String] = []
+	var current_name := "Unknown location"
+	for raw_site in guidance.get("sites", []):
+		var site: Dictionary = raw_site
+		var marker := str(site.get("marker", "[S]"))
+		var is_current := str(site.id) == RunState.current_scene_id
+		if is_current:
+			marker = "[YOU]"
+			current_name = str(site.name)
+		site_lines.append(
+			"%s  %s — %s" % [
+				marker,
+				site.name,
+				site.get("description", "Registered site"),
+			]
+		)
+	current.text = "CURRENT LOCATION  •  [YOU] %s" % current_name
+	sites.text = "\n".join(site_lines)
+	var active_gate: Dictionary = guidance.get("active_gate", {})
+	gate.text = "[GATE]  %s" % active_gate.get("label", "ACTIVE GATE UNAVAILABLE")
+	legend.text = "%s\nNO FAST TRAVEL • M / Esc closes map" % guidance.get(
+		"legend", "[YOU] current location   [S] site marker"
+	)
 
 
 func _request_hint() -> void:

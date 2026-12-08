@@ -164,25 +164,77 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -100.0
-offset_right = 180.0
-offset_bottom = 100.0
+offset_left = -260.0
+offset_top = -140.0
+offset_right = 260.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Map" type="Label" parent="MapPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="MapTitle" type="Label" parent="MapPanel"]
+unique_name_in_owner = true
+layout_mode = 0
 offset_left = 12.0
-offset_top = 10.0
-offset_right = -12.0
-offset_bottom = -10.0
+offset_top = 8.0
+offset_right = 508.0
+offset_bottom = 38.0
+text = "SYNTHETIC CAMPAIGN WHOLE MAP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CurrentLocation" type="Label" parent="MapPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 504.0
+offset_bottom = 72.0
+text = "CURRENT LOCATION  •  [YOU] TEST TOWN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Sites" type="Label" parent="MapPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 78.0
+offset_right = 496.0
+offset_bottom = 136.0
+text = "[YOU] TEST TOWN — Safe top-down hub\n[S] TEST ARENA — Active adventure route"
+vertical_alignment = 1
+
+[node name="ActiveGate" type="Label" parent="MapPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 138.0
+offset_right = 496.0
+offset_bottom = 180.0
+text = "[GATE] ACTIVE GATE • EAST TOWN EXIT → TEST ARENA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Legend" type="Label" parent="MapPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 184.0
+offset_right = 504.0
+offset_bottom = 254.0
+text = "[YOU] current location   [S] site marker   [GATE] Active Gate\nBracket labels and words identify every symbol without color.\nNO FAST TRAVEL • M / Esc closes map"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="PauseNotice" type="Label" parent="MapPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 252.0
+offset_right = 504.0
+offset_bottom = 278.0
+text = "WORLD PAUSED • guidance view only"
 grow_horizontal = 2
 grow_vertical = 2
-text = "GRAYBOX MAP\n\n[TOWN]  ── E transition ──  [ARENA]\n\nM / Esc closes • no fast travel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
