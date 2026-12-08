@@ -1,0 +1,45 @@
+class_name ItemRegistry
+extends RefCounted
+
+const OPTIONAL_CAPACITY := 2
+const REQUIRED_COMPLETION_KEY := "synthetic-gate-key"
+
+const ITEMS := [
+	{
+		"id": "synthetic-town-token",
+		"display_name": "Synthetic Town Token",
+		"kind": "optional_item",
+	},
+	{
+		"id": "synthetic-arena-token",
+		"display_name": "Synthetic Arena Token",
+		"kind": "optional_item",
+	},
+	{
+		"id": "synthetic-spare-token",
+		"display_name": "Synthetic Spare Token",
+		"kind": "optional_item",
+	},
+	{
+		"id": REQUIRED_COMPLETION_KEY,
+		"display_name": "Synthetic Gate Key",
+		"kind": "required_key",
+	},
+	{
+		"id": "synthetic-keepsake-trophy",
+		"display_name": "Synthetic Keepsake Trophy",
+		"kind": "trophy",
+	},
+]
+
+
+static func get_item(item_id: String) -> Dictionary:
+	for item in ITEMS:
+		if str(item.id) == item_id:
+			return (item as Dictionary).duplicate(true)
+	return {}
+
+
+static func has_kind(item_id: String, kind: String) -> bool:
+	var item := get_item(item_id)
+	return not item.is_empty() and str(item.kind) == kind

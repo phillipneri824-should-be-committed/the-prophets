@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/graybox/side_scroll_player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/target_actor.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/actors/checkpoint.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/actors/danger_zone.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/challenges/local_puzzle.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/presentation/terrain_patch.gd" id="8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_left"]
 size = Vector2(480, 72)
@@ -40,17 +41,14 @@ offset_right = 256.0
 offset_bottom = 224.0
 color = Color(0.18, 0.2, 0.27, 1)
 
+[node name="TerrainFoundation" type="Node2D" parent="."]
+script = ExtResource("8")
+layout_name = "arena"
+
 [node name="LeftGround" type="StaticBody2D" parent="."]
 position = Vector2(240, 324)
 collision_layer = 1
 collision_mask = 0
-
-[node name="GroundVisual" type="ColorRect" parent="LeftGround"]
-offset_left = -240.0
-offset_top = -36.0
-offset_right = 240.0
-offset_bottom = 36.0
-color = Color(0.34, 0.38, 0.42, 1)
 
 [node name="Collision" type="CollisionShape2D" parent="LeftGround"]
 shape = SubResource("RectangleShape2D_ground_left")
@@ -59,13 +57,6 @@ shape = SubResource("RectangleShape2D_ground_left")
 position = Vector2(592, 324)
 collision_layer = 1
 collision_mask = 0
-
-[node name="GroundVisual" type="ColorRect" parent="RightGround"]
-offset_left = -48.0
-offset_top = -36.0
-offset_right = 48.0
-offset_bottom = 36.0
-color = Color(0.34, 0.38, 0.42, 1)
 
 [node name="Collision" type="CollisionShape2D" parent="RightGround"]
 shape = SubResource("RectangleShape2D_ground_right")
@@ -199,12 +190,6 @@ starting_hp = 3
 position = Vector2(432, 288)
 target_kind = "demon"
 starting_hp = 2
-
-[node name="DemonVisualOverride" type="ColorRect" parent="Demon"]
-offset_left = -16.0
-offset_top = -32.0
-offset_right = 16.0
-color = Color(0.78, 0.22, 0.62, 1)
 
 [node name="DangerZone" type="Area2D" parent="."]
 position = Vector2(512, 344)

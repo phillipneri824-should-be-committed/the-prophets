@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+const MapSafetyScript = preload("res://scripts/ui/map_safety.gd")
+const CampaignRegistryScript = preload("res://scripts/data/campaign_registry.gd")
+const ItemRegistry = preload("res://scripts/data/item_registry.gd")
+
 @export var map_allowed := true
 
 @onready var pause_panel: Panel = %PausePanel
@@ -8,6 +12,7 @@ extends CanvasLayer
 @onready var message: Label = %Message
 @onready var hint_button: Button = %HintButton
 @onready var reset_puzzle_button: Button = %ResetPuzzleButton
+@onready var unsafe_prompt = %UnsafeStatePrompt
 
 
 func _ready() -> void:
@@ -16,11 +21,16 @@ func _ready() -> void:
 	map_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
 	%TitleButton.pressed.connect(_return_to_title)
+	%SaveButton.pressed.connect(_request_manual_save)
+	%QuitButton.pressed.connect(_request_quit)
 	hint_button.pressed.connect(_request_hint)
 	reset_puzzle_button.pressed.connect(_reset_puzzle)
 	RunState.state_changed.connect(_refresh)
 	SaveService.error_reported.connect(_show_message)
 	SaveService.save_written.connect(_on_save_written)
+	SaveService.exit_blocked.connect(_on_exit_blocked)
+	unsafe_prompt.decision_confirmed.connect(_dismiss_action_prompt)
+	unsafe_prompt.decision_cancelled.connect(_dismiss_action_prompt)
 	call_deferred("_connect_puzzle_feedback")
 	_refresh()
 
@@ -32,17 +42,23 @@ func _exit_tree() -> void:
 		SaveService.error_reported.disconnect(_show_message)
 	if SaveService.save_written.is_connected(_on_save_written):
 		SaveService.save_written.disconnect(_on_save_written)
+	if SaveService.exit_blocked.is_connected(_on_exit_blocked):
+		SaveService.exit_blocked.disconnect(_on_exit_blocked)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if unsafe_prompt.visible:
+		return
 	if event.is_action_pressed("pause"):
 		if map_panel.visible:
 			_set_map(false)
 		else:
 			_set_pause(not pause_panel.visible)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("map") and map_allowed:
-		_set_map(not map_panel.visible)
+	elif event.is_action_pressed("map"):
+		var result := _set_map(not map_panel.visible)
+		if not bool(result.ok):
+			_show_action_prompt(str(result.reason))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("hint") and not pause_panel.visible:
 		_request_hint()
@@ -64,13 +80,24 @@ func _refresh() -> void:
 		if protection > 0.0
 		else "PROTECTION READY"
 	)
-	diagnostics.text = "SCENE %s   HP %d/%d   %s\nCHECKPOINT %s" % [
+	var inventory: Dictionary = RunState.durable.get("inventory", {})
+	var optional_items: Array = inventory.get("optional_items", [])
+	var protected_keys: Array = inventory.get("protected_key_items", [])
+	var rewards: Array = RunState.durable.get("rewards", [])
+	diagnostics.text = (
+		"SCENE %s   HP %d/%d   %s\nCHECKPOINT %s   OPTIONAL %d/%d   KEYS %d   TROPHIES %d"
+		% [
 		RunState.current_scene_id.to_upper(),
 		hp,
 		GrayboxConfig.STARTING_HP,
 		protection_text,
 		RunState.durable.get("checkpoint_id", "none"),
+		optional_items.size(),
+		ItemRegistry.OPTIONAL_CAPACITY,
+		protected_keys.size(),
+		rewards.size(),
 	]
+	)
 
 
 func _show_message(text: String) -> bool:
@@ -90,19 +117,72 @@ func _set_pause(value: bool) -> void:
 	if map_panel.visible:
 		_set_map(false)
 	pause_panel.visible = value
+	if value:
+		RunState.enter_unsafe_state("menu")
+	else:
+		RunState.leave_unsafe_state("menu")
 	get_tree().paused = value
 
 
-func _set_map(value: bool) -> void:
-	if pause_panel.visible:
-		return
-	map_panel.visible = value
-	get_tree().paused = value
+func _set_map(value: bool) -> Dictionary:
+	if not value:
+		if not map_panel.visible:
+			return {"ok": true, "allowed": false, "reason": "no map open"}
+		map_panel.visible = false
+		RunState.leave_unsafe_state("map")
+		if not pause_panel.visible:
+			get_tree().paused = false
+		return {"ok": true, "allowed": false, "reason": "closed"}
+	var guidance := _map_guidance()
+	var decision: Dictionary = MapSafetyScript.evaluate({
+		"scene_id": RunState.current_scene_id,
+		"map_allowed": map_allowed,
+		"safe_scene_ids": guidance.get("safe_scene_ids", []),
+		"transitioning": TransitionService.is_transitioning(),
+		"world_paused": get_tree().paused,
+		"pause_visible": pause_panel.visible,
+		"dialogue_active": RunState.transient.get("dialogue_active", false),
+		"modal_active": RunState.transient.get("modal_active", false),
+		"interaction_active": RunState.transient.get("interaction_active", false),
+	})
+	if not bool(decision.ok):
+		_show_message(str(decision.reason))
+		return decision
+	if RunState.has_unsafe_state():
+		return {
+			"ok": false,
+			"allowed": false,
+			"reason": "Map unavailable while the current state is unsafe. Return safely to play.",
+		}
+	_refresh_map(guidance)
+	map_panel.visible = true
+	RunState.enter_unsafe_state("map")
+	get_tree().paused = true
+	return decision
 
 
 func _return_to_title() -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")
+	var result := _request_pause_safe_action("return_to_title")
+	if not result.ok:
+		_show_action_prompt(str(result.get("prompt", result.get("error", ""))))
+		return
+	_exit_to_title()
+
+
+func _request_manual_save() -> Dictionary:
+	var result := _request_pause_safe_action("save")
+	if not result.ok:
+		_show_action_prompt(str(result.get("prompt", result.get("error", ""))))
+	return result
+
+
+func _request_quit() -> void:
+	var result := _request_pause_safe_action("quit")
+	if not result.ok:
+		_show_action_prompt(str(result.get("prompt", result.get("error", ""))))
+	elif bool(result.get("continue_exit", false)):
+		get_tree().paused = false
+		get_tree().quit()
 
 
 func _connect_puzzle_feedback() -> void:
@@ -115,6 +195,47 @@ func _connect_puzzle_feedback() -> void:
 		reset_puzzle_button.visible = false
 		return
 	puzzle.feedback_requested.connect(_show_message)
+
+
+func _map_guidance() -> Dictionary:
+	var campaign := CampaignRegistryScript.get_campaign(RunState.selected_campaign_id)
+	if campaign.is_empty():
+		campaign = CampaignRegistryScript.get_campaign(
+			CampaignRegistryScript.DEFAULT_CAMPAIGN_ID
+		)
+	return campaign.get("map_guidance", {})
+
+
+func _refresh_map(guidance: Dictionary) -> void:
+	var title: Label = %MapTitle
+	var current: Label = %CurrentLocation
+	var sites: Label = %Sites
+	var gate: Label = %ActiveGate
+	var legend: Label = %Legend
+	title.text = str(guidance.get("title", "WHOLE MAP"))
+	var site_lines: Array[String] = []
+	var current_name := "Unknown location"
+	for raw_site in guidance.get("sites", []):
+		var site: Dictionary = raw_site
+		var marker := str(site.get("marker", "[S]"))
+		var is_current := str(site.id) == RunState.current_scene_id
+		if is_current:
+			marker = "[YOU]"
+			current_name = str(site.name)
+		site_lines.append(
+			"%s  %s — %s" % [
+				marker,
+				site.name,
+				site.get("description", "Registered site"),
+			]
+		)
+	current.text = "CURRENT LOCATION  •  [YOU] %s" % current_name
+	sites.text = "\n".join(site_lines)
+	var active_gate: Dictionary = guidance.get("active_gate", {})
+	gate.text = "[GATE]  %s" % active_gate.get("label", "ACTIVE GATE UNAVAILABLE")
+	legend.text = "%s\nNO FAST TRAVEL • M / Esc closes map" % guidance.get(
+		"legend", "[YOU] current location   [S] site marker"
+	)
 
 
 func _request_hint() -> void:
@@ -137,3 +258,38 @@ func _reset_puzzle() -> void:
 	var puzzle := current_scene.get_node_or_null("LocalPuzzle")
 	if puzzle != null:
 		puzzle.reset_local_puzzle()
+
+
+func _show_action_prompt(text: String) -> void:
+	unsafe_prompt.show_decision(
+		text if not text.is_empty() else "That action is unavailable. Nothing was saved.",
+		"BACK",
+		"CANCEL",
+	)
+
+
+func _request_pause_safe_action(action: String) -> Dictionary:
+	var paused_for_menu := pause_panel.visible
+	if paused_for_menu:
+		RunState.leave_unsafe_state("menu")
+	var result := SaveService.request_safe_action(action)
+	if paused_for_menu and not bool(result.get("continue_exit", false)):
+		RunState.enter_unsafe_state("menu")
+	return result
+
+
+func _on_exit_blocked(_message: String, _action: String) -> void:
+	if not is_inside_tree() or unsafe_prompt.visible:
+		return
+	_show_action_prompt(_message)
+
+
+func _dismiss_action_prompt() -> void:
+	if pause_panel.visible:
+		%ResumeButton.grab_focus()
+
+
+func _exit_to_title() -> void:
+	get_tree().paused = false
+	RunState.clear_unsafe_states()
+	get_tree().change_scene_to_file("res://scenes/graybox/title.tscn")

@@ -5,14 +5,32 @@ const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
 signal error_reported(message: String)
 signal save_written(path: String)
 signal slots_changed
+signal exit_blocked(message: String, action: String)
 
 const DEFAULT_STORAGE_DIRECTORY := "user://graybox_saves"
 
 var _storage_directory := DEFAULT_STORAGE_DIRECTORY
+var _next_atomic_failure_stage := ""
+var _safe_action_running := false
 
 
 func _ready() -> void:
 	recover_all_slots()
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_CLOSE_REQUEST:
+		return
+	var current := get_tree().current_scene
+	if (
+		current != null
+		and current.get_scene_file_path() == "res://scenes/graybox/title.tscn"
+	):
+		get_tree().quit()
+		return
+	var result := request_safe_action("close")
+	if bool(result.get("continue_exit", false)):
+		get_tree().quit()
 
 
 func slot_path(slot_id: int) -> String:
@@ -148,6 +166,9 @@ func continue_run(slot_id: int = 0) -> Dictionary:
 
 
 func continue_slot(slot_id: int) -> Dictionary:
+	var recovery := recover_slot(slot_id)
+	if not recovery.ok:
+		return recovery
 	var loaded := inspect_slot(slot_id)
 	if not loaded.ok:
 		return _report(loaded.error)
@@ -173,6 +194,8 @@ func complete_campaign() -> Dictionary:
 				"durable": completion.previous_durable,
 				"scene_id": completion.previous_scene_id,
 				"spawn": completion.previous_spawn,
+				"safe_resume_position": completion.previous_safe_resume_position,
+				"checkpoint_transient": completion.previous_checkpoint_transient,
 			})
 			return written
 		slots_changed.emit()
@@ -184,13 +207,102 @@ func complete_campaign() -> Dictionary:
 	return completion
 
 
+func acquire_item(item_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.acquire_item(item_id))
+
+
+func grant_reward(reward_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.grant_reward(reward_id))
+
+
+func record_story_flag(flag_id: String, value: bool = true) -> Dictionary:
+	return _commit_durable_mutation(
+		RunState.record_story_flag(flag_id, value)
+	)
+
+
+func remember_reply(reply_id: String, choice_id: String) -> Dictionary:
+	return _commit_durable_mutation(
+		RunState.remember_reply(reply_id, choice_id)
+	)
+
+
 func write_safe(data: Dictionary) -> Dictionary:
 	var slot_id := _resolve_slot_id(int(data.get("slot_id", 0)))
 	if slot_id == 0:
 		return _report("Autosave refused because no named slot is selected.")
 	if RunState.selected_slot_id != slot_id:
 		return _report("Autosave refused because the save belongs to another slot.")
+	if RunState.has_unsafe_state():
+		return _blocked_safe_action(
+			RunState.unsafe_reason(),
+			"Autosave was cancelled because the game is in %s." % RunState.unsafe_reason(),
+		)
+	if not RunState.is_registered_safe_save(data):
+		return _blocked_safe_action(
+			"partial-state",
+			"Autosave was cancelled. Finish the current action at a Safe Resume Point first.",
+		)
 	return _write_atomic(slot_id, data, false)
+
+
+func request_safe_action(action: String) -> Dictionary:
+	if _safe_action_running:
+		return _blocked_safe_action(
+			"busy",
+			"Please wait for the current save request to finish, then try again.",
+		)
+	_safe_action_running = true
+	var result := {"ok": false, "error": "", "wrote": false, "continue_exit": false}
+	if RunState.has_unsafe_state():
+		result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
+		result["error"] = str(result["prompt"])
+		_safe_action_running = false
+		exit_blocked.emit(str(result["prompt"]), action)
+		return result
+	if action == "map":
+		result = {
+			"ok": true,
+			"error": "",
+			"prompt": "",
+			"wrote": false,
+			"continue_exit": false,
+		}
+		_safe_action_running = false
+		return result
+	if not action in ["save", "return_to_title", "close", "quit"]:
+		result = _blocked_safe_action(
+			"action",
+			"This action is unavailable. Return to play and try again.",
+		)
+		_safe_action_running = false
+		return result
+	if not RunState.has_registered_safe_boundary():
+		result = _blocked_safe_action(
+			"boundary",
+			"No Safe Resume Point is available yet. Return to play without closing.",
+		)
+		_safe_action_running = false
+		return result
+	var written := write_safe(RunState.registered_safe_save())
+	_safe_action_running = false
+	if not written.ok:
+		return {
+			"ok": false,
+			"error": str(written.error),
+			"prompt": "%s Exit was blocked so the previous save stays safe." % str(
+				written.error
+			),
+			"wrote": false,
+			"continue_exit": false,
+		}
+	return {
+		"ok": true,
+		"error": "",
+		"prompt": "",
+		"wrote": true,
+		"continue_exit": action != "save",
+	}
 
 
 func delete_slot(slot_id: int) -> Dictionary:
@@ -249,26 +361,42 @@ func recover_slot(slot_id: int) -> Dictionary:
 				"Slot %d contains a save for another slot identity; recovery files were preserved."
 				% slot_id
 			)
-		_remove_if_present(temp_path)
-		_remove_if_present(prior_path)
+		if bool(committed.get("migrated", false)):
+			var migration := _commit_atomic(
+				slot_id,
+				committed.data.duplicate(true),
+				false,
+			)
+			if not migration.ok:
+				return migration
+		else:
+			_remove_if_present(temp_path)
+			_remove_if_present(prior_path)
 		return {"ok": true, "error": ""}
 	if FileAccess.file_exists(prior_path):
 		var previous := _load_path(prior_path)
 		if not previous.ok or not previous.has("slot_id") or int(previous.slot_id) != slot_id:
 			return _report("Slot %d recovery backup is unreadable and was preserved." % slot_id)
-		var restore_error := DirAccess.rename_absolute(prior_path, save_path)
-		if restore_error != OK:
-			return _report("Slot %d recovery backup could not be restored." % slot_id)
-		_remove_if_present(temp_path)
+		var restore := _commit_atomic(
+			slot_id,
+			previous.data.duplicate(true),
+			true,
+		)
+		if not restore.ok:
+			return restore
 		return {"ok": true, "error": ""}
 	if FileAccess.file_exists(temp_path):
 		var staged := _load_path(temp_path)
 		if not staged.ok or int(staged.slot_id) != slot_id:
 			return _report("Slot %d interrupted autosave is unreadable and was preserved." % slot_id)
-		var commit_error := DirAccess.rename_absolute(temp_path, save_path)
-		if commit_error != OK:
-			return _report("Slot %d interrupted autosave could not be committed." % slot_id)
+		var commit := _commit_atomic(slot_id, staged.data.duplicate(true), true)
+		if not commit.ok:
+			return commit
 	return {"ok": true, "error": ""}
+
+
+func fail_next_atomic_write_for_tests(stage: String) -> void:
+	_next_atomic_failure_stage = stage
 
 
 func configure_paths_for_tests(name: String) -> Dictionary:
@@ -307,9 +435,23 @@ func path_snapshot() -> Dictionary:
 
 
 func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary:
-	var recovery := recover_slot(slot_id)
-	if not recovery.ok:
-		return recovery
+	var save_path := slot_path(slot_id)
+	if FileAccess.file_exists(save_path):
+		var committed := _load_path(save_path)
+		if not committed.ok:
+			return _report(committed.error)
+		if int(committed.slot_id) != slot_id:
+			return _report(
+				"Existing slot identity was preserved; this write did not target a mismatched slot."
+			)
+	else:
+		var recovery := recover_slot(slot_id)
+		if not recovery.ok:
+			return recovery
+	return _commit_atomic(slot_id, data, creating)
+
+
+func _commit_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary:
 	var validation := SaveSchema.validate_save_for_slot(data, slot_id)
 	if not validation.ok:
 		return _report("Refused to save unsafe state: %s" % validation.error)
@@ -328,26 +470,61 @@ func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary
 	_ensure_directory()
 	var temp_path := temporary_path(slot_id)
 	var prior_path := previous_path(slot_id)
+	var artifact_snapshot := _snapshot_slot_artifacts(slot_id)
 	_remove_if_present(temp_path)
+	if _consume_atomic_failure("open_temp"):
+		return _report(
+			"Could not open the slot temporary file."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot rollback failed while opening the temporary file."
+		)
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)
 	if file == null:
-		return _report("Could not open the slot temporary file.")
+		return _report(
+			"Could not open the slot temporary file."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot rollback failed while creating the temporary file; recovery artifacts were preserved."
+		)
 	file.store_string(JSON.stringify(data, "  "))
 	file.flush()
 	file.close()
 	var staged := _load_path(temp_path)
 	if not staged.ok:
-		_remove_if_present(temp_path)
-		return _report("Slot autosave validation failed; the previous save was preserved.")
+		return _report(
+			"Slot autosave validation failed; the previous save was preserved."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot rollback failed after staged validation; recovery artifacts were preserved."
+		)
+	if _consume_atomic_failure("after_stage"):
+		return _report(
+			"Simulated slot staging failure; the previous save was restored."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot rollback failed after staging; recovery artifacts were preserved."
+		)
 	_remove_if_present(prior_path)
 
 	var moved_previous := false
 	if FileAccess.file_exists(save_path):
 		var backup_error := DirAccess.rename_absolute(save_path, prior_path)
 		if backup_error != OK:
-			_remove_if_present(temp_path)
-			return _report("Could not protect the previous slot save; it was preserved.")
+			return _report(
+				"Could not protect the previous slot save; it was preserved."
+				if _restore_slot_artifacts(slot_id, artifact_snapshot)
+				else "Slot rollback failed while protecting the previous save."
+			)
 		moved_previous = true
+	if _consume_atomic_failure("after_backup"):
+		return _report(
+			"Simulated slot commit failure; the previous save was restored."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot rollback failed after backup; recovery artifacts were preserved."
+		)
+	if _consume_atomic_failure("before_final_rename"):
+		return _report(
+			"Simulated slot final-rename failure; the previous save was restored."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot rollback failed before the final rename."
+		)
 	var rename_error := DirAccess.rename_absolute(temp_path, save_path)
 	if rename_error != OK:
 		if moved_previous:
@@ -355,12 +532,30 @@ func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary
 			if rollback_error != OK:
 				return _report(
 					"Slot save commit failed and rollback is recoverable from its backup."
+					if _restore_slot_artifacts(slot_id, artifact_snapshot)
+					else "Slot save commit and rollback both failed; recovery artifacts were preserved."
 				)
-		_remove_if_present(temp_path)
-		return _report("Slot save could not be committed; the previous save was restored.")
+		return _report(
+			"Slot save could not be committed; the previous save was restored."
+			if _restore_slot_artifacts(slot_id, artifact_snapshot)
+			else "Slot save commit failed and automatic rollback was incomplete."
+		)
 	_remove_if_present(prior_path)
+	_remove_if_present(temp_path)
 	save_written.emit(save_path)
 	return {"ok": true, "error": ""}
+
+
+func _commit_durable_mutation(mutation: Dictionary) -> Dictionary:
+	if not bool(mutation.get("ok", false)):
+		return _report(str(mutation.get("error", "Durable state change was refused.")))
+	if not bool(mutation.get("changed", false)):
+		return mutation
+	var written := write_safe(mutation.save)
+	if not written.ok:
+		RunState.rollback_durable(mutation.previous_durable)
+		return written
+	return mutation
 
 
 func _slot_entry(slot_id: int) -> Dictionary:
@@ -449,7 +644,7 @@ func _load_path(path: String) -> Dictionary:
 			"ok": false,
 			"error": "Slot save is unreadable or malformed; it was preserved.",
 		}
-	return SaveSchema.validate_save(parser.data)
+	return SaveSchema.resolve_save(parser.data)
 
 
 func _resolve_slot_id(slot_id: int) -> int:
@@ -469,3 +664,63 @@ func _report(message: String) -> Dictionary:
 
 func _ensure_directory() -> void:
 	DirAccess.make_dir_recursive_absolute(_storage_directory)
+
+
+func _snapshot_slot_artifacts(slot_id: int) -> Dictionary:
+	var snapshot: Dictionary = {}
+	for path in _paths_for_slot(slot_id):
+		snapshot[path] = (
+			FileAccess.get_file_as_string(path)
+			if FileAccess.file_exists(path)
+			else null
+		)
+	return snapshot
+
+
+func _restore_slot_artifacts(slot_id: int, snapshot: Dictionary) -> bool:
+	_ensure_directory()
+	var restored := true
+	for path in _paths_for_slot(slot_id):
+		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
+			restored = false
+			continue
+		var content: Variant = snapshot.get(path)
+		if content == null:
+			continue
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			restored = false
+			continue
+		file.store_string(str(content))
+		file.flush()
+		file.close()
+		if FileAccess.get_file_as_string(path) != str(content):
+			restored = false
+	return restored
+
+
+func _blocked_safe_action(reason: String, message: String) -> Dictionary:
+	_report(message)
+	exit_blocked.emit(message, reason)
+	return {
+		"ok": false,
+		"error": message,
+		"prompt": message,
+		"wrote": false,
+		"continue_exit": false,
+	}
+
+
+func _unsafe_action_prompt(action: String, reason: String) -> String:
+	var readable_action := action.replace("_", " ")
+	return (
+		"%s cannot run during %s. Nothing was saved. Go back or cancel safely."
+		% [readable_action.capitalize(), reason.replace("-", " ")]
+	)
+
+
+func _consume_atomic_failure(stage: String) -> bool:
+	if _next_atomic_failure_stage != stage:
+		return false
+	_next_atomic_failure_stage = ""
+	return true
