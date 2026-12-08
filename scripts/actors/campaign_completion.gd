@@ -4,6 +4,4 @@ extends StaticBody2D
 
 
 func interact() -> void:
-	if not bool(RunState.durable.get("arena_arrived", false)):
-		return
 	SaveService.complete_campaign()

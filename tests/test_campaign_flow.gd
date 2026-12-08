@@ -61,6 +61,7 @@ func test_completion_is_durable_idempotent_and_continues_at_final_state() -> Dic
 	SaveService.select_slot(1)
 	RunState.reset_new_run(1, "Completed Run")
 	RunState.durable["arena_arrived"] = true
+	RunState.acquire_item("synthetic-gate-key")
 	var first := SaveService.complete_campaign()
 	await _wait_for_transition()
 	var first_durable: Dictionary = RunState.durable.duplicate(true)
@@ -100,6 +101,9 @@ func test_completion_is_durable_idempotent_and_continues_at_final_state() -> Dic
 		and first_inspected.durable == second_inspected.durable
 		and first_source == second_source
 		and bool(second_inspected.durable.campaign_completed)
+		and (second_inspected.durable.inventory.optional_items as Array).is_empty()
+		and (second_inspected.durable.rewards as Array).is_empty()
+		and (second_inspected.durable.inventory.protected_key_items as Array).size() == 1
 		and completed_label.contains("COMPLETED")
 		and continued.ok
 		and continued_again.ok
@@ -119,6 +123,9 @@ func test_completion_rejects_new_run_and_rolls_back_on_write_failure() -> Dictio
 	var before_arrival: Dictionary = SaveService.complete_campaign()
 	var source_before := FileAccess.get_file_as_string(paths["1"])
 	RunState.durable["arena_arrived"] = true
+	RunState.acquire_item("synthetic-gate-key")
+	RunState.transient["player_hp"] = 3
+	var checkpoint_transient_before: Dictionary = RunState._checkpoint_transient.duplicate(true)
 	FileAccess.open(paths["1"], FileAccess.WRITE).store_string("{corrupt")
 	var corrupted_source := FileAccess.get_file_as_string(paths["1"])
 	var failed: Dictionary = SaveService.complete_campaign()
@@ -126,6 +133,7 @@ func test_completion_rejects_new_run_and_rolls_back_on_write_failure() -> Dictio
 	var rolled_back := (
 		not bool(RunState.durable.get("campaign_completed", false))
 		and RunState.current_scene_id == "town"
+		and RunState._checkpoint_transient == checkpoint_transient_before
 	)
 	_remove_paths(paths)
 	SaveService.restore_default_paths()
