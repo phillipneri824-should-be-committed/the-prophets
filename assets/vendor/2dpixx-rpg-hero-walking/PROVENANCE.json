@@ -1,0 +1,22 @@
+{
+  "slug": "2dpixx-rpg-hero-walking",
+  "title": "RPG Hero walking cycle",
+  "creator": "2DPIXX",
+  "license": "CC-BY 3.0",
+  "source": "https://opengameart.org/content/rpg-hero-walking-cycle",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:34.964252+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/2DRP_CCArt_RPGHero.tar.gz",
+      "path": "files/2DRP_CCArt_RPGHero.tar.gz",
+      "bytes": 5291,
+      "sha256": "63a2f845f5b5b17d27edb5181b1cfe275e1f7dbdf1f7b7ef8fe887c52b592c34",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

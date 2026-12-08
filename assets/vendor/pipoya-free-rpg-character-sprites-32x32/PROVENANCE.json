@@ -1,0 +1,37 @@
+{
+  "slug": "pipoya-free-rpg-character-sprites-32x32",
+  "title": "PIPOYA FREE RPG Character Sprites 32x32",
+  "creator": "Pipoya",
+  "license": "Pipoya free (commercial OK; no asset redistrib)",
+  "source": "https://pipoya.itch.io/pipoya-free-rpg-character-sprites-32x32",
+  "kind": "itch",
+  "notes": "Primary big-head 32x32 candidate",
+  "downloaded_at": "2026-12-08T02:06:08.512225+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/480199/4257933",
+      "upload_id": "4257933",
+      "path": "files/32x32.zip",
+      "bytes": 1414743,
+      "sha256": "902dd6f9022da851af8510c0a7a19fa9a06c38d1201c23d86723d8d5a1f75c33"
+    },
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/480199/4307925",
+      "upload_id": "4307925",
+      "path": "files/itch.zip",
+      "bytes": 3084236,
+      "sha256": "614807d4b2e719fe1a359f1ac2b5dfedb497387bf738391ce10bfd7af9cecfae"
+    },
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/480199/5373723",
+      "upload_id": "5373723",
+      "path": "files/ver.0.4.0.zip",
+      "bytes": 20503778,
+      "sha256": "4e7015cfe2679c20f63d48aad2e42f6519ac7b922f18b16a2efc6dce46a20465"
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art",
+  "download_page": "https://pipoya.itch.io/pipoya-free-rpg-character-sprites-32x32"
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "emcee-flesher-chibi-builder-v3",
+  "title": "16x16 Chibi RPG character builder v3",
+  "creator": "Emcee Flesher",
+  "license": "CC-BY 4.0",
+  "source": "https://opengameart.org/content/16x16-chibi-rpg-character-builder-v3",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:34.149815+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/v3-archive-alpha_2.zip",
+      "path": "files/v3-archive-alpha_2.zip",
+      "bytes": 1152136,
+      "sha256": "a7cfd71133a99f30495e8a02716359417d043ca88d33061480d948f148d3f55a",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/chibibuilder-r1_1.zip",
+      "path": "files/chibibuilder-r1_1.zip",
+      "bytes": 1158713,
+      "sha256": "ddac7830419eca59c3c1dcb7e84edb2f5ee64479ec9e7b06780be474d80e30e2",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/human-townsfolk-premade.zip",
+      "path": "files/human-townsfolk-premade.zip",
+      "bytes": 33746702,
+      "sha256": "4688db47c17c4e7c4375fb700ac6ccb082031df7816ad3f2cfe65302888ee986",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/human-town-guards-premade-alpha.png",
+      "path": "files/human-town-guards-premade-alpha.png",
+      "bytes": 393307,
+      "sha256": "2481f6472481388a2ab5e3c0255773c5e2d488929066046ed089ba925e93dc0e",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/orcs-premade-alpha.png",
+      "path": "files/orcs-premade-alpha.png",
+      "bytes": 212049,
+      "sha256": "4776b54d7e740593757f967fd495ec78563e14741d92f0e529e0e69b697332ba",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/skellies-premade-1-alpha.png",
+      "path": "files/skellies-premade-1-alpha.png",
+      "bytes": 244340,
+      "sha256": "38a2200df359331c58d341fc405f030c39732524141c13bba0474c22a0b25888",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/skellies-premade-2-alpha.png",
+      "path": "files/skellies-premade-2-alpha.png",
+      "bytes": 244766,
+      "sha256": "1d5d876de649769ea21757d8318c35f0900e3a58a23eb1b09c136dfac7f46315",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/skellies-premade-3-alpha.png",
+      "path": "files/skellies-premade-3-alpha.png",
+      "bytes": 247677,
+      "sha256": "4335b62e4e2e7bfa2771e1ffbea72c183a70d2271ace424c6d5b5e457fb35569",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/skellies-premade-4-alpha.png",
+      "path": "files/skellies-premade-4-alpha.png",
+      "bytes": 245678,
+      "sha256": "8d50548dbfadd996697d3ee37f9011b31cf07d359d782da0100042ee25558697",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

@@ -1,0 +1,23 @@
+{
+  "slug": "pixel-townsfolk-free",
+  "title": "Pixel Townsfolk (free)",
+  "creator": "Anemon Creative",
+  "license": "itch commercial OK; no asset redistrib",
+  "source": "https://anemoncreative.itch.io/pixel-townsfolk-free-sprites",
+  "kind": "itch",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:06:57.377033+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/5341742/20445573",
+      "upload_id": "20445573",
+      "path": "files/PixelTownsfolk_v1.0.zip",
+      "bytes": 187221,
+      "sha256": "5d31e02d27913433d8cd53db48bbeac145b092159ee2c58c7a915dd90e2f5c64"
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art",
+  "download_page": "https://anemoncreative.itch.io/pixel-townsfolk-free-sprites/download/eyJleHBpcmVzIjoxNzk2Njk1NjI0LCJpZCI6NTM0MTc0Mn0%3D.7woFtezpXEiGCfgSZUjBtJmlTkM%3D"
+}

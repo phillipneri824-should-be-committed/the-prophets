@@ -1,0 +1,23 @@
+{
+  "slug": "cozy-ledge-characters-free-lite",
+  "title": "Cozy Ledge Character Pack Free Lite",
+  "creator": "Kaymue",
+  "license": "PERSONAL / NON-COMMERCIAL only (Free Lite)",
+  "source": "https://kaymue.itch.io/cozy-ledge-characters",
+  "kind": "itch",
+  "notes": "Gathered for comparison only \u2014 not shippable commercially",
+  "downloaded_at": "2026-12-08T02:09:15.193558+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/5408354/20687913",
+      "upload_id": "20687913",
+      "path": "files/cozy-ledge-characters-lite.zip",
+      "bytes": 31023,
+      "sha256": "8b414e658bedf65d46b249ad739827e809f324145e69103e365aec255a7ec446"
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art",
+  "download_page": "https://kaymue.itch.io/cozy-ledge-characters"
+}

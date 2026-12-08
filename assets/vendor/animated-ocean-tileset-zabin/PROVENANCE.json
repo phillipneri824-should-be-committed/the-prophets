@@ -1,0 +1,36 @@
+{
+  "slug": "animated-ocean-tileset-zabin",
+  "title": "Animated Ocean Tileset (zabin remix)",
+  "creator": "zabin (from Leonard Pabin)",
+  "license": "CC-BY / GPL (verify on page)",
+  "source": "https://opengameart.org/content/animated-ocean-tileset",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:49.411371+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/Waves_0.png",
+      "path": "files/Waves_0.png",
+      "bytes": 263841,
+      "sha256": "571f559b5c94d6d0f42b11661dddebd8c6ee5127d9cf83f70db662532892f567",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/WavesAlpha_0.png",
+      "path": "files/WavesAlpha_0.png",
+      "bytes": 264837,
+      "sha256": "bc367d91d1b87012bf11102241c604b3924b85da099d0109e400f75253bfa6e3",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/alphablendwaves.xcf",
+      "path": "files/alphablendwaves.xcf",
+      "bytes": 131219,
+      "sha256": "351ecd713549ebf81630faba004ee77029f671c902307669fff21f1b8294b01b",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

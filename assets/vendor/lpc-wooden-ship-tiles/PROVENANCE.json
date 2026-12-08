@@ -1,0 +1,22 @@
+{
+  "slug": "lpc-wooden-ship-tiles",
+  "title": "[LPC] Wooden ship tiles",
+  "creator": "Tuomo Untinen (reemax)",
+  "license": "CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0",
+  "source": "https://opengameart.org/content/lpc-wooden-ship-tiles",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:57.320584+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/ship_3.png",
+      "path": "files/ship_3.png",
+      "bytes": 21705,
+      "sha256": "98575ca32c1bf63e5606daf53f991795d28acc4d768559a28ce679457b9a8350",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

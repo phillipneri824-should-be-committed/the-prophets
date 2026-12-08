@@ -1,0 +1,22 @@
+{
+  "slug": "antifarea-twelve-16x18-rpg-sprites",
+  "title": "Twelve 16x18 RPG sprites plus base",
+  "creator": "Antifarea",
+  "license": "CC-BY 3.0 (+ OGA link-back)",
+  "source": "https://opengameart.org/content/twelve-16x18-rpg-sprites-plus-base",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:32.805815+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/charsets_12_m-f_complete_by_antifarea.png",
+      "path": "files/charsets_12_m-f_complete_by_antifarea.png",
+      "bytes": 13557,
+      "sha256": "5d05afffe5484523d68c98beaa56464e14dbf81ce6f261289be644d2fcd62d1e",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

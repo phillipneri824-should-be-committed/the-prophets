@@ -1,0 +1,29 @@
+{
+  "slug": "lpc-beach-desert",
+  "title": "[LPC] Beach / Desert",
+  "creator": "bluecarrot16",
+  "license": "CC-BY-SA 3.0",
+  "source": "https://opengameart.org/content/lpc-beach-desert",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:47.572477+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/lpc-beach-desert_0.zip",
+      "path": "files/lpc-beach-desert_0.zip",
+      "bytes": 57270,
+      "sha256": "a4dfec6298227763857fe8cdf15fc133baaf11c0d1816fb1d3a613713e3ee0e1",
+      "cached": true
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/lpc-beach-desert-v2.zip",
+      "path": "files/lpc-beach-desert-v2.zip",
+      "bytes": 89590,
+      "sha256": "74314f9f46d8115f3e7d22ee6e25c6d71aa5aa18ea157caaab83d0af592f2759",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "master484-cute-sprites-pack-1",
+  "title": "Cute Sprites Pack 1",
+  "creator": "Master484",
+  "license": "CC-BY 3.0 / OGA-BY 3.0",
+  "source": "https://opengameart.org/content/cute-sprites-pack-1",
+  "kind": "oga",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:02:37.348245+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://opengameart.org/sites/default/files/Monsters%202.zip",
+      "path": "files/Monsters 2.zip",
+      "bytes": 242973,
+      "sha256": "340b75f38591941f7ce2effbad61c969bd1251210354c9bc0e2948e3baebda16",
+      "cached": true
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art"
+}

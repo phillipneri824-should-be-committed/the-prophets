@@ -1,0 +1,23 @@
+{
+  "slug": "cainos-pixel-art-top-down-basic",
+  "title": "Cainos Pixel Art Top Down - Basic",
+  "creator": "Cainos",
+  "license": "itch commercial OK; no asset redistrib",
+  "source": "https://cainos.itch.io/pixel-art-top-down-basic",
+  "kind": "itch",
+  "notes": null,
+  "downloaded_at": "2026-12-08T02:07:42.177138+00:00",
+  "status": "ok",
+  "error": null,
+  "files": [
+    {
+      "url": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/1030752/16168557",
+      "upload_id": "16168557",
+      "path": "files/v1.2.3.zip",
+      "bytes": 2622004,
+      "sha256": "1307ddf193b5d6b1f0ff93c78dce2d793b4fa471d805eaa2164d072ce449afde"
+    }
+  ],
+  "intended_use": "investigation / style reference only; not approved golden art",
+  "download_page": "https://cainos.itch.io/pixel-art-top-down-basic/download/eyJpZCI6MTAzMDc1MiwiZXhwaXJlcyI6MTc5NjY5NTY2OX0%3D.4nYh%2BmmwVwL7GUoONx7f%2Bvqa30Q%3D"
+}
