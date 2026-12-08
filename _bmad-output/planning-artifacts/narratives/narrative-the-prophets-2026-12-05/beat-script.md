@@ -1,6 +1,6 @@
 ---
 title: 'Jonah Beat Script'
-status: 'pending-approval'
+status: 'approved'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---

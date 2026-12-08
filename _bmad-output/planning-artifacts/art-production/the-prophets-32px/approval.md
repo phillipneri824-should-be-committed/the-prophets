@@ -1,9 +1,12 @@
 ---
 title: '32px Production Package Approval'
-status: 'pending-approval'
+status: 'authorities-selected'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 artifact_path: '_bmad-output/planning-artifacts/art-production/the-prophets-32px/'
+actor_authority: 'pipoya-free-rpg-character-sprites-32x32'
+terrain_authority: 'ivan-voirol-slates-32x32'
+authorities_selected_date: '2026-12-08'
 ---
 
 # Production Approval Record
@@ -22,24 +25,33 @@ artifact_path: '_bmad-output/planning-artifacts/art-production/the-prophets-32px
 
 ## Approval Gates Still Required
 
-- [ ] Tony selects and signs off the final Jonah/actor authority standard.
-- [ ] Tony selects and signs off the terrain transition/license family.
+- [x] Tony selects and signs off the final Jonah/actor authority standard.
+- [x] Tony selects and signs off the terrain transition/license family.
 - [ ] Final family palette hexes are locked with the first coherent golden sheets.
 - [ ] Golden assets pass dimensions, anchors, palette, provenance, tile neighbors, animation contact, and Godot-scale review.
-- [ ] Selected external candidates have exact terms and mutation/distribution decisions recorded.
+- [ ] Selected external gap-fill candidates have exact terms and mutation/distribution decisions recorded.
 - [ ] `assets/manifest.json` family policies move from `draft` to `locked` only after the above.
+
+## Authority Selections (2026-12-08)
+
+Provisional and evolvable. These set the production standard; they do not approve shipping the vendor packs as golden art.
+
+| Role | Authority | Slug | License posture |
+| --- | --- | --- | --- |
+| Jonah/actor | Pipoya Free RPG Character Sprites 32×32 | `pipoya-free-rpg-character-sprites-32x32` | Commercial OK; no asset redistribution. Use as proportion/walk/silhouette authority only. Jonah costume/identity remains custom or generated. |
+| Terrain | Ivan Voirol Slates 32×32 | `ivan-voirol-slates-32x32` | CC-BY 4.0. Non-ShareAlike orthogonal 32px transition spine. Coast/water and other gaps filled later from compatible CC0/CC-BY sources. |
 
 ## Approval Decision
 
-**Current decision:** PENDING APPROVAL
+**Current decision:** AUTHORITIES SELECTED — package not fully approved
 
 ```text
-I approve this 32px production package and selected golden families.
-Approver: ______________________________
-Date: __________________________________
-Selected actor authority: ______________
-Selected terrain authority: ____________
-Signature/confirmation: _________________
+Actor and terrain authorities selected for production baseline.
+Approver: Tony DaWundaful
+Date: 2026-12-08
+Selected actor authority: Pipoya Free RPG Character Sprites 32x32 (reference/standard; custom Jonah costume)
+Selected terrain authority: Ivan Voirol Slates 32x32 (CC-BY 4.0)
+Signature/confirmation: Session decision 2026-12-08 — provisional, may evolve
 ```
 
-After approval, broad asset production may begin. Before then, generated or downloaded art remains a candidate only.
+Broad library generation remains blocked until remaining gates pass. Generated or downloaded art remains a candidate only until golden-set review and palette lock.

@@ -4,12 +4,15 @@ project: 'The Prophets'
 package_date: '2026-12-05'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
-status: 'pending-approval'
-version: '1.0'
+status: 'authorities-selected'
+version: '1.1'
 artifact_path: '_bmad-output/planning-artifacts/art-production/the-prophets-32px/'
 manifest: '../../../../assets/manifest.json'
 schema: '../../../../assets/manifest.schema.json'
 pipeline: '../../../../docs/asset-pipeline.md'
+actor_authority: 'pipoya-free-rpg-character-sprites-32x32'
+terrain_authority: 'ivan-voirol-slates-32x32'
+authorities_selected_date: '2026-12-08'
 ---
 
 # 32px Production Package
@@ -18,6 +21,8 @@ This package is the blocking production baseline for broad Jonah art generation.
 
 ## Production State
 
+- Actor authority (provisional): **Pipoya Free RPG Character Sprites 32×32** — proportion/walk/silhouette standard; Jonah costume remains custom.
+- Terrain authority (provisional): **Ivan Voirol Slates 32×32** — CC-BY 4.0 orthogonal transition spine.
 - No external pack or downloaded candidate is approved production art.
 - `assets/vendor/` is a provenance-preserving reference ledger only.
 - Final assets must be added to `assets/manifest.json` and satisfy `assets/manifest.schema.json`.
@@ -37,4 +42,4 @@ This package is the blocking production baseline for broad Jonah art generation.
 
 ## Blocking Decision
 
-The package is complete enough for candidate review and golden-set production, but remains **pending approval**. Broad library generation remains blocked until the approval record is signed and the selected family palettes are copied into the locked manifest policies.
+Actor and terrain authorities are selected (2026-12-08) and may evolve. The package is still **not fully approved**: palette hex lock, golden-set review, gap-pack terms, and manifest `draft` → `locked` remain. Broad library generation stays blocked until those gates pass.
