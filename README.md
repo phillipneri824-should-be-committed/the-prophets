@@ -66,12 +66,19 @@ pixel-snapped 2D transforms.
 - **H:** request a penalty-free puzzle hint immediately
 - **R:** reset only the current local puzzle
 - **Escape:** pause/resume
-- **M:** show/close the town map (no fast travel)
+- **M:** show/close the paused whole map from the safe top-down town (no
+  fast travel; unavailable during arena play, pause, dialogue, modal, active
+  interaction, or scene transition)
 
 Walk east in the top-down town to enter the arena. The player starts with
 **8 HP**; each accepted harmful hit removes exactly 1 HP, followed by exactly
 **1.5 seconds** of post-hit protection. The HUD shows current HP and the
 remaining protection time.
+
+In the safe town, the whole-map view pauses play and labels the current
+location, both synthetic route sites, the Active Gate, and a text/shape legend
+that does not depend on color. Map requests in blocked states are rejected
+without changing the save, selected slot, scene, dialogue, or interaction state.
 
 In the arena, stand near each of the three numbered relays and press **E** to
 activate it. With no new puzzle progress, contextual, directional, and

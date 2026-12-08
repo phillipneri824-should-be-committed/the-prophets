@@ -10,6 +10,7 @@ signal reacted(is_innocent: bool)
 var _state: TargetState
 var _reaction_tween: Tween
 var _defeat_started := false
+var _owns_interaction_lock := false
 
 
 func _ready() -> void:
@@ -23,6 +24,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_release_interaction_lock()
 	if RunState.state_changed.is_connected(_sync_from_run_state):
 		RunState.state_changed.disconnect(_sync_from_run_state)
 
@@ -45,6 +47,12 @@ func receive_attack(damage: int) -> Dictionary:
 func interact() -> void:
 	_play_reaction()
 	status_label.text = "harmless neighbor" if target_kind == "innocent" else "supernatural demon"
+	if not bool(RunState.transient.get("interaction_active", false)):
+		RunState.transient["interaction_active"] = true
+		_owns_interaction_lock = true
+	if _reaction_tween != null:
+		await _reaction_tween.finished
+	_release_interaction_lock()
 
 
 func _play_reaction() -> void:
@@ -53,6 +61,13 @@ func _play_reaction() -> void:
 	_reaction_tween = create_tween()
 	_reaction_tween.tween_property(visual, "position:y", visual.position.y - 5.0, 0.06)
 	_reaction_tween.tween_property(visual, "position:y", visual.position.y, 0.08)
+
+
+func _release_interaction_lock() -> void:
+	if not _owns_interaction_lock:
+		return
+	RunState.transient["interaction_active"] = false
+	_owns_interaction_lock = false
 
 
 func _run_defeat() -> void:

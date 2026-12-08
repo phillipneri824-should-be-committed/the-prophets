@@ -20,6 +20,33 @@ const CAMPAIGNS := [
 			"arena_arrived": false,
 		},
 		"scenes": ["town", "arena", "complete"],
+		"map_guidance": {
+			"title": "SYNTHETIC CAMPAIGN WHOLE MAP",
+			"safe_scene_ids": ["town"],
+			"sites": [
+				{
+					"id": "town",
+					"name": "TEST TOWN",
+					"marker": "[S]",
+					"description": "Safe top-down hub",
+				},
+				{
+					"id": "arena",
+					"name": "TEST ARENA",
+					"marker": "[S]",
+					"description": "Active adventure route",
+				},
+			],
+			"active_gate": {
+				"from_site": "town",
+				"to_site": "arena",
+				"label": "ACTIVE GATE • EAST TOWN EXIT → TEST ARENA",
+			},
+			"legend": (
+				"[YOU] current location   [S] site marker   [GATE] Active Gate\n"
+				+ "Bracket labels and words identify every symbol without color."
+			),
+		},
 	},
 	{
 		"id": "future-capacity-a",
@@ -31,6 +58,7 @@ const CAMPAIGNS := [
 		"initial_chapter": "",
 		"initial_state": {},
 		"scenes": [],
+		"map_guidance": {},
 	},
 	{
 		"id": "future-capacity-b",
@@ -42,6 +70,7 @@ const CAMPAIGNS := [
 		"initial_chapter": "",
 		"initial_state": {},
 		"scenes": [],
+		"map_guidance": {},
 	},
 ]
 
