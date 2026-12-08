@@ -334,6 +334,15 @@ func has_only_unsafe_states(allowed: Array[String]) -> bool:
 	return true
 
 
+func blocks_player_control() -> bool:
+	# transient-only marks live combat/puzzle divergence for save safety.
+	# It must not freeze movement or action keys mid-play.
+	for reason in _unsafe_states:
+		if reason != "transient-only":
+			return true
+	return false
+
+
 func unsafe_reason() -> String:
 	return str(_unsafe_states[0]) if not _unsafe_states.is_empty() else ""
 

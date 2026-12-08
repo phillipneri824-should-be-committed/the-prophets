@@ -282,13 +282,13 @@ func request_safe_action(action: String) -> Dictionary:
 		)
 	_safe_action_running = true
 	var result := {"ok": false, "error": "", "wrote": false, "continue_exit": false}
-	if RunState.has_unsafe_state():
-		result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
-		result["error"] = str(result["prompt"])
-		_safe_action_running = false
-		exit_blocked.emit(str(result["prompt"]), action)
-		return result
 	if action == "map":
+		if RunState.has_unsafe_state():
+			result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
+			result["error"] = str(result["prompt"])
+			_safe_action_running = false
+			exit_blocked.emit(str(result["prompt"]), action)
+			return result
 		result = {
 			"ok": true,
 			"error": "",
@@ -305,6 +305,14 @@ func request_safe_action(action: String) -> Dictionary:
 		)
 		_safe_action_running = false
 		return result
+	# These actions write the registered Safe Resume Point, not live combat/puzzle
+	# divergence. transient-only must not freeze return-to-title / safe exit.
+	if RunState.has_unsafe_state() and not RunState.has_only_unsafe_states(["transient-only"]):
+		result["prompt"] = _unsafe_action_prompt(action, RunState.unsafe_reason())
+		result["error"] = str(result["prompt"])
+		_safe_action_running = false
+		exit_blocked.emit(str(result["prompt"]), action)
+		return result
 	if not RunState.has_registered_safe_boundary():
 		result = _blocked_safe_action(
 			"boundary",
@@ -312,6 +320,8 @@ func request_safe_action(action: String) -> Dictionary:
 		)
 		_safe_action_running = false
 		return result
+	if RunState.has_only_unsafe_states(["transient-only"]):
+		RunState.leave_unsafe_state("transient-only")
 	var written := write_safe(RunState.registered_safe_save())
 	_safe_action_running = false
 	if not written.ok:
@@ -350,6 +360,33 @@ func delete_slot(slot_id: int) -> Dictionary:
 		RunState.clear_selected_slot()
 	slots_changed.emit()
 	return {"ok": true, "error": ""}
+
+
+func wipe_all_slots() -> Dictionary:
+	var removed: Array[String] = []
+	var failures: Array[String] = []
+	for slot_id in range(1, SaveSchema.SLOT_COUNT + 1):
+		for path in _paths_for_slot(slot_id):
+			if not FileAccess.file_exists(path):
+				continue
+			var absolute_path := ProjectSettings.globalize_path(path)
+			var error := DirAccess.remove_absolute(absolute_path)
+			if error != OK:
+				failures.append(path)
+			else:
+				removed.append(path)
+	RunState.clear_selected_slot()
+	slots_changed.emit()
+	return {
+		"ok": failures.is_empty(),
+		"error": (
+			""
+			if failures.is_empty()
+			else "Could not delete: %s" % "; ".join(failures)
+		),
+		"removed": removed,
+		"removed_count": removed.size(),
+	}
 
 
 func delete_transient_only() -> void:
