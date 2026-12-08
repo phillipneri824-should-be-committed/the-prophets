@@ -113,6 +113,137 @@ func test_completion_is_durable_idempotent_and_continues_at_final_state() -> Dic
 	)
 
 
+func test_checkpoint_commit_failure_preserves_state_then_success_publishes() -> Dictionary:
+	var paths := SaveService.configure_slot_paths_for_tests(
+		"transactional_checkpoint_test"
+	)
+	_remove_paths(paths)
+	SaveService.create_slot(
+		1,
+		"Checkpoint Transaction",
+		RunState.new_run_save(1, "Checkpoint Transaction"),
+	)
+	RunState.apply_save(SaveService.inspect_slot(1))
+	RunState.transient["player_hp"] = 3
+	RunState.enter_unsafe_state("transient-only")
+	var previous_registered := RunState.registered_safe_save()
+	var previous_durable := RunState.durable.duplicate(true)
+	var previous_transient := RunState.transient.duplicate(true)
+	var previous_checkpoint_transient := RunState._checkpoint_transient.duplicate(true)
+	var previous_source := FileAccess.get_file_as_string(paths["1"])
+	var checkpoint = load("res://scripts/actors/checkpoint.gd").new()
+	var player := Node2D.new()
+	player.add_to_group("player")
+	var errors: Array[String] = []
+	var state_changes := 0
+	var on_error := func(message: String):
+		errors.append(message)
+	var on_state_changed := func():
+		state_changes += 1
+	SaveService.error_reported.connect(on_error)
+	RunState.state_changed.connect(on_state_changed)
+
+	SaveService.fail_next_atomic_write_for_tests("after_backup")
+	checkpoint._on_body_entered(player)
+	SaveService.error_reported.disconnect(on_error)
+	RunState.state_changed.disconnect(on_state_changed)
+	var failure_preserved := (
+		RunState.registered_safe_save() == previous_registered
+		and RunState.durable == previous_durable
+		and RunState.transient == previous_transient
+		and RunState._checkpoint_transient == previous_checkpoint_transient
+		and FileAccess.get_file_as_string(paths["1"]) == previous_source
+		and errors.size() == 1
+		and not errors[0].is_empty()
+		and state_changes == 0
+	)
+
+	var writes: Array[Dictionary] = []
+	var on_written := func(path: String):
+		writes.append({
+			"registered": RunState.registered_safe_save(),
+			"disk": JSON.parse_string(FileAccess.get_file_as_string(path)),
+		})
+	SaveService.save_written.connect(on_written)
+	checkpoint._on_body_entered(player)
+	SaveService.save_written.disconnect(on_written)
+	var committed := SaveService.inspect_slot(1)
+	var published := RunState.registered_safe_save()
+	var write: Dictionary = writes[0] if not writes.is_empty() else {}
+	checkpoint.free()
+	player.free()
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	var failures: Array[String] = []
+	if not failure_preserved:
+		failures.append("failed checkpoint changed live or committed state")
+	if not committed.ok:
+		failures.append("successful checkpoint did not commit: %s" % committed.error)
+	elif str(committed.durable.checkpoint_id) != "arena-checkpoint":
+		failures.append("committed checkpoint identity was not adopted")
+	if published.get("durable", {}).get("checkpoint_id", "") != "arena-checkpoint":
+		failures.append("successful checkpoint was not registered")
+	if RunState.transient["player_hp"] != 3:
+		failures.append("successful checkpoint replaced its local snapshot")
+	if RunState._checkpoint_transient != previous_transient:
+		failures.append("successful checkpoint did not snapshot the accepted local state")
+	if write.is_empty():
+		failures.append("successful checkpoint did not emit its write")
+	elif (
+		write.registered.durable.checkpoint_id
+			!= write.disk.durable.checkpoint_id
+		or write.registered.scene_id != write.disk.scene_id
+	):
+		failures.append("write signal preceded boundary publication")
+	return _expect(failures.is_empty(), "; ".join(failures))
+
+
+func test_boundary_candidates_reject_stale_and_tampered_state_without_write() -> Dictionary:
+	var paths := SaveService.configure_slot_paths_for_tests(
+		"boundary_candidate_validation_test"
+	)
+	_remove_paths(paths)
+	SaveService.create_slot(1, "Candidate", RunState.new_run_save(1, "Candidate"))
+	RunState.apply_save(SaveService.inspect_slot(1))
+	var source := FileAccess.get_file_as_string(paths["1"])
+	var registered := RunState.registered_safe_save()
+	var errors: Array[String] = []
+	var on_error := func(message: String):
+		errors.append(message)
+	SaveService.error_reported.connect(on_error)
+
+	var stale := RunState.build_safe_boundary_candidate(
+		"arena",
+		"arena-arrival",
+		GrayboxConfig.SAFE_SPAWNS["arena"],
+	)
+	RunState.transient["player_hp"] = 3
+	var stale_result := SaveService.commit_safe_boundary(stale)
+	RunState.transient["player_hp"] = GrayboxConfig.STARTING_HP
+
+	var tampered := RunState.build_safe_boundary_candidate(
+		"arena",
+		"arena-arrival",
+		GrayboxConfig.SAFE_SPAWNS["arena"],
+	)
+	tampered["durable"]["campaign_state"] = "tampered"
+	var tampered_result := SaveService.commit_safe_boundary(tampered)
+	SaveService.error_reported.disconnect(on_error)
+	var preserved: bool = (
+		not stale_result.ok
+		and not tampered_result.ok
+		and errors.size() == 2
+		and RunState.registered_safe_save() == registered
+		and FileAccess.get_file_as_string(paths["1"]) == source
+	)
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	return _expect(
+		preserved,
+		"stale or tampered boundary candidates must fail visibly without changing disk or live state",
+	)
+
+
 func test_completion_rejects_new_run_and_rolls_back_on_write_failure() -> Dictionary:
 	var paths := SaveService.configure_slot_paths_for_tests(
 		"campaign_completion_failure_test"
