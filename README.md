@@ -99,19 +99,43 @@ Choose **Continue** to select any valid occupied slot directly. The slot panel
 supports renaming and confirmed deletion with **Tab**, arrows,
 **Enter/Space**, and **Escape** for cancel; it never requires a mouse.
 
-When all five slots are occupied, New Game refuses to create a sixth slot and
-directs the player to continue or delete an existing slot. Corrupt, unsupported,
-unknown-Campaign, or unavailable-Campaign records appear as unavailable and
-remain on disk; deleting one explicitly is the only operation that removes
-it. Their neighbors remain independently continuable.
+When all five slots are occupied, New Game opens the same child-readable
+decision prompt used for unsafe actions. It directs the player to continue or
+delete an existing slot; cancelling or choosing a slot never creates a sixth
+file. Corrupt, unsupported, unknown-Campaign, or unavailable-Campaign records
+appear as unavailable and remain on disk; deleting one explicitly is the only
+operation that removes it. Their neighbors remain independently continuable.
 
 Committed records use stable internal filenames
 `user://graybox_saves/slot_1.json` through `slot_5.json`; names are display
-metadata, never filenames. Each slot has its own temporary and previous
-recovery files. Safe scene arrivals and other approved boundaries autosave
-only to the currently selected slot. Continue validates the full selected
-record and Campaign against the shared registry before applying run state or
-changing scenes, then returns to its validated Safe Resume Point.
+metadata, never filenames. Current records explicitly store save schema **3**
+and world-layout **1**. The supported schema-2 migration fixture has no
+trusted coordinate-conversion path: registered checkpoint identities such as
+`town-arrival`, `town:start`, `arena-arrival`, `arena:entry`,
+`arena-checkpoint`, and `campaign-complete` re-home the record to current safe
+spawns. Prototype coordinates are never reused or arithmetically converted.
+Unsupported versions and records without a registered identifier-safe anchor
+remain untouched and unavailable.
+
+Each slot has independent temporary and previous recovery files. Recovery,
+migration, and committed writes use slot-local atomic replacement with rollback
+of all three artifacts on failure. One failed or unavailable slot cannot
+delete, rename, migrate, or overwrite a neighboring slot.
+
+Safe scene arrivals, checkpoints, Story/Chapter boundaries, and confirmed
+safe exit actions register a Safe Resume Point. A write uses that registered
+snapshot rather than live player position or transient HP, inventory, modal,
+dialogue, pause, map, or transition state. A close/quit request succeeds only
+after its safe write commits; a failed write preserves the previous save and
+blocks a false successful exit. Unsafe manual save, map, title-return, close,
+and quit attempts instead show a reusable Back/Cancel prompt and perform no
+write.
+
+Continue validates or atomically migrates only the selected record and Campaign
+against the shared registry before applying run state or changing scenes. It
+restores the saved town or arena scene, checkpoint/spawn, and fresh control
+state symmetrically without reopening a partial dialogue, menu, map, transition,
+or transient-only state.
 
 ### Synthetic completion proof
 
@@ -132,14 +156,18 @@ partial dialogue, transition, or gameplay midpoint.
 Headless checks use the console executable; manual launch does not.
 
 The focused test runner covers five-slot isolation, create/rename/select/delete,
-sixth-slot refusal, corrupt and interrupted-write preservation, selected-slot
-autosave routing, Campaign registry and unavailable selection, New Game
-selector ordering, campaign-aware safe Continue, unknown-Campaign preservation,
-durable idempotent completion, keyboard title actions, save schema validation,
-exact 8-HP/1.5-second combat protection boundaries, local checkpoint overlays,
-innocent/demon rules, target cooldown and safe defeat, 30/60/90-second hint
-escalation, immediate hint requests, local-only puzzle reset, graybox scene
-loading, display contracts, movement input parity, and arena guidance.
+sixth-slot prompt/cancel behavior, explicit schema/layout versions, supported
+legacy identifier re-homing, failed migration and partial-commit preservation,
+mixed-slot recovery, unsafe-action no-write decisions, safe close/quit
+rollback, reusable prompt choices, and bidirectional scene/Continue restoration.
+It also covers selected-slot autosave routing, Campaign registry and unavailable
+selection, New Game selector ordering, campaign-aware safe Continue,
+unknown-Campaign preservation, durable idempotent completion, keyboard title
+actions, save validation, exact 8-HP/1.5-second combat protection boundaries,
+local checkpoint overlays, innocent/demon rules, target cooldown and safe
+defeat, 30/60/90-second hint escalation, immediate hint requests, local-only
+puzzle reset, graybox scene loading, display contracts, movement input parity,
+and arena guidance.
 
 ## First implementation gate
 
@@ -155,8 +183,10 @@ golden assets only; none are approved yet.
 
 This milestone intentionally does **not** include final art, external
 assets/dependencies, Jonah production scenes or story content, prototype
-resources or geometry, a second playable Campaign, legacy save migration or
-re-homing, reward inventory or protected-key capacity, gamepad input, cloud
-saves, or map/story scripting. The later E1-S04-B/C follow-up scope remains
-deferred rather than partially implemented here. The movement values are
-temporary playtest dials centralized in `scripts/graybox_config.gd`.
+resources or geometry, a second playable Campaign, inventory or protected-key
+capacity, visual-art generation, Jonah production/story content, cloud saves,
+whole-map fast travel, or map/story scripting. The movement values are
+temporary playtest dials centralized in `scripts/graybox_config.gd`. The
+documented legacy-save path is limited to the approved identifier-safe E1-S04-B
+fixture and does not claim support for unrelated historical coordinate or
+Campaign migrations.

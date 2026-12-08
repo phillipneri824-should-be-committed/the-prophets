@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/unsafe_state_prompt.tscn" id="2"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -273,3 +274,7 @@ offset_right = 620.0
 offset_bottom = 356.0
 text = "WASD/ARROWS MOVE   E INTERACT   Z/F ATTACK   SPACE JUMP   ESC CANCEL/PAUSE   M MAP"
 horizontal_alignment = 1
+
+[node name="UnsafeStatePrompt" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 1

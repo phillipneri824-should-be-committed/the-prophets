@@ -13,6 +13,9 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if RunState.has_unsafe_state():
+		velocity = Vector2.ZERO
+		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction.normalized() * GrayboxConfig.TOP_DOWN_SPEED
 	if direction != Vector2.ZERO:

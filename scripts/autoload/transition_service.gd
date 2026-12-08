@@ -18,6 +18,7 @@ func request(
 		push_error("Transition refused unknown scene: %s" % scene_id)
 		return false
 	_busy = true
+	RunState.enter_unsafe_state("transition")
 	transition_started.emit(scene_id)
 	_transition.call_deferred(scene_id, path, spawn, save_arrival)
 	return true
@@ -36,9 +37,11 @@ func _transition(scene_id: String, path: String, spawn: Vector2, save_arrival: b
 	var error := get_tree().change_scene_to_file(path)
 	if error != OK:
 		_busy = false
+		RunState.leave_unsafe_state("transition")
 		push_error("Could not load transition scene %s" % path)
 		return
 	await get_tree().process_frame
+	RunState.leave_unsafe_state("transition")
 	if save_arrival:
 		var save: Dictionary = RunState.set_safe_boundary(
 			scene_id,
