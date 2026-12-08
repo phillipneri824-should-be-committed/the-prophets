@@ -1,6 +1,6 @@
 ---
 title: 'Jonah Canon and Adaptation Provenance'
-status: 'pending-approval'
+status: 'approved'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---

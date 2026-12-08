@@ -1,6 +1,6 @@
 ---
 title: 'Jonah Dialogue and Reply Memory Map'
-status: 'pending-approval'
+status: 'approved'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---
