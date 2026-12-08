@@ -1,10 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/target_actor.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/actors/transition_area.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/actors/campaign_completion.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/actors/durable_pickup.gd" id="6"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
 size = Vector2(96, 64)
@@ -130,8 +131,113 @@ offset_bottom = -54.0
 text = "SIDE-SCROLL →"
 horizontal_alignment = 2
 
+[node name="OptionalItemA" type="StaticBody2D" parent="."]
+position = Vector2(320, 168)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("6")
+definition_id = "synthetic-town-token"
+
+[node name="Visual" type="ColorRect" parent="OptionalItemA"]
+offset_left = -12.0
+offset_top = -20.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.3, 0.7, 0.9, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="OptionalItemA"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_completion")
+
+[node name="Label" type="Label" parent="OptionalItemA"]
+offset_left = -54.0
+offset_top = -48.0
+offset_right = 54.0
+offset_bottom = -26.0
+text = "E  •  OPTIONAL TOKEN"
+horizontal_alignment = 1
+
+[node name="OptionalItemB" type="StaticBody2D" parent="."]
+position = Vector2(384, 168)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("6")
+definition_id = "synthetic-arena-token"
+
+[node name="Visual" type="ColorRect" parent="OptionalItemB"]
+offset_left = -12.0
+offset_top = -20.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.3, 0.7, 0.9, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="OptionalItemB"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_completion")
+
+[node name="Label" type="Label" parent="OptionalItemB"]
+offset_left = -54.0
+offset_top = -48.0
+offset_right = 54.0
+offset_bottom = -26.0
+text = "E  •  OPTIONAL TOKEN"
+horizontal_alignment = 1
+
+[node name="OptionalTrophy" type="StaticBody2D" parent="."]
+position = Vector2(320, 216)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("6")
+pickup_type = "trophy"
+definition_id = "synthetic-keepsake-trophy"
+
+[node name="Visual" type="ColorRect" parent="OptionalTrophy"]
+offset_left = -12.0
+offset_top = -20.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.85, 0.45, 0.75, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="OptionalTrophy"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_completion")
+
+[node name="Label" type="Label" parent="OptionalTrophy"]
+offset_left = -54.0
+offset_top = -48.0
+offset_right = 54.0
+offset_bottom = -26.0
+text = "E  •  OPTIONAL TROPHY"
+horizontal_alignment = 1
+
+[node name="RequiredKey" type="StaticBody2D" parent="."]
+position = Vector2(448, 240)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("6")
+definition_id = "synthetic-gate-key"
+
+[node name="Visual" type="ColorRect" parent="RequiredKey"]
+offset_left = -12.0
+offset_top = -20.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.95, 0.8, 0.25, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="RequiredKey"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_completion")
+
+[node name="Label" type="Label" parent="RequiredKey"]
+offset_left = -60.0
+offset_top = -48.0
+offset_right = 60.0
+offset_bottom = -26.0
+text = "E  •  REQUIRED KEY"
+horizontal_alignment = 1
+
 [node name="CampaignCompletion" type="StaticBody2D" parent="."]
-position = Vector2(464, 272)
+position = Vector2(528, 272)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("5")
@@ -152,7 +258,7 @@ offset_left = -78.0
 offset_top = -58.0
 offset_right = 78.0
 offset_bottom = -36.0
-text = "E  •  COMPLETE SYNTHETIC CAMPAIGN"
+text = "E  •  COMPLETE (REQUIRES KEY)"
 horizontal_alignment = 1
 
 [node name="Location" type="Label" parent="."]
