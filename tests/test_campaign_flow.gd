@@ -134,15 +134,28 @@ func test_checkpoint_commit_failure_preserves_state_then_success_publishes() -> 
 	var checkpoint = load("res://scripts/actors/checkpoint.gd").new()
 	var player := Node2D.new()
 	player.add_to_group("player")
+	var errors: Array[String] = []
+	var state_changes := 0
+	var on_error := func(message: String):
+		errors.append(message)
+	var on_state_changed := func():
+		state_changes += 1
+	SaveService.error_reported.connect(on_error)
+	RunState.state_changed.connect(on_state_changed)
 
 	SaveService.fail_next_atomic_write_for_tests("after_backup")
 	checkpoint._on_body_entered(player)
+	SaveService.error_reported.disconnect(on_error)
+	RunState.state_changed.disconnect(on_state_changed)
 	var failure_preserved := (
 		RunState.registered_safe_save() == previous_registered
 		and RunState.durable == previous_durable
 		and RunState.transient == previous_transient
 		and RunState._checkpoint_transient == previous_checkpoint_transient
 		and FileAccess.get_file_as_string(paths["1"]) == previous_source
+		and errors.size() == 1
+		and not errors[0].is_empty()
+		and state_changes == 0
 	)
 
 	var writes: Array[Dictionary] = []
@@ -183,6 +196,52 @@ func test_checkpoint_commit_failure_preserves_state_then_success_publishes() -> 
 	):
 		failures.append("write signal preceded boundary publication")
 	return _expect(failures.is_empty(), "; ".join(failures))
+
+
+func test_boundary_candidates_reject_stale_and_tampered_state_without_write() -> Dictionary:
+	var paths := SaveService.configure_slot_paths_for_tests(
+		"boundary_candidate_validation_test"
+	)
+	_remove_paths(paths)
+	SaveService.create_slot(1, "Candidate", RunState.new_run_save(1, "Candidate"))
+	RunState.apply_save(SaveService.inspect_slot(1))
+	var source := FileAccess.get_file_as_string(paths["1"])
+	var registered := RunState.registered_safe_save()
+	var errors: Array[String] = []
+	var on_error := func(message: String):
+		errors.append(message)
+	SaveService.error_reported.connect(on_error)
+
+	var stale := RunState.build_safe_boundary_candidate(
+		"arena",
+		"arena-arrival",
+		GrayboxConfig.SAFE_SPAWNS["arena"],
+	)
+	RunState.transient["player_hp"] = 3
+	var stale_result := SaveService.commit_safe_boundary(stale)
+	RunState.transient["player_hp"] = GrayboxConfig.STARTING_HP
+
+	var tampered := RunState.build_safe_boundary_candidate(
+		"arena",
+		"arena-arrival",
+		GrayboxConfig.SAFE_SPAWNS["arena"],
+	)
+	tampered["durable"]["campaign_state"] = "tampered"
+	var tampered_result := SaveService.commit_safe_boundary(tampered)
+	SaveService.error_reported.disconnect(on_error)
+	var preserved: bool = (
+		not stale_result.ok
+		and not tampered_result.ok
+		and errors.size() == 2
+		and RunState.registered_safe_save() == registered
+		and FileAccess.get_file_as_string(paths["1"]) == source
+	)
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	return _expect(
+		preserved,
+		"stale or tampered boundary candidates must fail visibly without changing disk or live state",
+	)
 
 
 func test_completion_rejects_new_run_and_rolls_back_on_write_failure() -> Dictionary:

@@ -54,9 +54,21 @@ func test_arrival_save_failure_preserves_boundary_and_success_waits_for_commit()
 	var previous_checkpoint_transient := RunState._checkpoint_transient.duplicate(true)
 	var previous_source := FileAccess.get_file_as_string(paths["1"])
 	var completed_scenes: Array[String] = []
+	var completed_boundaries: Array[bool] = []
+	var errors: Array[String] = []
 	var on_finished := func(scene_id: String):
 		completed_scenes.append(scene_id)
+		var inspected := SaveService.inspect_slot(1)
+		var at_signal := RunState.registered_safe_save()
+		completed_boundaries.append(
+			inspected.ok
+			and str(inspected.durable.checkpoint_id) == "arena-arrival"
+			and str(at_signal.durable.checkpoint_id) == "arena-arrival"
+		)
+	var on_error := func(message: String):
+		errors.append(message)
 	TransitionService.transition_finished.connect(on_finished)
+	SaveService.error_reported.connect(on_error)
 
 	SaveService.fail_next_atomic_write_for_tests("after_backup")
 	var failed_request := TransitionService.request(
@@ -91,6 +103,7 @@ func test_arrival_save_failure_preserves_boundary_and_success_waits_for_commit()
 	await _wait_for_transition()
 	SaveService.save_written.disconnect(on_written)
 	TransitionService.transition_finished.disconnect(on_finished)
+	SaveService.error_reported.disconnect(on_error)
 	var committed := SaveService.inspect_slot(1)
 	var registered := RunState.registered_safe_save()
 	var write_observation: Dictionary = (
@@ -117,8 +130,12 @@ func test_arrival_save_failure_preserves_boundary_and_success_waits_for_commit()
 		failures.append("failed arrival did not keep the destination loaded")
 	if failure_finished_count != 0:
 		failures.append("failed arrival emitted transition success")
+	if errors.size() != 1 or errors[0].is_empty():
+		failures.append("failed arrival did not report its save error")
 	if completed_scenes != ["arena"]:
 		failures.append("successful arrival did not emit exactly once")
+	if completed_boundaries != [true]:
+		failures.append("transition success was emitted before boundary publication")
 	if not boundary_at_success:
 		failures.append("arrival success did not commit before publishing")
 	if RunState.has_unsafe_state():

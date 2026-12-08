@@ -74,10 +74,23 @@ context:
 
 ## Review Triage Log
 
+| Finding | Verdict | Evidence and route |
+| --- | --- | --- |
+| Blind 1 | high | Stale validation covered durable/transient snapshots but not physical scene, spawn, or registered-save identity. Patched candidate source guards for all boundary fields. |
+| Blind 2 | low | `set_safe_boundary` still permits direct test/setup publication, but all production checkpoint and transition callers now use the transactional API. Reject: hardening test fixtures into a new transaction protocol exceeds the direct fix and is not an end-user path. |
+| Blind 3 | false | `_write_atomic` validates and commits synchronously with notifications suppressed; no RunState mutation can occur between pre-write candidate validation and publication, so the post-commit revalidation cannot fail. |
+| Blind 4 / Edge 1 | high | A crafted candidate could replace unrelated durable state or checkpoint snapshots while retaining a valid save. Patched reconstruction checks so only the intended boundary fields and transient reset may change. |
+| Blind 5 | false | A failed arrival is intentionally loaded but not completed: the request returns acceptance, `transition_finished` is suppressed, and the prior recovery boundary remains registered, matching the frozen matrix. |
+| Blind 6 | medium | Review identified unverified stale/tampered candidates, error signaling, no-state-change failure, and emission ordering. Patched focused tests; atomic stage coverage already exists in the save-migration suite. |
+| Edge 2 | defer | A catastrophic failure of both normal commit rollback and all artifact-restoration I/O is a pre-existing storage-device failure outside this boundary transaction; registered state remains on the prior boundary and recovery artifacts are preserved when possible. |
+| Edge 3 | false | The same candidate is validated before synchronous commit and cannot become stale before publication because the commit path emits no RunState or user signals with `announce = false`. |
+| Verification 1 | medium | Transaction failures now assert `error_reported`, ensuring checkpoint and arrival failures remain user-visible. |
+| Verification 2 | medium | `transition_finished` now snapshots the committed and registered destination boundary at signal time. |
+
 ## Verification
 
 **Commands:**
 - `Godot_v4.7.2-stable_win64_console.exe --headless --path . --editor --quit` -- expected: project imports without errors.
 - `Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/run_tests.gd` -- expected: all prior and new transactional boundary tests pass.
 
-**Result:** Project import completed without errors. Test suite: 101 passed, 0 failed.
+**Result:** Project import completed without errors. Test suite: 102 passed, 0 failed.
