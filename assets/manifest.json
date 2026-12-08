@@ -232,9 +232,192 @@
       "animation_constraints": [{"name": "default", "frame_count_range": [3, 6], "target_fps": 7}],
       "tile_transition_tests": [],
       "minimum_variants": 1
+    },
+    {
+      "id": "visual_foundation_terrain",
+      "asset_class": "terrain",
+      "policy_status": "draft",
+      "frame_sizes_px": [[32, 32]],
+      "anchor_policy": "tile_origin",
+      "silhouette": "Disposable high-contrast test materials for proving 32px readability and edge compatibility.",
+      "orientation_convention": ["north", "east", "south", "west"],
+      "palette": {
+        "allowed_hex": ["#54753F", "#6D4933", "#719A52", "#8EB866", "#956642", "#A88449", "#AF7B4E", "#D4B66B", "#E4C982"],
+        "forbidden_hex": [],
+        "notes": "Disposable validator palette only; does not lock production terrain."
+      },
+      "mutable_regions": ["interior marks"],
+      "locked_regions": ["32px bounds", "cardinal edges", "corner contacts"],
+      "animation_constraints": [],
+      "tile_transition_tests": [
+        "grass_sand_cardinal",
+        "grass_sand_corners",
+        "grass_dirt_cardinal",
+        "grass_dirt_corners"
+      ],
+      "minimum_variants": 3
+    },
+    {
+      "id": "visual_foundation_actor",
+      "asset_class": "character",
+      "policy_status": "draft",
+      "frame_sizes_px": [[32, 32]],
+      "anchor_policy": "feet_bottom_center",
+      "silhouette": "Anonymous technical silhouettes for testing readability and stable feet without Jonah identity.",
+      "orientation_convention": ["front"],
+      "palette": {
+        "allowed_hex": ["#263238", "#3B2D31", "#4E9DB5", "#8C4BA5", "#BEE5E8", "#CF8DDB", "#D49B45", "#E8C79C", "#F0D8A0"],
+        "forbidden_hex": [],
+        "notes": "Disposable validator palette only; does not lock any production character."
+      },
+      "mutable_regions": ["test-only fill colors"],
+      "locked_regions": ["32px bounds", "feet bottom row", "bottom-center anchor"],
+      "animation_constraints": [],
+      "tile_transition_tests": [],
+      "minimum_variants": 1
     }
   ],
   "assets": [
+    {
+      "id": "visual_foundation_grass",
+      "family_id": "visual_foundation_terrain",
+      "status": "draft",
+      "role": "Disposable grass variants used as the terrain neighbor baseline.",
+      "files": [
+        {"path": "visual_foundation/terrain/grass_1.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/grass_2.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/grass_3.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1}
+      ],
+      "anchor_px": [0, 0],
+      "footprint_tiles": [1, 1],
+      "palette_hex": ["#54753F", "#719A52", "#8EB866"],
+      "animations": [],
+      "provenance": {
+        "origin": "handmade",
+        "creator": "Project authors",
+        "source": "tools/generate_visual_foundation.py",
+        "license": null,
+        "intended_use": "Disposable Epic 1 visual-foundation verification only.",
+        "mutations": ["Deterministic drawing primitives and integer pixel coordinates."]
+      },
+      "validation": {
+        "dimensions": "pass",
+        "anchor": "pass",
+        "palette": "pass",
+        "provenance": "pass",
+        "tile_neighbors": "pass",
+        "animation_contact": "not_applicable"
+      }
+    },
+    {
+      "id": "visual_foundation_sand",
+      "family_id": "visual_foundation_terrain",
+      "status": "draft",
+      "role": "Disposable sand variants with all cardinal and corner grass contacts.",
+      "files": [
+        {"path": "visual_foundation/terrain/sand_1.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_2.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_3.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_n.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_e.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_s.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_w.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_ne.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_se.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_sw.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/sand_nw.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1}
+      ],
+      "anchor_px": [0, 0],
+      "footprint_tiles": [1, 1],
+      "palette_hex": ["#54753F", "#719A52", "#A88449", "#D4B66B", "#E4C982"],
+      "animations": [],
+      "provenance": {
+        "origin": "handmade",
+        "creator": "Project authors",
+        "source": "tools/generate_visual_foundation.py",
+        "license": null,
+        "intended_use": "Disposable Epic 1 visual-foundation verification only.",
+        "mutations": ["Deterministic drawing primitives and integer pixel coordinates."]
+      },
+      "validation": {
+        "dimensions": "pass",
+        "anchor": "pass",
+        "palette": "pass",
+        "provenance": "pass",
+        "tile_neighbors": "pass",
+        "animation_contact": "not_applicable"
+      }
+    },
+    {
+      "id": "visual_foundation_dirt",
+      "family_id": "visual_foundation_terrain",
+      "status": "draft",
+      "role": "Disposable road variants with all cardinal and corner grass contacts.",
+      "files": [
+        {"path": "visual_foundation/terrain/dirt_1.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_2.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_3.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_n.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_e.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_s.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_w.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_ne.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_se.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_sw.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/terrain/dirt_nw.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1}
+      ],
+      "anchor_px": [0, 0],
+      "footprint_tiles": [1, 1],
+      "palette_hex": ["#54753F", "#6D4933", "#719A52", "#956642", "#AF7B4E"],
+      "animations": [],
+      "provenance": {
+        "origin": "handmade",
+        "creator": "Project authors",
+        "source": "tools/generate_visual_foundation.py",
+        "license": null,
+        "intended_use": "Disposable Epic 1 visual-foundation verification only.",
+        "mutations": ["Deterministic drawing primitives and integer pixel coordinates."]
+      },
+      "validation": {
+        "dimensions": "pass",
+        "anchor": "pass",
+        "palette": "pass",
+        "provenance": "pass",
+        "tile_neighbors": "pass",
+        "animation_contact": "not_applicable"
+      }
+    },
+    {
+      "id": "visual_foundation_actors",
+      "family_id": "visual_foundation_actor",
+      "status": "draft",
+      "role": "Anonymous player, innocent, and demon readability fixtures with shared feet anchors.",
+      "files": [
+        {"path": "visual_foundation/actors/player.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/actors/friendly.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1},
+        {"path": "visual_foundation/actors/demon.png", "size_px": [32, 32], "frame_size_px": [32, 32], "frame_count": 1}
+      ],
+      "anchor_px": [16, 32],
+      "footprint_tiles": [1, 1],
+      "palette_hex": ["#263238", "#3B2D31", "#4E9DB5", "#8C4BA5", "#BEE5E8", "#CF8DDB", "#D49B45", "#E8C79C", "#F0D8A0"],
+      "animations": [],
+      "provenance": {
+        "origin": "handmade",
+        "creator": "Project authors",
+        "source": "tools/generate_visual_foundation.py",
+        "license": null,
+        "intended_use": "Disposable Epic 1 anchor and readability verification only.",
+        "mutations": ["Deterministic anonymous pixel silhouettes; no story character identity."]
+      },
+      "validation": {
+        "dimensions": "pass",
+        "anchor": "pass",
+        "palette": "pass",
+        "provenance": "pass",
+        "tile_neighbors": "not_applicable",
+        "animation_contact": "not_applicable"
+      }
+    },
     {"id": "jonah_top_down", "family_id": "jonah", "status": "planned", "role": "Golden character: four top-down facings."},
     {"id": "jonah_side_scroll", "family_id": "jonah", "status": "planned", "role": "Golden character: side-facing idle, run, jump, fall, and attack."},
     {"id": "friendly_npc_golden", "family_id": "friendly_npc", "status": "planned", "role": "Golden friendly person for the first town."},

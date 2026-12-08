@@ -1,10 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/target_actor.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/actors/transition_area.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/actors/campaign_completion.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/presentation/terrain_patch.gd" id="6"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
 size = Vector2(96, 64)
@@ -23,30 +24,9 @@ size = Vector2(32, 48)
 
 [node name="TopDownTown" type="Node2D"]
 
-[node name="Ground" type="ColorRect" parent="."]
-offset_right = 640.0
-offset_bottom = 360.0
-color = Color(0.23, 0.29, 0.22, 1)
-
-[node name="Road" type="ColorRect" parent="."]
-offset_top = 224.0
-offset_right = 640.0
-offset_bottom = 288.0
-color = Color(0.38, 0.33, 0.25, 1)
-
-[node name="TileGuideA" type="ColorRect" parent="."]
-offset_left = 320.0
-offset_top = 224.0
-offset_right = 352.0
-offset_bottom = 256.0
-color = Color(0.45, 0.4, 0.3, 1)
-
-[node name="TileGuideB" type="ColorRect" parent="."]
-offset_left = 352.0
-offset_top = 256.0
-offset_right = 384.0
-offset_bottom = 288.0
-color = Color(0.45, 0.4, 0.3, 1)
+[node name="TerrainFoundation" type="Node2D" parent="."]
+script = ExtResource("6")
+layout_name = "town"
 
 [node name="BuildingNorth" type="StaticBody2D" parent="."]
 position = Vector2(176, 112)
@@ -94,6 +74,12 @@ shape = SubResource("RectangleShape2D_border_h")
 position = Vector2(8, 180)
 
 [node name="Collision" type="CollisionShape2D" parent="WestBorder"]
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="EastBorder" type="StaticBody2D" parent="."]
+position = Vector2(632, 180)
+
+[node name="Collision" type="CollisionShape2D" parent="EastBorder"]
 shape = SubResource("RectangleShape2D_border_v")
 
 [node name="Player" parent="." instance=ExtResource("1")]

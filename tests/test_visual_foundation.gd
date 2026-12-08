@@ -1,0 +1,158 @@
+extends RefCounted
+
+const PLAYER_SCENES := [
+	"res://scenes/graybox/top_down_player.tscn",
+	"res://scenes/graybox/side_scroll_player.tscn",
+	"res://scenes/graybox/target_actor.tscn",
+]
+
+
+func test_terrain_layouts_load_all_sources() -> Dictionary:
+	var failures: Array[String] = []
+	for scene_path in [
+		"res://scenes/graybox/top_down_town.tscn",
+		"res://scenes/graybox/side_scroll_arena.tscn",
+	]:
+		var packed := load(scene_path) as PackedScene
+		var instance := packed.instantiate()
+		Engine.get_main_loop().root.add_child(instance)
+		await Engine.get_main_loop().process_frame
+		var snapshot: Dictionary = instance.get_node("TerrainFoundation").validation_snapshot()
+		if snapshot.get("error", "") != "":
+			failures.append("%s: %s" % [scene_path, snapshot["error"]])
+		if int(snapshot.get("width", 0)) != 20 or int(snapshot.get("height", 0)) != 12:
+			failures.append("%s: invalid layout dimensions %s" % [scene_path, snapshot])
+		if int(snapshot.get("tile_count", 0)) != 240:
+			failures.append("%s: expected 240 layout cells, got %s" % [scene_path, snapshot])
+		if int(snapshot.get("loaded_texture_count", 0)) != 28:
+			failures.append("%s: expected 28 loaded textures, got %s" % [scene_path, snapshot])
+		if int(snapshot.get("unresolved_tile_count", -1)) != 0:
+			failures.append("%s: unresolved layout tile %s" % [scene_path, snapshot])
+		instance.queue_free()
+		await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_actor_visual_and_collision_contact_share_root() -> Dictionary:
+	var failures: Array[String] = []
+	for scene_path in PLAYER_SCENES:
+		var packed := load(scene_path) as PackedScene
+		if packed == null:
+			failures.append("%s did not load" % scene_path)
+			continue
+		var instance := packed.instantiate()
+		Engine.get_main_loop().root.add_child(instance)
+		await Engine.get_main_loop().process_frame
+		var visual := instance.get_node("Visual") as Sprite2D
+		var collision := instance.get_node("CollisionShape2D") as CollisionShape2D
+		var shape := collision.shape as RectangleShape2D
+		if visual == null or visual.texture == null or visual.texture.get_size() != Vector2(32, 32):
+			failures.append("%s: visual is not a 32x32 source" % scene_path)
+		elif not is_equal_approx(visual.position.y + visual.texture.get_size().y / 2.0, 0.0):
+			failures.append("%s: visual feet contact is %s" % [scene_path, visual.position])
+		if collision == null or shape == null:
+			failures.append("%s: collision is not a RectangleShape2D" % scene_path)
+		elif not is_equal_approx(collision.position.y + shape.size.y / 2.0, 0.0):
+			failures.append("%s: collision contact is %s + %s" % [
+				scene_path,
+				collision.position.y,
+				shape.size.y,
+			])
+		instance.queue_free()
+		await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_target_kind_uses_distinct_readable_source() -> Dictionary:
+	var failures: Array[String] = []
+	for target_kind in ["innocent", "demon"]:
+		var packed := load("res://scenes/graybox/target_actor.tscn") as PackedScene
+		var target := packed.instantiate()
+		target.target_kind = target_kind
+		Engine.get_main_loop().root.add_child(target)
+		await Engine.get_main_loop().process_frame
+		var texture_path: String = target.get_node("Visual").texture.resource_path
+		var expected := "%s.png" % ("friendly" if target_kind == "innocent" else "demon")
+		if not texture_path.ends_with(expected):
+			failures.append("%s received %s" % [target_kind, texture_path])
+		target.queue_free()
+		await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_top_down_scene_boundaries_remain_stable() -> Dictionary:
+	var packed := load("res://scenes/graybox/top_down_town.tscn") as PackedScene
+	var town := packed.instantiate()
+	Engine.get_main_loop().root.add_child(town)
+	await Engine.get_main_loop().process_frame
+	var player := town.get_node("Player") as CharacterBody2D
+	var failures: Array[String] = []
+	for sample in [
+		{"position": Vector2(96, 272), "action": "move_left", "axis": "x", "expected": 28.0},
+		{"position": Vector2(320, 96), "action": "move_up", "axis": "y", "expected": 28.0},
+		{"position": Vector2(320, 280), "action": "move_down", "axis": "y", "expected": 344.0},
+		{"position": Vector2(560, 192), "action": "move_right", "axis": "x", "expected": 612.0},
+	]:
+		player.global_position = sample["position"]
+		player.velocity = Vector2.ZERO
+		Input.action_press(sample["action"])
+		for index in 50:
+			await Engine.get_main_loop().physics_frame
+		Input.action_release(sample["action"])
+		var first: float = player.global_position.x if sample["axis"] == "x" else player.global_position.y
+		for index in 8:
+			await Engine.get_main_loop().physics_frame
+		var settled: float = player.global_position.x if sample["axis"] == "x" else player.global_position.y
+		if not is_finite(settled) or absf(settled - float(sample["expected"])) > 0.1:
+			failures.append("%s contact settled at %s, expected %s" % [
+				sample["axis"],
+				settled,
+				sample["expected"],
+			])
+		if absf(settled - first) > 0.1:
+			failures.append("%s contact jittered from %s to %s" % [sample["axis"], first, settled])
+	town.queue_free()
+	await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_side_scroll_boundary_and_floor_contact_are_stable() -> Dictionary:
+	var packed := load("res://scenes/graybox/side_scroll_arena.tscn") as PackedScene
+	var arena := packed.instantiate()
+	Engine.get_main_loop().root.add_child(arena)
+	await Engine.get_main_loop().process_frame
+	arena.get_node("TownGate").monitoring = false
+	var player := arena.get_node("Player") as CharacterBody2D
+	var failures: Array[String] = []
+	player.global_position = Vector2(96, 240)
+	for index in 40:
+		await Engine.get_main_loop().physics_frame
+	if absf(player.global_position.y - 288.0) > 0.1:
+		failures.append("floor contact settled at y=%s instead of 288" % player.global_position.y)
+	for sample in [
+		{"position": Vector2(96, 288), "action": "move_left", "expected": 28.0},
+		{"position": Vector2(560, 288), "action": "move_right", "expected": 612.0},
+	]:
+		player.global_position = sample["position"]
+		player.velocity = Vector2.ZERO
+		Input.action_press(sample["action"])
+		for index in 45:
+			await Engine.get_main_loop().physics_frame
+		Input.action_release(sample["action"])
+		var first := player.global_position.x
+		for index in 8:
+			await Engine.get_main_loop().physics_frame
+		if not is_finite(player.global_position.x) or absf(player.global_position.x - sample["expected"]) > 0.1:
+			failures.append("%s contact settled at x=%s" % [
+				sample["action"],
+				player.global_position.x,
+			])
+		if absf(player.global_position.x - first) > 0.1:
+			failures.append("%s contact jittered from %s to %s" % [
+				sample["action"],
+				first,
+				player.global_position.x,
+			])
+	arena.queue_free()
+	await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
