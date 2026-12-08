@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.2",
+  "status": "authority-review-candidates",
+  "generator": "tools/curate_golden_from_library.py",
+  "library_root": "E:\\libraries\\sprites",
+  "authorities": {
+    "terrain_look": {
+      "name": "Brown Rock Tileset",
+      "slug": "brown_rock_tileset_v1_1",
+      "path": "E:\\libraries\\sprites\\additional-sources-32\\brown_rock_tileset_v1_1",
+      "license": "OGA-BY-3.0",
+      "attribution": "Mushra Games / kodzegura",
+      "notes": "Free-form painted look authority. Not the SpriteAI tile32 training spine."
+    },
+    "terrain_generation_spine": {
+      "name": "Lucifer Exterior + Mage City (+ LA GALIGO in SpriteAI tile32)",
+      "paths": [
+        "E:\\libraries\\sprites\\additional-sources-32\\Foozle_2DT0002_Lucifer_Exterior_Tileset_Pixel_Art",
+        "E:\\libraries\\sprites\\additional-sources-32\\magecity.png",
+        "E:\\libraries\\sprites\\additional-sources-32\\pack_ale_lino"
+      ],
+      "notes": "Matches G:\\SpriteAI tile32 LoRA sources for later generative tweaks."
+    },
+    "actor_look": {
+      "name": "Lively NPCs v3.1",
+      "slug": "Lively_NPCs_v3.1",
+      "path": "E:\\libraries\\sprites\\additional-sources-32\\Lively_NPCs_v3.1\\Lively_NPCs_v3.1",
+      "license": "CC-BY-4.0",
+      "attribution": "chierit",
+      "notes": "Readable NPC/character authority. SpriteAI pxl32 trained on this; game style target is chibi via pxl32_v2."
+    },
+    "jonah_identity_seed": {
+      "path": "E:\\libraries\\sprites\\the-prophets\\characters\\player\\player.png",
+      "notes": "16x16 the-prophets player costume/identity seed for SpriteAI restyle/cast."
+    }
+  },
+  "spriteai": {
+    "root": "G:\\SpriteAI",
+    "handoff": "G:\\SpriteAI\\HANDOFF.md",
+    "run": "G:\\SpriteAI\\pipeline\\run.bat",
+    "loras": {
+      "characters": "pxl32_v2 (chibi, default)",
+      "tiles": "tile32_v1 strength 0.8"
+    },
+    "useful_commands": [
+      "G:\\SpriteAI\\pipeline\\run.bat restyle E:\\libraries\\sprites\\the-prophets\\characters\\player\\player.png --describe \"jonah prophet robe hood sandals chibi\" --name jonah_restyle",
+      "G:\\SpriteAI\\pipeline\\run.bat gen \"32x32 top-down grass dirt road tile\" --lora tile32 --lora-strength 0.8 --kind ground --name grass_probe",
+      "G:\\SpriteAI\\pipeline\\run.bat cast --only player --version 2"
+    ]
+  },
+  "palette_proposed_hex": [
+    "#708840",
+    "#607040",
+    "#404020",
+    "#505828",
+    "#303820",
+    "#688040",
+    "#A87838",
+    "#283838",
+    "#403020",
+    "#B08040",
+    "#685040",
+    "#803020",
+    "#804820",
+    "#281808",
+    "#704008",
+    "#481818",
+    "#907868",
+    "#985030",
+    "#A00000",
+    "#987050",
+    "#684838",
+    "#A85840",
+    "#285818",
+    "#082010"
+  ],
+  "review_sheets": [
+    "review/terrain_contact.png",
+    "review/architecture_contact.png",
+    "review/actor_contact.png",
+    "review/actor_authority_walk.png"
+  ],
+  "notes": [
+    "Brown Rock + Lively NPCs are the starting review authorities.",
+    "Custom Jonah production art should restyle the the-prophets player seed via SpriteAI.",
+    "Do not treat nearest-neighbor downscales of Brown Rock crops as final autotiles.",
+    "Cast option #2 selected 2026-12-08 as provisional character baselines.",
+    "No new Jonah restyle required until facings/walk/attack sheets are produced."
+  ],
+  "selected_cast": {
+    "source": "G:\\SpriteAI\\library\\generated\\cast32_v2_s2500",
+    "option": 2,
+    "params": {
+      "strength": 0.8,
+      "seed": 202,
+      "lora": "pxl32_v2 step 2500"
+    },
+    "picks": {
+      "jonah": {
+        "file": "assets/golden/selected/cast32_v2_option2/jonah.png",
+        "silhouette_pct": 74,
+        "colours": 54
+      },
+      "npc_harbor_friend": {
+        "file": "assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png",
+        "silhouette_pct": 91,
+        "colours": 32
+      },
+      "demon_imp": {
+        "file": "assets/golden/selected/cast32_v2_option2/demon_imp.png",
+        "silhouette_pct": 76,
+        "colours": 20
+      },
+      "animal_sheep": {
+        "file": "assets/golden/selected/cast32_v2_option2/animal_sheep.png",
+        "silhouette_pct": 95,
+        "colours": 10,
+        "notes": "Still near-copy; needs dedicated gen later"
+      }
+    },
+    "review_sheet": "assets/golden/review/selected_cast_option2.png",
+    "status": "provisional-selected"
+  }
+}

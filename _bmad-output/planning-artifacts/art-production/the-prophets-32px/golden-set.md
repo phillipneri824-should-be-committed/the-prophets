@@ -1,6 +1,7 @@
 ---
 title: '32px Golden Set'
-status: 'pending-approval'
+status: 'golden-candidates-ready'
+library_root: 'E:/libraries/sprites'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---
@@ -26,11 +27,27 @@ The broad library is blocked until every row below is reviewed as a coherent set
 | Highland architecture | Gath-hepher/highland family | 64x64–128x128 on a 32px footprint grid | Regional distinction without palette incompatibility |
 | Animated prop | one approved water/fire/cloth-equivalent prop | 32x32 or 32x64 at 7 fps target | Stable contact point and 3–6 frame loop |
 
+## Current Candidate Status (2026-12-08)
+
+Retargeted to Brown Rock + Lively NPCs via `tools/curate_golden_from_library.py` (not approved):
+
+| Family | Candidate present | Notes |
+| --- | --- | --- |
+| Jonah | Yes — cast #2 selected | `assets/golden/selected/cast32_v2_option2/jonah.png` (74% sil, 54 colours); facings/walk/attack still needed |
+| Friendly NPC | Yes — harbor_friend #2 + Lively | Selected NPC baseline + Lively elder/merchant/villager authority |
+| Animal | Partial | Sheep #2 staged but 95% copy — regenerate later; Lively dog remains authority |
+| Small Demon | Yes — imp #2 selected | `demon_imp.png` (76% sil); still needs defeat/hit frames + non-gory pass |
+| Terrain look | Yes — Brown Rock | Grass/rock/building look sheets; **not** final autotiles |
+| Terrain generation | Spine staged | Lucifer + magecity under `authority/tile32_spine/` for SpriteAI tile32 |
+| Architecture | Brown Rock buildings preview | Needs production footprint pass |
+| Animated prop | No | Next slice |
+
 ## Review Method
 
 1. Render every sheet at 1x, 2x, and intended 1920x1080 game scale.
-2. Review actor sheets as a contact sheet, not one frame at a time.
-3. Review every terrain pair in complete neighbor grids with cardinal and corner cases.
+2. Review actor sheets as a contact sheet, not one frame at a time (`assets/golden/review/actor_contact.png`).
+3. Review every terrain pair in complete neighbor grids with cardinal and corner cases (`assets/golden/review/neighbor_proof.png`).
 4. Compare each friendly silhouette beside the Demon and reserved accent palette.
 5. Test colliders and interaction bounds in a minimal Godot scene.
 6. Record all checks in the manifest validation object.
+7. Confirm proposed palette hexes in [palette-and-silhouette.md](./palette-and-silhouette.md).

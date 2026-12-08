@@ -1,55 +1,36 @@
 ---
 title: '32px Palette and Silhouette Locks'
-status: 'pending-approval'
+status: 'golden-candidates-ready'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
+proposed_lock_date: '2026-12-08'
+palette_source: 'Brown Rock + Lively NPCs review crops'
 ---
 
 # Palette and Silhouette Locks
 
 ## Palette Architecture
 
-The production package locks semantic roles, while final hex values require approver sign-off with the first coherent golden sheet.
+Proposed hexes are sampled from the current Brown Rock + Lively authority review set in `assets/golden/contract.json` → `palette_proposed_hex`. Tony confirms before family policies move to `locked`.
 
-| Semantic role | Required behavior | Candidate production band |
+SpriteAI also maintains pack palettes under `G:\SpriteAI\pipeline\palettes\` (`pxl32v2.hex`, `tile32.hex`) for generative runs; those inform generation but do not by themselves lock game palettes.
+
+| Semantic role | Required behavior | Current source |
 | --- | --- | --- |
-| Outline/dark contact | 1–2 source pixels; never pure-noise texture | `#2F2730`–`#5A4A43` family, final lock after golden review |
-| Friendly skin/cloth light | Warm readable values; no Demon accents | `#D9A56B`–`#F3D39A` and `#5B6F8A`–`#A6B6C8` bands |
-| Grass/vegetation | 3–4 stepped values for shape, no interpolation | `#54753F`, `#719A52`, `#8EB866` candidate base |
-| Dirt/road | 3 stepped earth values | `#6D4933`, `#956642`, `#AF7B4E` candidate base |
-| Sand | 2–3 warm values distinct from skin | `#A88449`, `#D4B66B`, `#E4C982` candidate base |
-| Stone | Cool-neutral values with low texture noise | `#6E7378`, `#91908A`, `#B7B1A2` proposed review band |
-| Water/coast | Distinct blue/teal values, nonhuman accent-safe | `#315B6D`, `#4F8891`, `#91C3BC` proposed review band |
-| Demon reserved accents | Supernatural-only violet/acid/ember | `#6A3E82`, `#9D6BC2`, `#D6B36A` proposed lock |
-
-The disposable visual-foundation colors already in `assets/manifest.json` may inform terrain only. They do not approve a production palette.
+| Outline/dark contact | 1–2 source pixels; never pure-noise texture | Sampled from Brown Rock / Lively darks |
+| Grass / rock / earth | Readable stepped bands, no interpolation mush | Brown Rock grass/rock sheets |
+| Friendly skin/cloth | Warm readable; no Demon accents | Lively NPC sheets |
+| Demon reserved accents | Supernatural-only | Keep package reserved band until demon goldens exist |
+| Jonah robe/identity | Distinct costume silhouette | Restyle from the-prophets player seed |
 
 ## Silhouette Locks
 
 ### Friendly Human
 
-- Two-to-two-and-a-half-head readable proportion.
-- Clear torso/robe mass, feet, facing, and identity accessory.
-- No horn, claw, tail, spectral aura, or Demon reserved accent.
-- Jonah's costume silhouette and proportion persist across all frames.
+- Readable big-head / chibi direction for production (`pxl32_v2`).
+- Lively NPCs remain the clear NPC readability reference.
+- Jonah costume comes from the the-prophets player seed, not a Lively outfit clone.
 
-### Animal
+### Animal / Demon / Terrain
 
-- Species-readable shape at 1x.
-- Harmless pose and face.
-- No supernatural palette.
-- Attack causes a bounce/bleat/emote, never defeat or gore.
-
-### Demon
-
-- Non-human anatomy unmistakable at 1x.
-- Scary-silly rather than body horror.
-- Reserved accent band never used by friendly families.
-- Defeat is puff/fade/squash/banishment only.
-
-### Terrain and Architecture
-
-- Route and passability read before detail.
-- 1–2px edge rhythm remains stable.
-- Architecture uses 32px-grid footprints while allowing larger visual silhouettes.
-- Detail density stays lower behind dialogue and around Innocents.
+Unchanged from package rules: harmless animals, unmistakable non-gory demons, terrain passability before detail, architecture on 32px footprints.
