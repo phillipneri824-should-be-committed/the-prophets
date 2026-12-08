@@ -16,6 +16,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_campaign_registry.gd",
 	"res://tests/test_campaign_flow.gd",
 	"res://tests/test_durable_state.gd",
+	"res://tests/test_visual_foundation.gd",
 ]
 
 var _failures: int = 0
