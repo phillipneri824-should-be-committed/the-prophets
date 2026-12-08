@@ -28,6 +28,7 @@ const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
 @onready var confirm_label: Label = %ConfirmLabel
 @onready var confirm_button: Button = %ConfirmButton
 @onready var cancel_button: Button = %ConfirmCancelButton
+@onready var unsafe_prompt = %UnsafeStatePrompt
 
 var _panel_mode: String = ""
 var _selected_slot_id: int = 0
@@ -53,6 +54,8 @@ func _ready() -> void:
 	slot_list.item_selected.connect(_slot_selected)
 	campaign_list.item_selected.connect(_campaign_selected)
 	name_edit.text_submitted.connect(_name_submitted)
+	unsafe_prompt.decision_confirmed.connect(_resolve_full_slot_prompt)
+	unsafe_prompt.decision_cancelled.connect(_cancel_full_slot_prompt)
 	SaveService.error_reported.connect(_show_error)
 	SaveService.slots_changed.connect(_refresh_main)
 	_refresh_main()
@@ -60,6 +63,8 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if unsafe_prompt.visible:
+		return
 	if not event is InputEventKey:
 		return
 	var key_event := event as InputEventKey
@@ -241,7 +246,7 @@ func _open_slot_panel(mode: String) -> void:
 		else _first_valid_slot_id(entries)
 	)
 	if preferred == 0 and mode == "new":
-		_show_error("All five slots are in use. Select an existing slot or delete one.")
+		_show_full_slots_prompt()
 		preferred = 1
 	if preferred > 0:
 		_select_slot_item(preferred)
@@ -328,7 +333,7 @@ func _update_action_visibility() -> void:
 
 func _begin_create() -> void:
 	if SaveService.first_available_slot_id() == 0:
-		_show_error("All five slots are in use. Select an existing slot or delete one.")
+		_show_full_slots_prompt()
 		return
 	var entry := _selected_entry()
 	if entry.is_empty() or entry.status != "empty":
@@ -481,6 +486,23 @@ func _show_error(message: String) -> void:
 func _operation_error(message: String) -> Dictionary:
 	_show_error(message)
 	return {"ok": false, "error": message}
+
+
+func _show_full_slots_prompt() -> void:
+	_show_error("All five slots are in use. Select, continue, or delete an existing slot.")
+	unsafe_prompt.show_decision(
+		"All five save slots are in use. Choose an existing slot to continue or delete one before starting a new run.",
+		"CHOOSE SLOT",
+		"CANCEL",
+	)
+
+
+func _resolve_full_slot_prompt() -> void:
+	_open_slot_panel("continue")
+
+
+func _cancel_full_slot_prompt() -> void:
+	_cancel_slot_panel()
 
 
 func _selected_entry() -> Dictionary:

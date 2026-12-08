@@ -15,6 +15,8 @@ const TEST_SCRIPTS := [
 	"res://tests/test_combat_puzzle_flow.gd",
 	"res://tests/test_campaign_registry.gd",
 	"res://tests/test_campaign_flow.gd",
+	"res://tests/test_save_migration_safety.gd",
+	"res://tests/test_safe_action_flow.gd",
 	"res://tests/test_durable_state.gd",
 	"res://tests/test_visual_foundation.gd",
 ]

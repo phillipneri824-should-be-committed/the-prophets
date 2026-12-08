@@ -4,7 +4,9 @@ extends RefCounted
 const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
 const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
+const LEGACY_SCHEMA_VERSION := 2
+const WORLD_LAYOUT_VERSION := 1
 const SLOT_COUNT := 5
 const MAX_DISPLAY_NAME_LENGTH := 24
 const WORLD_UNIT := "authored-pixel"
@@ -14,6 +16,14 @@ const REQUIRED_DURABLE_FIELDS := [
 	"checkpoint_scene",
 	"checkpoint_position",
 ]
+const LEGACY_REHOME_ANCHORS := {
+	"town-arrival": "town",
+	"town:start": "town",
+	"arena-arrival": "arena",
+	"arena:entry": "arena",
+	"arena-checkpoint": "arena",
+	"campaign-complete": "complete",
+}
 
 
 static func build_save(
@@ -27,6 +37,7 @@ static func build_save(
 ) -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
+		"world_layout_version": WORLD_LAYOUT_VERSION,
 		"slot_id": slot_id,
 		"display_name": display_name.strip_edges(),
 		"campaign_id": campaign_id,
@@ -62,6 +73,8 @@ static func validate_save(data: Variant) -> Dictionary:
 	var save: Dictionary = data
 	if save.get("schema_version") != SCHEMA_VERSION:
 		return _failure("Save schema version is not supported.")
+	if save.get("world_layout_version") != WORLD_LAYOUT_VERSION:
+		return _failure("Save world-layout version is not supported.")
 	var slot_value: Variant = save.get("slot_id")
 	if not slot_value is int and not slot_value is float:
 		return _failure("Save slot identity is not an integer.")
@@ -117,6 +130,17 @@ static func validate_save(data: Variant) -> Dictionary:
 	)
 	if not checkpoint_result.ok:
 		return checkpoint_result
+	var registered_checkpoint := _registered_checkpoint(
+		checkpoint_id,
+		checkpoint_scene,
+		checkpoint_result.position,
+	)
+	if not registered_checkpoint.ok:
+		return registered_checkpoint
+	if scene_id != checkpoint_scene or not spawn_result.position.is_equal_approx(
+		checkpoint_result.position
+	):
+		return _failure("Save scene and spawn do not match its registered checkpoint.")
 	var normalized_durable := durable_data.duplicate(true)
 	var durable_result := _validate_durable_state(normalized_durable)
 	if not durable_result.ok:
@@ -169,6 +193,65 @@ static func validate_save(data: Variant) -> Dictionary:
 	}
 
 
+static func resolve_save(data: Variant) -> Dictionary:
+	if not data is Dictionary:
+		return _failure("Save data is not an object.")
+	var source: Dictionary = data
+	if source.get("schema_version") == SCHEMA_VERSION:
+		var current := validate_save(source)
+		current["migrated"] = false
+		current["data"] = source.duplicate(true) if current.ok else {}
+		return current
+	if source.get("schema_version") != LEGACY_SCHEMA_VERSION:
+		return _failure("Save schema version is not supported.")
+	var legacy_layout: Variant = source.get("world_layout_version")
+	if legacy_layout != null and legacy_layout != 0:
+		return _failure("Save world-layout version is not supported for migration.")
+	var legacy_durable: Variant = source.get("durable")
+	if not legacy_durable is Dictionary:
+		return _failure("Legacy save checkpoint is missing and cannot be re-homed.")
+	var durable: Dictionary = legacy_durable
+	var checkpoint_id: String = str(durable.get("checkpoint_id", ""))
+	if not LEGACY_REHOME_ANCHORS.has(checkpoint_id):
+		return _failure(
+			"Legacy save has no identifier-safe Safe Resume Point and was preserved."
+		)
+	var scene_id: String = str(LEGACY_REHOME_ANCHORS[checkpoint_id])
+	var spawn: Vector2 = (
+		GrayboxConfig.SAFE_CHECKPOINTS["arena-checkpoint"]
+		if checkpoint_id == "arena-checkpoint"
+		else GrayboxConfig.SAFE_SPAWNS[scene_id] as Vector2
+	)
+	var migrated := source.duplicate(true)
+	migrated["schema_version"] = SCHEMA_VERSION
+	migrated["world_layout_version"] = WORLD_LAYOUT_VERSION
+	migrated["scene_id"] = scene_id
+	migrated["saved_scene"] = scene_id
+	migrated["spawn_position"] = [spawn.x, spawn.y]
+	durable = migrated["durable"].duplicate(true)
+	durable["checkpoint_id"] = checkpoint_id
+	durable["checkpoint_scene"] = scene_id
+	durable["checkpoint_position"] = [spawn.x, spawn.y]
+	var legacy_arena_arrived: Variant = durable.get("arena_arrived")
+	if (
+		checkpoint_id == "campaign-complete"
+		and durable.get("campaign_completed") == true
+		and (legacy_arena_arrived == null or legacy_arena_arrived is bool)
+	):
+		# Legacy completion already required the arena visit.
+		durable["arena_arrived"] = true
+	migrated["durable"] = durable
+	var validated := validate_save(migrated)
+	if not validated.ok:
+		return {
+			"ok": false,
+			"error": "Legacy save could not be migrated: %s" % str(validated.error),
+		}
+	validated["migrated"] = true
+	validated["data"] = migrated
+	return validated
+
+
 static func validate_save_for_slot(data: Variant, expected_slot_id: int) -> Dictionary:
 	var result := validate_save(data)
 	if result.ok and int(result.slot_id) != expected_slot_id:
@@ -193,6 +276,28 @@ static func _validate_position(value: Variant, scene_id: String) -> Dictionary:
 	if not GrayboxConfig.is_safe_save_position(scene_id, position):
 		return _failure("Save position is not an approved safe spawn for %s." % scene_id)
 	return {"ok": true, "error": "", "position": position}
+
+
+static func _registered_checkpoint(
+	checkpoint_id: String,
+	checkpoint_scene: String,
+	checkpoint_position: Vector2,
+) -> Dictionary:
+	if not LEGACY_REHOME_ANCHORS.has(checkpoint_id):
+		return _failure("Save checkpoint identifier is not registered.")
+	var expected_scene: String = str(LEGACY_REHOME_ANCHORS[checkpoint_id])
+	var expected_position: Vector2 = (
+		GrayboxConfig.SAFE_CHECKPOINTS["arena-checkpoint"]
+		if checkpoint_id == "arena-checkpoint"
+		else GrayboxConfig.SAFE_SPAWNS.get(expected_scene, Vector2.ZERO)
+	)
+	if (
+		checkpoint_scene != expected_scene
+		or expected_position == Vector2.ZERO
+		or not checkpoint_position.is_equal_approx(expected_position)
+	):
+		return _failure("Save checkpoint does not match its registered safe point.")
+	return {"ok": true, "error": ""}
 
 
 static func _validate_durable_state(value: Dictionary) -> Dictionary:

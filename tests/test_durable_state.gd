@@ -173,6 +173,7 @@ func test_named_slot_round_trip_preserves_durable_shared_state() -> Dictionary:
 	var reward := SaveService.grant_reward("synthetic-keepsake-trophy")
 	var flag := SaveService.record_story_flag("neighbor_helped")
 	var reply := SaveService.remember_reply("harbor_choice", "offer_help")
+	var safe_save := SaveService.request_safe_action("save")
 	var first_saved: Dictionary = SaveService.inspect_slot(1)
 	RunState.reset_new_run(2, "Neighbor Run")
 	var created_second := SaveService.create_slot(
@@ -203,7 +204,9 @@ func test_named_slot_round_trip_preserves_durable_shared_state() -> Dictionary:
 		and reward.ok
 		and flag.ok
 		and reply.ok
+		and safe_save.ok
 		and first_saved.ok
+		and str(first_saved.durable.reply_memory.harbor_choice) == "offer_help"
 		and created_second.ok
 		and continued.ok
 		and post_continue.ok
@@ -240,10 +243,12 @@ func test_failed_durable_write_rolls_back_live_state() -> Dictionary:
 		RunState.new_run_save(1, "Rollback Run"),
 	)
 	var before := RunState.durable.duplicate(true)
+	var registered_before := RunState.registered_safe_save()
 	FileAccess.open(paths["1"], FileAccess.WRITE).store_string("{corrupt")
 	var corrupt_source := FileAccess.get_file_as_string(paths["1"])
 	var failed := SaveService.grant_reward("synthetic-keepsake-trophy")
 	var after := RunState.durable.duplicate(true)
+	var registered_after := RunState.registered_safe_save()
 	var source_after := FileAccess.get_file_as_string(paths["1"])
 	_remove_paths(paths)
 	SaveService.restore_default_paths()
@@ -251,6 +256,7 @@ func test_failed_durable_write_rolls_back_live_state() -> Dictionary:
 		created.ok
 		and not failed.ok
 		and before == after
+		and registered_before == registered_after
 		and corrupt_source == source_after,
 		"a failed durable save must roll live state back and preserve the prior disk artifact",
 	)

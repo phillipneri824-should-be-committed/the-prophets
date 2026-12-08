@@ -24,6 +24,9 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if RunState.has_unsafe_state():
+		velocity = Vector2.ZERO
+		return
 	_apply_gravity(delta)
 	var direction := Input.get_axis("move_left", "move_right")
 	velocity.x = direction * GrayboxConfig.SIDE_SCROLL_SPEED
