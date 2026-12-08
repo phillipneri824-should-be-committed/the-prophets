@@ -10,10 +10,10 @@ func _on_body_entered(body: Node) -> void:
 		checkpoint_id,
 		GrayboxConfig.SAFE_SPAWNS["arena"],
 	)
-	var save := RunState.set_safe_boundary(
+	var candidate := RunState.build_safe_boundary_candidate(
 		"arena",
 		checkpoint_id,
 		checkpoint_position,
 		false,
 	)
-	SaveService.write_safe(save)
+	SaveService.commit_safe_boundary(candidate)

@@ -246,6 +246,34 @@ func write_safe(data: Dictionary) -> Dictionary:
 	return _write_atomic(slot_id, data, false)
 
 
+func commit_safe_boundary(candidate: Variant) -> Dictionary:
+	var validation := RunState.validate_safe_boundary_candidate(candidate)
+	if not validation.ok:
+		return _report(str(validation.error))
+	var data: Dictionary = candidate
+	var save: Dictionary = data["save"]
+	var slot_id := _resolve_slot_id(int(save.get("slot_id", 0)))
+	if slot_id == 0:
+		return _report("Autosave refused because no named slot is selected.")
+	if RunState.selected_slot_id != slot_id:
+		return _report("Autosave refused because the save belongs to another slot.")
+	if not RunState.has_only_unsafe_states(["transition", "transient-only"]):
+		return _blocked_safe_action(
+			RunState.unsafe_reason(),
+			"Autosave was cancelled because the game is in %s." % RunState.unsafe_reason(),
+		)
+	var written := _write_atomic(slot_id, save, false, false)
+	if not written.ok:
+		return written
+	var published := RunState.publish_safe_boundary(candidate)
+	if published.is_empty():
+		return _report(
+			"Slot save committed, but its Safe Resume Point could not be published."
+		)
+	save_written.emit(slot_path(slot_id))
+	return {"ok": true, "error": "", "wrote": true, "save": published}
+
+
 func request_safe_action(action: String) -> Dictionary:
 	if _safe_action_running:
 		return _blocked_safe_action(
@@ -434,7 +462,12 @@ func path_snapshot() -> Dictionary:
 	}
 
 
-func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary:
+func _write_atomic(
+	slot_id: int,
+	data: Dictionary,
+	creating: bool,
+	announce: bool = true,
+) -> Dictionary:
 	var save_path := slot_path(slot_id)
 	if FileAccess.file_exists(save_path):
 		var committed := _load_path(save_path)
@@ -448,10 +481,15 @@ func _write_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary
 		var recovery := recover_slot(slot_id)
 		if not recovery.ok:
 			return recovery
-	return _commit_atomic(slot_id, data, creating)
+	return _commit_atomic(slot_id, data, creating, announce)
 
 
-func _commit_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionary:
+func _commit_atomic(
+	slot_id: int,
+	data: Dictionary,
+	creating: bool,
+	announce: bool = true,
+) -> Dictionary:
 	var validation := SaveSchema.validate_save_for_slot(data, slot_id)
 	if not validation.ok:
 		return _report("Refused to save unsafe state: %s" % validation.error)
@@ -542,7 +580,8 @@ func _commit_atomic(slot_id: int, data: Dictionary, creating: bool) -> Dictionar
 		)
 	_remove_if_present(prior_path)
 	_remove_if_present(temp_path)
-	save_written.emit(save_path)
+	if announce:
+		save_written.emit(save_path)
 	return {"ok": true, "error": ""}
 
 
