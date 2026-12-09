@@ -1,0 +1,57 @@
+[
+  {
+    "id": "old",
+    "silhouette_vs_old_pct": 100.0,
+    "colours": 10,
+    "bbox": [
+      0,
+      6,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "gen_202_0",
+    "silhouette_vs_old_pct": 82.1,
+    "colours": 58,
+    "bbox": [
+      0,
+      7,
+      32,
+      31
+    ]
+  },
+  {
+    "id": "gen_202_1",
+    "silhouette_vs_old_pct": 75.6,
+    "colours": 39,
+    "bbox": [
+      0,
+      5,
+      32,
+      30
+    ]
+  },
+  {
+    "id": "gen_202_2",
+    "silhouette_vs_old_pct": 76.4,
+    "colours": 63,
+    "bbox": [
+      1,
+      5,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "gen_202_3",
+    "silhouette_vs_old_pct": 72.5,
+    "colours": 41,
+    "bbox": [
+      0,
+      6,
+      32,
+      30
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 ---
 title: '32px Terrain Transition Families'
-status: 'pending-approval'
+status: 'full-set-signed-off'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---

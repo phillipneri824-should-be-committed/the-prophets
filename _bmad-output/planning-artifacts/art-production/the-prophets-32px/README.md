@@ -43,4 +43,4 @@ Blocking production baseline for Jonah art. Golden review assets are curated fro
 
 ## Blocking Decision
 
-Authorities are selected and golden review sheets are staged under `assets/golden/`. Broad library generation remains blocked until palette confirmation, custom Jonah sheet, production autotiles, and manifest `draft` → `locked`.
+Authorities are selected and golden review sheets are staged under `assets/golden/`. Palette confirmed; Jonah, sheep, full terrain (including mountain/hill + coast/road follow-on), architecture variation pool, and campfire prop signed off; golden validation pass recorded. Manifest family policies `locked` 2026-12-08 — broad library generation may proceed under locked family rules.

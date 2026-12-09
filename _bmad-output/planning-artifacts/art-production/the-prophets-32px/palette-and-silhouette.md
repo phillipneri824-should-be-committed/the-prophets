@@ -1,9 +1,10 @@
 ---
 title: '32px Palette and Silhouette Locks'
-status: 'golden-candidates-ready'
+status: 'palette-confirmed'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 proposed_lock_date: '2026-12-08'
+confirmed_date: '2026-12-08'
 palette_source: 'Brown Rock + Lively NPCs review crops'
 ---
 
@@ -11,7 +12,7 @@ palette_source: 'Brown Rock + Lively NPCs review crops'
 
 ## Palette Architecture
 
-Proposed hexes are sampled from the current Brown Rock + Lively authority review set in `assets/golden/contract.json` → `palette_proposed_hex`. Tony confirms before family policies move to `locked`.
+Proposed hexes are sampled from the current Brown Rock + Lively authority review set in `assets/golden/contract.json` → `palette_proposed_hex`. **Tony confirmed 2026-12-08.** Golden set signed off (including mountain/hill + full coast/road) and validation passed (`assets/golden/validation_report.json`). Family policies in `assets/manifest.json` are `locked` with these hexes stamped (water/coast also include the water enrichment band).
 
 SpriteAI also maintains pack palettes under `G:\SpriteAI\pipeline\palettes\` (`pxl32v2.hex`, `tile32.hex`) for generative runs; those inform generation but do not by themselves lock game palettes.
 
