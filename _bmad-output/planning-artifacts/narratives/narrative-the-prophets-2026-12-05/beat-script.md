@@ -11,12 +11,12 @@ Dialogue pages are deliberately paraphrased. Stable IDs and state effects are au
 
 | Order | Chapter / beat | Trigger and player action | Required staging and dialogue | State effect | Safe boundary |
 | ---: | --- | --- | --- | --- | --- |
-| 1 | Gath-hepher arrival | New Jonah run opens in town. Move, inspect controls, and meet the town. | `dlg.gath.neighbor_greeting`: Neighbor orients Jonah; animal-nuisance route is visible but optional. | `chapter=the_call`, `site=gath_hepher`, Active Gate shows call location. | Start-of-chapter save |
+| 1 | Gath-hepher arrival | New Jonah run opens in town; chapter-start save runs. | Town loads; call Story Scene auto-starts after a short entry delay. | `chapter=the_call`, `site=gath_hepher`. | Start-of-chapter save |
 | 2 | Optional animal aid | Interact with the harmless local animal and complete the local nuisance. | No required line; short reaction rewards care. Ignoring it never blocks progression. | Optional local reward/flag only. | Before and after interaction |
-| 3 | The call | Enter the call marker. Control locks for the required Story Scene. | `dlg.gath.call_receive`: Skyward light and heaven balloon direct Jonah to Nineveh and the required warning. No physical God figure. | `narrative_charge=nineveh_warning`; call received flag. | Replay full unfinished scene or resume before call |
-| 4 | Remembered reply | Select one reply once. Held input advances no more than one page. | `dlg.gath.reply_choice`: guarded-duty or run-away tone. | `reply.call.initial=reply.guard-duty` or `reply.run-away`. | Store reply atomically |
-| 5 | Opposite departure | Follow the newly visible Active Gate toward Joppa. | `dlg.gath.departure`: brief self-routing line clarifies choice without changing canon. | Active Gate points Joppa; Narrative Charge remains Nineveh. | After call reply |
-| 6 | Gath-hepher clear | Reach the Joppa exit. | Neighbor callback may reflect the stored reply without repeating the required call. | `chapter=gath_hepher_complete`, visited state persists. | Chapter clear |
+| 3 | The call | Required in-world Story Scene auto-plays. | Prototype `jonah_call`: neighbour greeting, skyward light/heaven balloon, no physical God figure. | `narrative_charge=nineveh_warning`; `heard_call`. | Replay unfinished scene from start |
+| 4 | Remembered reply | Select one reply once (`enemies` or `silent`). | Ask step in `jonah_call`; both replies still flee west. | `call_reply=enemies` or `silent` (committed only on scene finish). | Store reply atomically at scene end |
+| 5 | Opposite departure | Jonah walks west; neighbour reacts by reply. | Face left, walk toward Joppa gate; neighbour `text_by_reply`. | Active Gate points Joppa; Narrative Charge remains Nineveh. | After call scene finish |
+| 6 | Gath-hepher clear | Reach the Joppa exit / overworld handoff. | Neighbour hub line may still reflect `call_reply`. | `chapter_clear_pending_the_call` / chapter clear. | Chapter clear |
 | 7 | Joppa boarding | Enter harbor handoff and board the ship. | `dlg.ship.boarding`: Captain orients Jonah; sailors are visibly protected Innocents. | `chapter=ship_storm`, `site=ship_deck`. | Boarding boundary |
 | 8 | Storm framing | Deck begins moving. | `dlg.ship.storm_escalation.1`: The storm is sent by the Lord; Demons are separate manifestations. | Wave phase 1 starts. | Before wave 1 |
 | 9 | Demon wave 1 | Defeat 2 Demons while preserving sailors/ship objectives. | Short action bark. No sailor can be targeted. | Wave 1 complete; optional rescue setup. | Phase Checkpoint |
@@ -39,7 +39,7 @@ Dialogue pages are deliberately paraphrased. Stable IDs and state effects are au
 
 ## Convergence Rules
 
-- Beats 4 and 5 are the only tonal branch.
-- Both replies merge before the departure gate.
-- No scene after beat 6 checks the reply for route, reward, difficulty, completion, or ending.
-- Only `dlg.gath.neighbor_memory` may produce a later two-line callback keyed to the stored reply.
+- Beats 4 and 5 are the only tonal branch (`enemies` / `silent`).
+- Both replies merge into the same west-to-Joppa departure; neither offers going to Nineveh.
+- No scene after beat 6 checks the reply for route, difficulty, completion, or ending.
+- Only neighbour memory lines may reflect the stored `call_reply`.

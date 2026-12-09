@@ -7,6 +7,7 @@ func test_graybox_scenes_load() -> Dictionary:
 		"res://scenes/graybox/title.tscn",
 		"res://scenes/graybox/top_down_town.tscn",
 		"res://scenes/graybox/side_scroll_arena.tscn",
+		"res://scenes/campaigns/jonah/gath_hepher.tscn",
 	]:
 		var scene := load(path) as PackedScene
 		if scene == null:

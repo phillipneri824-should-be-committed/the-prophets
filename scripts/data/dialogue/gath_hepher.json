@@ -1,0 +1,11 @@
+{
+  "dlg.gath.neighbor_greeting": {
+    "id": "dlg.gath.neighbor_greeting",
+    "pages": [
+      {
+        "speaker": "Neighbour",
+        "text": "Morning, Jonah!"
+      }
+    ]
+  }
+}

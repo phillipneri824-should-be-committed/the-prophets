@@ -20,11 +20,11 @@ approver: 'Tony DaWundaful'
 
 ### Gath-hepher Call
 
-- Camera: stable medium frame around Jonah, neighbor exit, and sky.
-- Control: player locked; choice focus active only at `dlg.gath.reply_choice`.
-- Visual: warm town contrast, upward light, no heavenly character.
-- Audio: local ambience ducks; calm motif; optional vowel-like cadence.
-- Exit: route marker toward Joppa and short transition into playable control.
+- Camera: stable medium frame around Jonah, neighbour, and sky.
+- Control: player locked for the whole auto-started `jonah_call` scene; choice focus only on the `ask` step (`enemies` / `silent`).
+- Visual: warm town contrast, upward light + heaven balloon with upward tail cue; no heavenly character/figure.
+- Staging: neighbour greeting, emotes, light in/out, heaven lines, reply, walk west, neighbour reply-colored reaction.
+- Exit: Active Gate toward Joppa; controls return; call does not replay once `heard_call` is set.
 
 ### Ship Overboard
 

@@ -1,7 +1,7 @@
 extends RefCounted
 
 
-func test_registry_exposes_one_playable_campaign_and_future_capacity() -> Dictionary:
+func test_registry_exposes_playable_campaigns_and_future_capacity() -> Dictionary:
 	var registry_script := load("res://scripts/data/campaign_registry.gd")
 	if registry_script == null:
 		return {"ok": false, "message": "campaign registry is missing"}
@@ -11,14 +11,18 @@ func test_registry_exposes_one_playable_campaign_and_future_capacity() -> Dictio
 	var synthetic: Dictionary = registry_script.get_campaign(
 		"graybox-synthetic"
 	)
+	var jonah: Dictionary = registry_script.get_campaign("jonah")
 	return _expect(
-		playable.size() == 1
+		playable.size() >= 2
 		and not future.is_empty()
 		and synthetic.available
 		and synthetic.start_scene == "town"
 		and not str(synthetic.initial_chapter).is_empty()
-		and not synthetic.initial_state.is_empty(),
-		"registry must define one playable synthetic campaign and visible unavailable capacity",
+		and not synthetic.initial_state.is_empty()
+		and jonah.available
+		and jonah.start_scene == "gath_hepher"
+		and str(jonah.initial_chapter) == "the_call",
+		"registry must define synthetic + Jonah playable campaigns and visible unavailable capacity",
 	)
 
 

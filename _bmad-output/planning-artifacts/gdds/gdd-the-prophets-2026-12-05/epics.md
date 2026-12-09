@@ -12,7 +12,7 @@ Also produce a blocking 32px Production Package before broad asset creation: gol
 
 **Narrative Package:** path `_bmad-output/planning-artifacts/narratives/narrative-the-prophets-2026-12-05/`; owner/approver Tony DaWundaful; status **approved** 2026-12-08.
 
-**32px Production Package:** path `_bmad-output/planning-artifacts/art-production/the-prophets-32px/`; owner/approver Tony DaWundaful; status **golden candidates ready** 2026-12-08 (actor look: Lively NPCs CC-BY; terrain look: Brown Rock OGA-BY; Jonah seed: the-prophets player; SpriteAI at `G:\SpriteAI` for pxl32_v2/tile32 tweaks; sheets in `assets/golden/`); palette confirmation + custom Jonah + production autotiles still required before broad asset production.
+**32px Production Package:** path `_bmad-output/planning-artifacts/art-production/the-prophets-32px/`; owner/approver Tony DaWundaful; status **golden-signed-off** 2026-12-08 (palette confirmed; Jonah sheet, sheep, full terrain including mountain/hill + coast/road, architecture pool, campfire prop signed off; `assets/manifest.json` family policies `locked`). Broad library generation may proceed under locked family rules; Epic 2 may consume signed-off goldens.
 
 ## Epic 1 — Playable 32px Foundation
 

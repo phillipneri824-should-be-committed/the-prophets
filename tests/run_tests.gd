@@ -20,6 +20,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_safe_action_flow.gd",
 	"res://tests/test_durable_state.gd",
 	"res://tests/test_visual_foundation.gd",
+	"res://tests/test_gath_hepher_call.gd",
 ]
 
 var _failures: int = 0
