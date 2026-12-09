@@ -1,0 +1,680 @@
+{
+  "about": "Near East terrain atlas (story 2.3 overworld). Built by tools/map/build_terrain_atlas.py from the signed-off Brown Rock 32px production set. Entries with derived=true are mirrored or rotated from an approved tile and need art review.",
+  "tile": 32,
+  "texture": "terrain_atlas.png",
+  "roles": {
+    "grass_1": {
+      "cell": [
+        0,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/grass_01.png"
+    },
+    "grass_2": {
+      "cell": [
+        1,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/grass_02.png"
+    },
+    "grass_3": {
+      "cell": [
+        2,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/grass_03.png"
+    },
+    "sand_1": {
+      "cell": [
+        3,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/sand_01.png"
+    },
+    "sand_2": {
+      "cell": [
+        4,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/sand_02.png"
+    },
+    "sand_3": {
+      "cell": [
+        5,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/sand_03.png"
+    },
+    "dirt_1": {
+      "cell": [
+        6,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/dirt_01.png"
+    },
+    "dirt_2": {
+      "cell": [
+        7,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/dirt_02.png"
+    },
+    "dirt_3": {
+      "cell": [
+        8,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/dirt_03.png"
+    },
+    "stone_1": {
+      "cell": [
+        9,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/stone_01.png"
+    },
+    "stone_2": {
+      "cell": [
+        10,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/stone_02.png"
+    },
+    "stone_3": {
+      "cell": [
+        11,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/stone_03.png"
+    },
+    "water_1": {
+      "cell": [
+        12,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/water_01.png"
+    },
+    "water_2": {
+      "cell": [
+        13,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/water_02.png"
+    },
+    "water_3": {
+      "cell": [
+        14,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/water_03.png"
+    },
+    "hill_1": {
+      "cell": [
+        15,
+        0
+      ],
+      "derived": false,
+      "source": "interiors/hill_01.png"
+    },
+    "hill_2": {
+      "cell": [
+        0,
+        1
+      ],
+      "derived": false,
+      "source": "interiors/hill_02.png"
+    },
+    "hill_3": {
+      "cell": [
+        1,
+        1
+      ],
+      "derived": false,
+      "source": "interiors/hill_03.png"
+    },
+    "mountain_1": {
+      "cell": [
+        2,
+        1
+      ],
+      "derived": false,
+      "source": "interiors/mountain_01.png"
+    },
+    "mountain_2": {
+      "cell": [
+        3,
+        1
+      ],
+      "derived": false,
+      "source": "interiors/mountain_02.png"
+    },
+    "mountain_3": {
+      "cell": [
+        4,
+        1
+      ],
+      "derived": false,
+      "source": "interiors/mountain_03.png"
+    },
+    "grass_sand_n": {
+      "cell": [
+        5,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_sand_n.png"
+    },
+    "grass_sand_ne": {
+      "cell": [
+        6,
+        1
+      ],
+      "derived": true,
+      "source": "transitions/grass_sand_* vflip(se)"
+    },
+    "grass_sand_e": {
+      "cell": [
+        7,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_sand_e.png"
+    },
+    "grass_sand_se": {
+      "cell": [
+        8,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_sand_se.png"
+    },
+    "grass_sand_s": {
+      "cell": [
+        9,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_sand_s.png"
+    },
+    "grass_sand_sw": {
+      "cell": [
+        10,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_sand_sw.png"
+    },
+    "grass_sand_w": {
+      "cell": [
+        11,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_sand_w.png"
+    },
+    "grass_sand_nw": {
+      "cell": [
+        12,
+        1
+      ],
+      "derived": true,
+      "source": "transitions/grass_sand_* vflip(sw)"
+    },
+    "grass_dirt_n": {
+      "cell": [
+        13,
+        1
+      ],
+      "derived": true,
+      "source": "transitions/grass_dirt_* vflip(s)"
+    },
+    "grass_dirt_ne": {
+      "cell": [
+        14,
+        1
+      ],
+      "derived": true,
+      "source": "transitions/grass_dirt_* vflip(se)"
+    },
+    "grass_dirt_e": {
+      "cell": [
+        15,
+        1
+      ],
+      "derived": false,
+      "source": "transitions/grass_dirt_e.png"
+    },
+    "grass_dirt_se": {
+      "cell": [
+        0,
+        2
+      ],
+      "derived": false,
+      "source": "transitions/grass_dirt_se.png"
+    },
+    "grass_dirt_s": {
+      "cell": [
+        1,
+        2
+      ],
+      "derived": false,
+      "source": "transitions/grass_dirt_s.png"
+    },
+    "grass_dirt_sw": {
+      "cell": [
+        2,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_dirt_* hflip(se)"
+    },
+    "grass_dirt_w": {
+      "cell": [
+        3,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_dirt_* hflip(e)"
+    },
+    "grass_dirt_nw": {
+      "cell": [
+        4,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_dirt_* vflip(sw)"
+    },
+    "grass_water_n": {
+      "cell": [
+        5,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_water_* vflip(s)"
+    },
+    "grass_water_ne": {
+      "cell": [
+        6,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_water_* vflip(se)"
+    },
+    "grass_water_e": {
+      "cell": [
+        7,
+        2
+      ],
+      "derived": false,
+      "source": "transitions/grass_water_e.png"
+    },
+    "grass_water_se": {
+      "cell": [
+        8,
+        2
+      ],
+      "derived": false,
+      "source": "transitions/grass_water_se.png"
+    },
+    "grass_water_s": {
+      "cell": [
+        9,
+        2
+      ],
+      "derived": false,
+      "source": "transitions/grass_water_s.png"
+    },
+    "grass_water_sw": {
+      "cell": [
+        10,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_water_* hflip(se)"
+    },
+    "grass_water_w": {
+      "cell": [
+        11,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_water_* hflip(e)"
+    },
+    "grass_water_nw": {
+      "cell": [
+        12,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_water_* vflip(sw)"
+    },
+    "grass_hill_n": {
+      "cell": [
+        13,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_hill_* vflip(s)"
+    },
+    "grass_hill_ne": {
+      "cell": [
+        14,
+        2
+      ],
+      "derived": true,
+      "source": "transitions/grass_hill_* vflip(se)"
+    },
+    "grass_hill_e": {
+      "cell": [
+        15,
+        2
+      ],
+      "derived": false,
+      "source": "transitions/grass_hill_e.png"
+    },
+    "grass_hill_se": {
+      "cell": [
+        0,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/grass_hill_se.png"
+    },
+    "grass_hill_s": {
+      "cell": [
+        1,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/grass_hill_s.png"
+    },
+    "grass_hill_sw": {
+      "cell": [
+        2,
+        3
+      ],
+      "derived": true,
+      "source": "transitions/grass_hill_* hflip(se)"
+    },
+    "grass_hill_w": {
+      "cell": [
+        3,
+        3
+      ],
+      "derived": true,
+      "source": "transitions/grass_hill_* hflip(e)"
+    },
+    "grass_hill_nw": {
+      "cell": [
+        4,
+        3
+      ],
+      "derived": true,
+      "source": "transitions/grass_hill_* vflip(sw)"
+    },
+    "sand_water_n": {
+      "cell": [
+        5,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_n.png"
+    },
+    "sand_water_ne": {
+      "cell": [
+        6,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_ne.png"
+    },
+    "sand_water_e": {
+      "cell": [
+        7,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_e.png"
+    },
+    "sand_water_se": {
+      "cell": [
+        8,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_se.png"
+    },
+    "sand_water_s": {
+      "cell": [
+        9,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_s.png"
+    },
+    "sand_water_sw": {
+      "cell": [
+        10,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_sw.png"
+    },
+    "sand_water_w": {
+      "cell": [
+        11,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_w.png"
+    },
+    "sand_water_nw": {
+      "cell": [
+        12,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/sand_water_nw.png"
+    },
+    "stone_hill_n": {
+      "cell": [
+        13,
+        3
+      ],
+      "derived": true,
+      "source": "transitions/stone_hill_* vflip(s)"
+    },
+    "stone_hill_ne": {
+      "cell": [
+        14,
+        3
+      ],
+      "derived": true,
+      "source": "transitions/stone_hill_* vflip(se)"
+    },
+    "stone_hill_e": {
+      "cell": [
+        15,
+        3
+      ],
+      "derived": false,
+      "source": "transitions/stone_hill_e.png"
+    },
+    "stone_hill_se": {
+      "cell": [
+        0,
+        4
+      ],
+      "derived": false,
+      "source": "transitions/stone_hill_se.png"
+    },
+    "stone_hill_s": {
+      "cell": [
+        1,
+        4
+      ],
+      "derived": false,
+      "source": "transitions/stone_hill_s.png"
+    },
+    "stone_hill_sw": {
+      "cell": [
+        2,
+        4
+      ],
+      "derived": true,
+      "source": "transitions/stone_hill_* hflip(se)"
+    },
+    "stone_hill_w": {
+      "cell": [
+        3,
+        4
+      ],
+      "derived": true,
+      "source": "transitions/stone_hill_* hflip(e)"
+    },
+    "stone_hill_nw": {
+      "cell": [
+        4,
+        4
+      ],
+      "derived": true,
+      "source": "transitions/stone_hill_* vflip(sw)"
+    },
+    "road_h": {
+      "cell": [
+        5,
+        4
+      ],
+      "derived": false,
+      "source": "roads/road_h.png"
+    },
+    "road_v": {
+      "cell": [
+        6,
+        4
+      ],
+      "derived": false,
+      "source": "roads/road_v.png"
+    },
+    "road_cross": {
+      "cell": [
+        7,
+        4
+      ],
+      "derived": false,
+      "source": "roads/road_cross.png"
+    },
+    "road_bend_se": {
+      "cell": [
+        8,
+        4
+      ],
+      "derived": false,
+      "source": "roads/road_bend_se.png"
+    },
+    "road_bend_sw": {
+      "cell": [
+        9,
+        4
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_bend_se)"
+    },
+    "road_bend_nw": {
+      "cell": [
+        10,
+        4
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_bend_se)"
+    },
+    "road_bend_ne": {
+      "cell": [
+        11,
+        4
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_bend_se)"
+    },
+    "road_tee_n": {
+      "cell": [
+        12,
+        4
+      ],
+      "derived": false,
+      "source": "roads/road_tee_n.png"
+    },
+    "road_tee_e": {
+      "cell": [
+        13,
+        4
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_tee_n)"
+    },
+    "road_tee_s": {
+      "cell": [
+        14,
+        4
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_tee_n)"
+    },
+    "road_tee_w": {
+      "cell": [
+        15,
+        4
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_tee_n)"
+    },
+    "road_cap_s": {
+      "cell": [
+        0,
+        5
+      ],
+      "derived": false,
+      "source": "roads/road_cap_s.png"
+    },
+    "road_cap_w": {
+      "cell": [
+        1,
+        5
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_cap_s)"
+    },
+    "road_cap_n": {
+      "cell": [
+        2,
+        5
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_cap_s)"
+    },
+    "road_cap_e": {
+      "cell": [
+        3,
+        5
+      ],
+      "derived": true,
+      "source": "rotate_cw(road_cap_s)"
+    }
+  },
+  "derived_count": 31
+}

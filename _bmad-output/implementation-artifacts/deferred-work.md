@@ -3,3 +3,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-transactional-save-boundaries.md`
   summary: A simultaneous failure of normal save rollback and all recovery-artifact restoration can leave a slot unreconciled on catastrophic storage failure.
   evidence: The save layer attempts in-memory artifact restoration, but a storage device that rejects both rename and restore cannot guarantee byte recovery. A fault-injection mode for failed restoration and a recovery workflow would settle the remaining behavior.
+
+- source_spec: _bmad-output/implementation-artifacts/2-3-departure-and-map.md (whole-map port) and docs/world-map.md
+  summary: Known gaps in the 32px Near East overworld. Art: no snow tile (snow falls back to mountain_1..3); dunes use blocked dirt tiles, so the deserts are not walkable; grass/sand, grass/dirt, grass/hill and stone/hill transitions and coast caps are unused (hard edges); 31 of 84 atlas roles are mirrored or rotated and flagged derived in terrain_atlas.json. Data: the terrain_* families in the terrain manifest are stale; the atlas JSON drives the map. Presentation: site markers are drawn shapes (SiteDot), not the prototype's site_markers.png; visited sites look the same as active ones.
+  evidence: Brown Rock production set lacks snow and dune edge tiles (assets/golden/terrain/production); build_terrain_atlas.py and build_near_east_map.py flag derived roles and blocked dune cells; docs/world-map.md "Known gaps" section.
