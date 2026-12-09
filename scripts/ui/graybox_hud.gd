@@ -10,10 +10,12 @@ const MAP_TEXT_NODES := ["MapTitle", "CurrentLocation", "Sites", "ActiveGate", "
 
 @onready var pause_panel: Panel = %PausePanel
 @onready var map_panel: Panel = %MapPanel
+@onready var controls: Label = %Controls
 @onready var diagnostics: Label = %Diagnostics
 @onready var message: Label = %Message
 @onready var hint_button: Button = %HintButton
 @onready var reset_puzzle_button: Button = %ResetPuzzleButton
+@onready var overlay_button: Button = %OverlayButton
 @onready var unsafe_prompt = %UnsafeStatePrompt
 
 var _whole_map: Control = null
@@ -32,6 +34,7 @@ func _ready() -> void:
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
 	%TitleButton.pressed.connect(_return_to_title)
 	%SaveButton.pressed.connect(_request_manual_save)
+	overlay_button.pressed.connect(_toggle_graybox_overlays)
 	%QuitButton.pressed.connect(_request_quit)
 	hint_button.pressed.connect(_request_hint)
 	reset_puzzle_button.pressed.connect(_reset_puzzle)
@@ -42,6 +45,8 @@ func _ready() -> void:
 	unsafe_prompt.decision_confirmed.connect(_dismiss_action_prompt)
 	unsafe_prompt.decision_cancelled.connect(_dismiss_action_prompt)
 	call_deferred("_connect_puzzle_feedback")
+	call_deferred("_apply_graybox_overlays")
+	_apply_graybox_overlays()
 	_refresh()
 
 
@@ -58,6 +63,10 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if unsafe_prompt.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		_toggle_graybox_overlays()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause"):
 		if map_panel.visible:
@@ -121,6 +130,24 @@ func _show_message(text: String) -> bool:
 
 func _on_save_written(_path: String) -> void:
 	_show_message("Autosave committed at a safe boundary.")
+
+
+func _toggle_graybox_overlays() -> void:
+	RunState.show_graybox_overlays = not RunState.show_graybox_overlays
+	_apply_graybox_overlays()
+
+
+func _apply_graybox_overlays() -> void:
+	var visible_overlays: bool = RunState.show_graybox_overlays
+	controls.visible = visible_overlays
+	diagnostics.visible = visible_overlays
+	overlay_button.text = "HIDE OVERLAYS (F3)" if visible_overlays else "SHOW OVERLAYS (F3)"
+	var current_scene := get_tree().current_scene if is_inside_tree() else null
+	if current_scene != null:
+		for node_name in ["Location", "Guidance"]:
+			var overlay := current_scene.get_node_or_null(node_name) as CanvasItem
+			if overlay != null:
+				overlay.visible = visible_overlays
 
 
 func _set_pause(value: bool) -> void:

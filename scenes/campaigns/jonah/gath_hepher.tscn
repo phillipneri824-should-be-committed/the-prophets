@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaigns/jonah/gath_hepher_hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
@@ -8,6 +8,11 @@
 [ext_resource type="Script" path="res://scripts/actors/call_marker.gd" id="6"]
 [ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/jonah.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png" id="8"]
+[ext_resource type="Script" path="res://scripts/actors/stuck_animal.gd" id="9"]
+[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/animal_sheep.png" id="10"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sheep"]
+size = Vector2(14, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
 size = Vector2(96, 64)
@@ -195,3 +200,27 @@ text = "GATH-HEPHER  •  THE CALL"
 map_allowed = true
 
 [node name="StorySceneRunner" parent="." instance=ExtResource("5")]
+
+[node name="StuckSheep" type="CharacterBody2D" parent="."]
+position = Vector2(168, 316)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("9")
+display_name = "Sheep"
+
+[node name="Visual" type="Sprite2D" parent="StuckSheep"]
+position = Vector2(0, -16)
+texture = ExtResource("10")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StuckSheep"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_sheep")
+
+[node name="Status" type="Label" parent="StuckSheep"]
+offset_left = -72.0
+offset_top = -52.0
+offset_right = 72.0
+offset_bottom = -26.0
+text = "Sheep"
+horizontal_alignment = 1
+vertical_alignment = 1

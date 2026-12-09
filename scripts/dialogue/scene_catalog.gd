@@ -3,6 +3,7 @@ extends RefCounted
 
 const SCENE_PATHS := [
 	"res://scripts/data/scenes/jonah_call.json",
+	"res://scripts/data/scenes/gath_hepher_sheep_aid.json",
 ]
 
 static var _entries: Dictionary = {}

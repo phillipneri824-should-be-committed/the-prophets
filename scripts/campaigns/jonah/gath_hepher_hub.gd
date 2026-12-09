@@ -2,6 +2,7 @@ extends Node2D
 
 const START_DELAY := 0.8
 const CALL_SCENE_ID := "jonah_call"
+const AID_SCENE_ID := "gath_hepher_sheep_aid"
 const BOARDING_GATE := {
 	"from_site": "overworld",
 	"to_site": "joppa",
@@ -13,6 +14,7 @@ const BOARDING_GATE := {
 @onready var joppa_exit_trigger: Area2D = $JoppaGate/ExitTrigger
 @onready var story_runner: Node = $StorySceneRunner
 @onready var call_marker: Node = $CallMarker
+@onready var stuck_sheep: Node = $StuckSheep
 
 var _boot_token := 0
 var _departing := false
@@ -31,6 +33,9 @@ func _ready() -> void:
 			story_runner.scene_aborted.connect(_on_call_aborted)
 	if joppa_exit_trigger != null and not joppa_exit_trigger.body_entered.is_connected(_on_west_gate_entered):
 		joppa_exit_trigger.body_entered.connect(_on_west_gate_entered)
+	if stuck_sheep != null and stuck_sheep.has_signal("aid_requested"):
+		if not stuck_sheep.aid_requested.is_connected(_on_aid_requested):
+			stuck_sheep.aid_requested.connect(_on_aid_requested)
 	_boot_token += 1
 	_maybe_auto_start_call(_boot_token)
 
@@ -91,6 +96,19 @@ func _maybe_auto_start_call(token: int) -> void:
 	var result: Dictionary = story_runner.call("play", CALL_SCENE_ID)
 	if not bool(result.get("ok", false)):
 		push_error(str(result.get("error", "Failed to auto-start Jonah call.")))
+
+
+## The optional sheep aid (story 2.2). Offered only after the call, and only until it is done.
+## Ignoring it changes nothing: the west gate and departure stay open.
+func _on_aid_requested(_animal: Node) -> void:
+	if story_runner == null or bool(story_runner.call("is_active")):
+		return
+	var flags: Dictionary = RunState.durable.get("story_flags", {})
+	if not bool(flags.get("heard_call", false)) or bool(flags.get("aided_sheep", false)):
+		return
+	var result: Dictionary = story_runner.call("play", AID_SCENE_ID)
+	if not bool(result.get("ok", false)):
+		push_error(str(result.get("error", "Failed to start the sheep aid.")))
 
 
 func _on_call_finished(_scene_id: String) -> void:

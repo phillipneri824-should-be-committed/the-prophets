@@ -71,13 +71,17 @@ static func atlas_texture() -> Texture2D:
 	return _atlas
 
 
+## Reads the PNG bytes and decodes them, so the pixels are exact (the packed flag and atlas channels
+## must not change) and the file works in exports, unlike Image.load_from_file on res:// paths.
 static func _load_image(path: String) -> Image:
-	var img := Image.load_from_file(path)
-	if img == null:
-		push_error("WorldMap: cannot load %s" % path)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		push_error("WorldMap: cannot read %s" % path)
 		return null
-	if img.is_compressed():
-		img.decompress()
+	var img := Image.new()
+	if img.load_png_from_buffer(bytes) != OK:
+		push_error("WorldMap: cannot decode %s" % path)
+		return null
 	return img
 
 
