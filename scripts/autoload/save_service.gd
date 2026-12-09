@@ -239,6 +239,10 @@ func set_active_gate(gate: Dictionary) -> Dictionary:
 	return _commit_durable_mutation(RunState.set_active_gate(gate))
 
 
+func set_chapter(chapter_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.set_chapter(chapter_id))
+
+
 func write_safe(data: Dictionary) -> Dictionary:
 	var slot_id := _resolve_slot_id(int(data.get("slot_id", 0)))
 	if slot_id == 0:

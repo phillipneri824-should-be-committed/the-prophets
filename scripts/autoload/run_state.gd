@@ -456,6 +456,10 @@ func set_active_gate(gate: Dictionary) -> Dictionary:
 	return _apply_durable_mutation(RunStateLogic.set_active_gate(durable, gate))
 
 
+func set_chapter(chapter_id: String) -> Dictionary:
+	return _apply_durable_mutation(RunStateLogic.set_chapter(durable, chapter_id))
+
+
 func map_guidance() -> Dictionary:
 	var campaign := CampaignRegistry.get_campaign(selected_campaign_id)
 	if campaign.is_empty():

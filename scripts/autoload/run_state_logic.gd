@@ -72,6 +72,16 @@ static func set_narrative_charge(durable: Dictionary, charge_id: String) -> Dict
 	return _changed(state)
 
 
+static func set_chapter(durable: Dictionary, chapter_id: String) -> Dictionary:
+	if chapter_id.strip_edges().is_empty():
+		return _failure(durable, "Chapter identity is empty.")
+	var state := fresh_durable(durable)
+	if str(state.get("campaign_chapter", "")) == chapter_id:
+		return _unchanged(state)
+	state["campaign_chapter"] = chapter_id
+	return _changed(state)
+
+
 static func set_active_gate(durable: Dictionary, gate: Dictionary) -> Dictionary:
 	var state := fresh_durable(durable)
 	var next_gate := gate.duplicate(true)
