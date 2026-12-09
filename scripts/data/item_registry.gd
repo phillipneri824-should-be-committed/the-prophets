@@ -2,6 +2,7 @@ class_name ItemRegistry
 extends RefCounted
 
 const OPTIONAL_CAPACITY := 2
+const MAX_CHAPTER_REWARDS := 2
 const REQUIRED_COMPLETION_KEY := "synthetic-gate-key"
 
 const ITEMS := [
@@ -48,3 +49,13 @@ static func get_item(item_id: String) -> Dictionary:
 static func has_kind(item_id: String, kind: String) -> bool:
 	var item := get_item(item_id)
 	return not item.is_empty() and str(item.kind) == kind
+
+
+static func rewards_for_campaign(campaign_id: String) -> Array[Dictionary]:
+	var prefix := "%s-" % campaign_id
+	var results: Array[Dictionary] = []
+	for item in ITEMS:
+		var kind := str(item.get("kind", ""))
+		if (kind == "trophy" or kind == "cosmetic") and str(item.get("id", "")).begins_with(prefix):
+			results.append((item as Dictionary).duplicate(true))
+	return results

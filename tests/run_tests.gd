@@ -24,6 +24,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_departure_and_map.gd",
 	"res://tests/test_gath_hepher_aid.gd",
 	"res://tests/test_near_east_map.gd",
+	"res://tests/test_town_fallback_reward_boundary.gd",
 ]
 
 var _failures: int = 0

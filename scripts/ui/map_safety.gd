@@ -15,9 +15,13 @@ static func evaluate(context: Dictionary) -> Dictionary:
 		return _reject("Map unavailable during an active interaction.")
 	var safe_scene_ids: Array = context.get("safe_scene_ids", [])
 	var scene_id: String = str(context.get("scene_id", ""))
-	if not bool(context.get("map_allowed", false)) or not safe_scene_ids.has(scene_id):
+	if not bool(context.get("map_allowed", false)):
 		return _reject(
 			"Map unavailable during active adventure play. Return to the safe town."
+		)
+	if not safe_scene_ids.has(scene_id):
+		return _reject(
+			"Whole map is only available on the overworld. Local guidance remains active."
 		)
 	return {
 		"ok": true,

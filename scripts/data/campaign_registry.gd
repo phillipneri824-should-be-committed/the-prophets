@@ -73,7 +73,7 @@ const CAMPAIGNS := [
 		"scenes": ["gath_hepher", "overworld", "blank_site"],
 		"map_guidance": {
 			"title": "JONAH CAMPAIGN WHOLE MAP",
-			"safe_scene_ids": ["gath_hepher", "overworld", "blank_site"],
+			"safe_scene_ids": ["overworld"],
 			"sites": [
 				{
 					"id": "gath_hepher",
