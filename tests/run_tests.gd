@@ -22,6 +22,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_visual_foundation.gd",
 	"res://tests/test_gath_hepher_call.gd",
 	"res://tests/test_departure_and_map.gd",
+	"res://tests/test_gath_hepher_aid.gd",
 	"res://tests/test_near_east_map.gd",
 ]
 

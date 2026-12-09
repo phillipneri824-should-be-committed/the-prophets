@@ -348,6 +348,10 @@ func _commit_finish_state() -> void:
 					named["to_site"] = str(gate)
 					var gated_named := SaveService.set_active_gate(named)
 					ok = ok and bool(gated_named.get("ok", false))
+				var reward := str(finish.get("reward", ""))
+				if not reward.is_empty():
+					var granted := SaveService.grant_reward(reward)
+					ok = ok and bool(granted.get("ok", false))
 				if bool(finish.get("clear_chapter", false)):
 					var chapter := str(_script.get("chapter", ""))
 					if not chapter.is_empty():
