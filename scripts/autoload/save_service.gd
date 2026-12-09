@@ -227,6 +227,18 @@ func remember_reply(reply_id: String, choice_id: String) -> Dictionary:
 	)
 
 
+func set_site(site_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.set_site(site_id))
+
+
+func set_narrative_charge(charge_id: String) -> Dictionary:
+	return _commit_durable_mutation(RunState.set_narrative_charge(charge_id))
+
+
+func set_active_gate(gate: Dictionary) -> Dictionary:
+	return _commit_durable_mutation(RunState.set_active_gate(gate))
+
+
 func write_safe(data: Dictionary) -> Dictionary:
 	var slot_id := _resolve_slot_id(int(data.get("slot_id", 0)))
 	if slot_id == 0:

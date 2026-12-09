@@ -2,26 +2,32 @@ extends CharacterBody2D
 
 @onready var attack_area: Area2D = $AttackArea
 @onready var interaction_area: Area2D = $InteractionArea
+@onready var visual: Sprite2D = $Visual
 
 var facing := Vector2.DOWN
 var _attack_timer: float = 0.0
+var _controls_locked := false
+var _walk_tween: Tween
 
 
 func _ready() -> void:
-	global_position = RunState.consume_spawn("town")
+	global_position = RunState.consume_spawn(RunState.current_scene_id)
 	attack_area.monitoring = false
 
 
 func _physics_process(_delta: float) -> void:
-	if RunState.blocks_player_control():
-		velocity = Vector2.ZERO
+	if (
+		_controls_locked
+		or RunState.blocks_player_control()
+		or bool(RunState.transient.get("dialogue_active", false))
+	):
+		if _walk_tween == null or not _walk_tween.is_running():
+			velocity = Vector2.ZERO
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction.normalized() * GrayboxConfig.TOP_DOWN_SPEED
 	if direction != Vector2.ZERO:
-		facing = Vector2(direction.x, 0.0) if absf(direction.x) > absf(direction.y) else Vector2(
-			0.0, direction.y
-		)
+		face(direction)
 		attack_area.position = facing * 24.0 + Vector2(0, -16)
 		interaction_area.position = facing * 20.0 + Vector2(0, -16)
 	move_and_slide()
@@ -34,6 +40,53 @@ func _physics_process(_delta: float) -> void:
 			attack_area.monitoring = false
 	if Input.is_action_just_pressed("interact"):
 		_interact_nearby()
+
+
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+	if locked:
+		velocity = Vector2.ZERO
+
+
+func face(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
+		return
+	facing = (
+		Vector2(direction.x, 0.0)
+		if absf(direction.x) > absf(direction.y)
+		else Vector2(0.0, direction.y)
+	)
+	if visual != null:
+		visual.flip_h = facing.x < 0.0
+
+
+func hop(amount: float = 4.0) -> void:
+	if visual == null:
+		return
+	var base_y := visual.position.y
+	var tween := create_tween()
+	tween.tween_property(visual, "position:y", base_y - amount, 0.08)
+	tween.tween_property(visual, "position:y", base_y, 0.1)
+
+
+func walk_to(target: Vector2, speed: float = 48.0) -> Tween:
+	stop_walk()
+	var distance := global_position.distance_to(target)
+	var duration := distance / maxf(speed, 1.0)
+	if duration <= 0.0:
+		global_position = target
+		return null
+	face(target - global_position)
+	_walk_tween = create_tween()
+	_walk_tween.tween_property(self, "global_position", target, duration)
+	return _walk_tween
+
+
+func stop_walk() -> void:
+	if _walk_tween != null and _walk_tween.is_valid():
+		_walk_tween.kill()
+	_walk_tween = null
+	velocity = Vector2.ZERO
 
 
 func take_damage(_amount: int) -> void:

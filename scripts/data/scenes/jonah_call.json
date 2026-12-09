@@ -1,0 +1,52 @@
+{
+  "id": "jonah_call",
+  "prophet": "jonah",
+  "chapter": "the_call",
+  "played_flag": "heard_call",
+  "actors": {
+    "neighbour": "Neighbor"
+  },
+  "steps": [
+    { "face": "jonah", "dir": "right" },
+    { "say": "neighbour", "text": "Morning, Jonah! Fine day in Gath-hepher." },
+    { "say": "jonah", "text": "It is! Not a cloud in the sky." },
+    { "face": "jonah", "dir": "up" },
+    { "emote": "jonah", "mark": "!" },
+    { "light": "in" },
+    { "heaven": "Jonah, son of Amittai." },
+    { "heaven": "Get up and go to Nineveh, that great city. Tell them I have seen the wrong they do." },
+    { "emote": "jonah", "mark": "?" },
+    { "light": "out" },
+    {
+      "ask": "jonah",
+      "remember": "call_reply",
+      "replies": [
+        { "id": "enemies", "label": "Nineveh? But they're our enemies!" },
+        { "id": "silent", "label": "…" }
+      ]
+    },
+    { "face": "jonah", "dir": "left" },
+    { "walk": "jonah", "to": [96, 272], "speed": 180 },
+    { "emote": "neighbour", "mark": "?" },
+    {
+      "say": "neighbour",
+      "text": "Jonah?",
+      "text_by_reply": {
+        "key": "call_reply",
+        "lines": {
+          "enemies": "Nineveh? Jonah, that road goes east!",
+          "silent": "Jonah? Where are you off to in such a hurry?"
+        }
+      }
+    }
+  ],
+  "on_finish": {
+    "active_gate": {
+      "from_site": "gath_hepher",
+      "to_site": "joppa",
+      "label": "ACTIVE GATE • WEST EXIT → JOPPA"
+    },
+    "narrative_charge": "nineveh_warning",
+    "clear_chapter": true
+  }
+}

@@ -23,6 +23,7 @@ const LEGACY_REHOME_ANCHORS := {
 	"arena:entry": "arena",
 	"arena-checkpoint": "arena",
 	"campaign-complete": "complete",
+	"gath_hepher-arrival": "gath_hepher",
 }
 
 
@@ -368,6 +369,32 @@ static func _validate_durable_state(value: Dictionary) -> Dictionary:
 			return _failure("Save Reply Memory entry is invalid.")
 	if durable.has("arena_arrived") and not durable.arena_arrived is bool:
 		return _failure("Save arena-arrival state is invalid.")
+
+	durable["site"] = str(durable.get("site", ""))
+	durable["narrative_charge"] = str(durable.get("narrative_charge", ""))
+	var visited_value: Variant = durable.get("visited_sites", [])
+	if not visited_value is Array:
+		return _failure("Save visited-site list is invalid.")
+	var visited_sites: Array = []
+	for raw_site in visited_value:
+		if not raw_site is String or str(raw_site).strip_edges().is_empty():
+			return _failure("Save visited-site identity is invalid.")
+		var site_id: String = raw_site
+		if not visited_sites.has(site_id):
+			visited_sites.append(site_id)
+	durable["visited_sites"] = visited_sites
+	var gate_value: Variant = durable.get("active_gate", {})
+	if not gate_value is Dictionary:
+		return _failure("Save Active Gate state is invalid.")
+	var active_gate: Dictionary = (gate_value as Dictionary).duplicate(true)
+	if not active_gate.is_empty():
+		if (
+			str(active_gate.get("from_site", "")).strip_edges().is_empty()
+			or str(active_gate.get("to_site", "")).strip_edges().is_empty()
+			or str(active_gate.get("label", "")).strip_edges().is_empty()
+		):
+			return _failure("Save Active Gate fields are incomplete.")
+	durable["active_gate"] = active_gate
 
 	inventory["optional_items"] = optional_seen
 	inventory["protected_key_items"] = protected_seen

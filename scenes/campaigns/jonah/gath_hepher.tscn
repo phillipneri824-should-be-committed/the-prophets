@@ -1,0 +1,187 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaigns/jonah/gath_hepher_hub.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/campaigns/jonah/story_npc.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/story_scene_runner.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/actors/call_marker.gd" id="6"]
+[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/jonah.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png" id="8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
+size = Vector2(96, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
+size = Vector2(640, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_v"]
+size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(32, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_call"]
+size = Vector2(48, 48)
+
+[node name="GathHepher" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Ground" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.45, 0.55, 0.38, 1)
+mouse_filter = 2
+
+[node name="Path" type="ColorRect" parent="."]
+offset_left = 48.0
+offset_top = 220.0
+offset_right = 592.0
+offset_bottom = 300.0
+color = Color(0.62, 0.55, 0.4, 1)
+mouse_filter = 2
+
+[node name="BuildingNorth" type="StaticBody2D" parent="."]
+position = Vector2(176, 112)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="BuildingNorth"]
+offset_left = -48.0
+offset_top = -64.0
+offset_right = 48.0
+color = Color(0.5, 0.4, 0.32, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="BuildingNorth"]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_building")
+
+[node name="BuildingEast" type="StaticBody2D" parent="."]
+position = Vector2(464, 120)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="BuildingEast"]
+offset_left = -48.0
+offset_top = -64.0
+offset_right = 48.0
+color = Color(0.42, 0.36, 0.3, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="BuildingEast"]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_building")
+
+[node name="NorthBorder" type="StaticBody2D" parent="."]
+position = Vector2(320, 8)
+
+[node name="Collision" type="CollisionShape2D" parent="NorthBorder"]
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="SouthBorder" type="StaticBody2D" parent="."]
+position = Vector2(320, 352)
+
+[node name="Collision" type="CollisionShape2D" parent="SouthBorder"]
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="WestBorder" type="StaticBody2D" parent="."]
+position = Vector2(8, 180)
+
+[node name="Collision" type="CollisionShape2D" parent="WestBorder"]
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="EastBorder" type="StaticBody2D" parent="."]
+position = Vector2(632, 180)
+
+[node name="Collision" type="CollisionShape2D" parent="EastBorder"]
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(256, 272)
+
+[node name="Visual" parent="Player" index="0"]
+texture = ExtResource("7")
+
+[node name="Neighbor" parent="." instance=ExtResource("4")]
+position = Vector2(320, 256)
+dialogue_id = ""
+display_name = "Neighbour"
+once_flag = ""
+texture = ExtResource("8")
+
+[node name="CallMarker" type="CharacterBody2D" parent="."]
+position = Vector2(400, 240)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("6")
+
+[node name="SkywardHint" type="ColorRect" parent="CallMarker"]
+offset_left = -40.0
+offset_top = -96.0
+offset_right = 40.0
+offset_bottom = -16.0
+color = Color(0.95, 0.9, 0.55, 0.35)
+mouse_filter = 2
+
+[node name="MarkerVisual" type="ColorRect" parent="CallMarker"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.85, 0.75, 0.35, 1)
+mouse_filter = 2
+
+[node name="Collision" type="CollisionShape2D" parent="CallMarker"]
+shape = SubResource("RectangleShape2D_call")
+
+[node name="Status" type="Label" parent="CallMarker"]
+offset_left = -70.0
+offset_top = -48.0
+offset_right = 70.0
+offset_bottom = -24.0
+text = "CALL MARKER  •  E"
+horizontal_alignment = 1
+
+[node name="Proximity" type="Area2D" parent="CallMarker"]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+monitorable = false
+
+[node name="ProximityShape" type="CollisionShape2D" parent="CallMarker/Proximity"]
+shape = SubResource("RectangleShape2D_call")
+
+[node name="JoppaGate" type="StaticBody2D" parent="."]
+position = Vector2(48, 256)
+collision_layer = 1
+collision_mask = 0
+
+[node name="GateVisual" type="ColorRect" parent="JoppaGate"]
+offset_left = -16.0
+offset_top = -48.0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="GateShape" type="CollisionShape2D" parent="JoppaGate"]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="GateLabel" type="Label" parent="JoppaGate"]
+offset_left = -48.0
+offset_top = -78.0
+offset_right = 48.0
+offset_bottom = -54.0
+text = "GATE CLOSED"
+horizontal_alignment = 1
+
+[node name="Location" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 280.0
+offset_bottom = 86.0
+text = "GATH-HEPHER  •  THE CALL"
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+map_allowed = true
+
+[node name="StorySceneRunner" parent="." instance=ExtResource("5")]

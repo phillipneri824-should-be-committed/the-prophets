@@ -49,6 +49,63 @@ const CAMPAIGNS := [
 		},
 	},
 	{
+		"id": "jonah",
+		"display_name": "Jonah Campaign",
+		"available": true,
+		"unavailable_reason": "",
+		"start_scene": "gath_hepher",
+		"completion_scene": "",
+		"initial_chapter": "the_call",
+		"initial_state": {
+			"state": "active",
+			"checkpoint_id": "gath_hepher-arrival",
+			"checkpoint_scene": "gath_hepher",
+			"checkpoint_position": [256.0, 272.0],
+			"site": "gath_hepher",
+			"narrative_charge": "",
+			"visited_sites": ["gath_hepher"],
+			"active_gate": {
+				"from_site": "gath_hepher",
+				"to_site": "call_place",
+				"label": "ACTIVE GATE • STAY FOR THE CALL",
+			},
+		},
+		"scenes": ["gath_hepher"],
+		"map_guidance": {
+			"title": "JONAH CAMPAIGN WHOLE MAP",
+			"safe_scene_ids": ["gath_hepher"],
+			"sites": [
+				{
+					"id": "gath_hepher",
+					"name": "GATH-HEPHER",
+					"marker": "[S]",
+					"description": "Home town proving hub",
+				},
+				{
+					"id": "call_place",
+					"name": "CALL PLACE",
+					"marker": "[S]",
+					"description": "Skyward call gathering place",
+				},
+				{
+					"id": "joppa",
+					"name": "JOPPA",
+					"marker": "[S]",
+					"description": "Harbor departure gate",
+				},
+			],
+			"active_gate": {
+				"from_site": "gath_hepher",
+				"to_site": "call_place",
+				"label": "ACTIVE GATE • STAY FOR THE CALL",
+			},
+			"legend": (
+				"[YOU] current location   [S] site marker   [GATE] Active Gate\n"
+				+ "Bracket labels and words identify every symbol without color."
+			),
+		},
+	},
+	{
 		"id": "future-capacity-a",
 		"display_name": "Future Campaign A",
 		"available": false,

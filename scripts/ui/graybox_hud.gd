@@ -1,7 +1,6 @@
 extends CanvasLayer
 
 const MapSafetyScript = preload("res://scripts/ui/map_safety.gd")
-const CampaignRegistryScript = preload("res://scripts/data/campaign_registry.gd")
 const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 
 @export var map_allowed := true
@@ -198,12 +197,7 @@ func _connect_puzzle_feedback() -> void:
 
 
 func _map_guidance() -> Dictionary:
-	var campaign := CampaignRegistryScript.get_campaign(RunState.selected_campaign_id)
-	if campaign.is_empty():
-		campaign = CampaignRegistryScript.get_campaign(
-			CampaignRegistryScript.DEFAULT_CAMPAIGN_ID
-		)
-	return campaign.get("map_guidance", {})
+	return RunState.map_guidance()
 
 
 func _refresh_map(guidance: Dictionary) -> void:

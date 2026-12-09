@@ -19,12 +19,9 @@ approver: 'Tony DaWundaful'
 
 | ID | Chapter | Purpose | Required convergence |
 | --- | --- | --- | --- |
-| `dlg.gath.neighbor_greeting` | Gath-hepher | Orientation and optional animal aid | Main route |
+| `jonah_call` (scene) | Gath-hepher | Auto-started call scene: neighbour greeting, heaven lines, reply, walk west | Main route to Joppa |
 | `dlg.gath.animal_optional` | Gath-hepher | Optional help reaction | No progression effect |
-| `dlg.gath.call_receive` | Gath-hepher | Required call | Nineveh charge |
-| `dlg.gath.reply_choice` | Gath-hepher | Two-choice initial reply | Before Joppa route |
-| `dlg.gath.departure` | Gath-hepher | Opposite-direction action | Same departure for both replies |
-| `dlg.gath.neighbor_memory` | Later/local callback | Reflect initial reply | One of two lines, then same route |
+| `dlg.gath.neighbor_memory` | Later/local callback | Reflect `call_reply` | One of two lines, then same route |
 | `dlg.ship.boarding` | Ship | Establish protected crew | Same storm route |
 | `dlg.ship.storm_escalation.1` | Ship | Frame wave 1 and storm source | Wave 1 |
 | `dlg.ship.rescue` | Ship | Protected sailor/ship action | Same post-rescue state |
@@ -44,19 +41,20 @@ approver: 'Tony DaWundaful'
 
 ## Reply Memory
 
-`reply.call.initial`
+`call_reply` (prototype key)
 
 | Value | Immediate player meaning | Later Neighbor callback |
 | --- | --- | --- |
-| `reply.guard-duty` | Jonah acknowledges the call with guarded unease. | Neighbor recognizes Jonah's effort to keep going despite hesitation. |
-| `reply.run-away` | Jonah openly resists and leaves for Joppa. | Neighbor recognizes Jonah's urgency to leave rather than discuss the task. |
+| `enemies` | Jonah protests that Nineveh are enemies, then flees west. | Neighbour notes he shouted about Nineveh then ran west toward Joppa. |
+| `silent` | Jonah answers with silence, then flees west. | Neighbour notes he went quiet then ran off. |
 
 Required persistence:
 
-- Store once with the Gath-hepher reply.
+- Store once when the call Story Scene finishes (not mid-scene).
 - Preserve through save migration, checkpoint recovery, and completion.
-- Read only by `dlg.gath.neighbor_memory`.
+- Read by neighbour reaction / hub memory lines only.
 - Never use as inventory, combat, difficulty, route, reward, or ending state.
+- Both values still Active-Gate to Joppa.
 
 ## Page-Level Input
 

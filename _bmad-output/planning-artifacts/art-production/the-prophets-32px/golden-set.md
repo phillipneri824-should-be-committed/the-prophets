@@ -8,7 +8,7 @@ approver: 'Tony DaWundaful'
 
 # Golden Set
 
-The broad library is blocked until every row below is reviewed as a coherent set at intended game scale.
+The golden set below is signed off. Broad library generation may proceed under locked family rules in `assets/manifest.json`.
 
 | Family | Required golden source | Frame / source contract | Required proof |
 | --- | --- | --- | --- |
