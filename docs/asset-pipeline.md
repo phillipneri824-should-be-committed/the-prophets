@@ -108,7 +108,12 @@ review and manifest validation gates.
 
 ## Current boundary
 
-This bootstrap establishes data shape and review rules only. It does not add
-final approved art, lock palettes, settle the terrain taxonomy, or add an
-automated image/engine validator. Validate the first real golden assets and
-their neighboring tiles before locking a family or scaling generation.
+Run `tools/validate_golden_assets.py` to check signed-off goldens (dimensions,
+anchors, palette proximity, provenance, tile-neighbor proofs, animation
+contact) and emit Godot-scale review sheets under `assets/golden/review/`.
+The latest report is `assets/golden/validation_report.json`.
+
+Family policies in `assets/manifest.json` are `locked` as of 2026-12-08 after the
+mountain/hill + full coast/road follow-on sign-off. Broad library generation may
+proceed under those locked family rules; new assets still need provenance and
+validation before `approved`.

@@ -1,6 +1,6 @@
 ---
 title: '32px Golden Set'
-status: 'golden-candidates-ready'
+status: 'golden-set-signed-off'
 library_root: 'E:/libraries/sprites'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
@@ -35,12 +35,12 @@ Retargeted to Brown Rock + Lively NPCs via `tools/curate_golden_from_library.py`
 | --- | --- | --- |
 | Jonah | Yes — cast #2 + sheet signed off | Baseline `jonah.png` (74% sil, 54 colours); full motion sheet signed off 2026-12-08 (facings/walk/attack/jump/fall); no run planned |
 | Friendly NPC | Yes — harbor_friend #2 + Lively | Selected NPC baseline + Lively elder/merchant/villager authority |
-| Animal | Partial | Sheep #2 staged but 95% copy — regenerate later; Lively dog remains authority |
+| Animal | Yes — sheep #1 signed off | `animal_sheep.png` = gen_202_1 (76% sil, 39 colours); old restyle archived; facings/react still follow-on; Lively dog remains authority |
 | Small Demon | Yes — imp #2 selected | `demon_imp.png` (76% sil); still needs defeat/hit frames + non-gory pass |
 | Terrain look | Yes — Brown Rock | Grass/rock/building look sheets; **not** final autotiles |
-| Terrain generation | Spine staged | Lucifer + magecity under `authority/tile32_spine/` for SpriteAI tile32 |
-| Architecture | Brown Rock buildings preview | Needs production footprint pass |
-| Animated prop | No | Next slice |
+| Terrain generation | Yes — full set signed off | tile32 @ 0.8 interiors + grass↔sand/dirt + sand↔water; follow-on hill/mountain, foothills, full coast, roads signed off 2026-12-08 (`terrain_followon_*.png`) |
+| Architecture | Yes — variation pool signed off | Keep all coastal/highland staged buildings as town/decorative variation (`architecture/`); footprints provisional 2×2 tiles |
+| Animated prop | Yes — campfire signed off | Retain campfire A/B/C as decorative variants; 4-frame anim from A at ~7 fps (`props/campfire_anim/`) |
 
 ## Review Method
 

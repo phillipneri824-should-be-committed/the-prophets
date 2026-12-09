@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "status": "authority-review-candidates",
+  "status": "golden-signed-off",
   "generator": "tools/curate_golden_from_library.py",
   "library_root": "E:\\libraries\\sprites",
   "authorities": {
@@ -87,8 +87,145 @@
     "Do not treat nearest-neighbor downscales of Brown Rock crops as final autotiles.",
     "Cast option #2 selected 2026-12-08 as provisional character baselines.",
     "Jonah full motion sheet signed off 2026-12-08 under selected/cast32_v2_option2/jonah_sheet/ (facings/walk/attack/jump/fall).",
-    "No Jonah run animation planned (running is not a game mechanic)."
+    "No Jonah run animation planned (running is not a game mechanic).",
+    "Palette proposed_hex confirmed by Tony 2026-12-08 against Brown Rock + Lively review sheets.",
+    "Sheep golden signed off 2026-12-08: gen_202_1 (pxl32_v2, strength 0.8, seed 202); replaces restyle near-copy.",
+    "Terrain production slice signed off 2026-12-08 (tile32 @ 0.8): interiors + grass\u2194sand/dirt + sand\u2194water; water enriched to 4-colour teal/cyan.",
+    "Architecture + campfire prop signed off 2026-12-08: retain ALL staged variants as decorative/town variation pools.",
+    "Golden validation pass 2026-12-08: tools/validate_golden_assets.py status=pass; godot_scale_*.png reviews staged.",
+    "Terrain mountain/hill + full coast/road follow-on signed off 2026-12-08; family policies locked."
   ],
+  "validation": {
+    "status": "pass",
+    "date": "2026-12-08",
+    "tool": "tools/validate_golden_assets.py",
+    "report": "assets/golden/validation_report.json",
+    "godot_scale_reviews": [
+      "assets/golden/review/godot_scale_actors.png",
+      "assets/golden/review/godot_scale_terrain.png",
+      "assets/golden/review/godot_scale_architecture.png"
+    ]
+  },
+  "architecture_production": {
+    "status": "signed-off",
+    "signed_off": "2026-12-08",
+    "policy": "Keep all staged coastal/highland buildings as the variation pool for towns and decorative clutter.",
+    "dir": "assets/golden/architecture/",
+    "report": "assets/golden/architecture/report.json",
+    "review": "assets/golden/review/architecture_production_contact.png",
+    "params": {
+      "lora": "tile32_v1 step 2500",
+      "kind": "object",
+      "strength": 0.8,
+      "frame": "64x64"
+    },
+    "retained": {
+      "coastal": [
+        "coastal_tent",
+        "coastal_tent_alt",
+        "coastal_house_stilts",
+        "coastal_house_alt"
+      ],
+      "highland": [
+        "highland_house",
+        "highland_house_alt",
+        "highland_tent"
+      ]
+    }
+  },
+  "animated_prop_production": {
+    "status": "signed-off",
+    "signed_off": "2026-12-08",
+    "policy": "Retain campfire_a/b/c as decorative variation; 4-frame anim from A is the animated golden.",
+    "dir": "assets/golden/props/",
+    "options": [
+      "campfire_a",
+      "campfire_b",
+      "campfire_c"
+    ],
+    "options_review": "assets/golden/review/prop_campfire_options.png",
+    "anim_review": "assets/golden/review/prop_campfire_anim_contact.png",
+    "anim_dir": "assets/golden/props/campfire_anim/",
+    "notes": "Wan animate discarded (destroyed silhouette). Procedural 4-frame flame jitter on campfire_a."
+  },
+  "terrain_production": {
+    "status": "signed-off",
+    "signed_off": "2026-12-08",
+    "params": {
+      "lora": "tile32_v1",
+      "strength": 0.8,
+      "tone": "bright colours"
+    },
+    "dir": "assets/golden/terrain/production/",
+    "report": "assets/golden/terrain/production/report.json",
+    "reviews": [
+      "assets/golden/review/terrain_autotile_interiors.png",
+      "assets/golden/review/terrain_autotile_transitions.png",
+      "assets/golden/review/terrain_water_recolour.png",
+      "assets/golden/review/neighbor_proof.png",
+      "assets/golden/review/neighbor_proof_grass_sand.png",
+      "assets/golden/review/neighbor_proof_grass_dirt.png",
+      "assets/golden/review/neighbor_proof_sand_water.png"
+    ],
+    "water": {
+      "method": "palette enrichment on tile32 water_01 (kept seam structure)",
+      "colours": 4,
+      "palette_hex": [
+        "#3078A8",
+        "#4898C4",
+        "#78C4DC",
+        "#C8E8F0"
+      ],
+      "flat_archive": "assets/golden/terrain/production/interiors/water_01_flat2col.png",
+      "review": "assets/golden/review/terrain_water_recolour.png"
+    },
+    "notes": [
+      "Grass interiors remain 2-colour (known tile32 limitation); accepted for this slice.",
+      "Water enriched from 2 -> 4 colours (teal/cyan/foam) with seam ~0.84.",
+      "Transition wrap seam scores are high by design (dual-material tiles).",
+      "Mountain/hill + full coast/road follow-on signed off 2026-12-08."
+    ],
+    "followon": {
+      "status": "signed-off",
+      "date": "2026-12-08",
+      "tool": "tools/stage_terrain_followon.py + tools/stage_road_geometry.py",
+      "params": {
+        "lora": "tile32_v1",
+        "strength": 0.8,
+        "tone": "bright colours"
+      },
+      "dir": "assets/golden/terrain/production/",
+      "reviews": [
+        "assets/golden/review/terrain_followon_interiors.png",
+        "assets/golden/review/terrain_followon_foothill.png",
+        "assets/golden/review/terrain_followon_coast.png",
+        "assets/golden/review/terrain_followon_roads.png",
+        "assets/golden/review/neighbor_proof_followon.png"
+      ],
+      "contents": {
+        "hill_mountain_interiors": [
+          "hill_01..03",
+          "mountain_01..03"
+        ],
+        "foothill": [
+          "grass_hill_s/e/se",
+          "stone_hill_s/e/se"
+        ],
+        "coast": [
+          "sand_water full N/E/S/W + corners",
+          "grass_water_s/e/se"
+        ],
+        "roads": {
+          "road_h": "tile32 gen_541_1",
+          "road_v": "rotate90(gen_541_1)",
+          "bend_cross_tee_cap": "procedural masks over grass_01+dirt_01 (tile32 failed complex road geometry)"
+        }
+      },
+      "signed_off": "2026-12-08"
+    }
+  },
+  "palette_status": "confirmed",
+  "palette_confirmed_date": "2026-12-08",
   "selected_cast": {
     "source": "G:\\SpriteAI\\library\\generated\\cast32_v2_s2500",
     "option": 2,
@@ -119,9 +256,43 @@
       },
       "animal_sheep": {
         "file": "assets/golden/selected/cast32_v2_option2/animal_sheep.png",
-        "silhouette_pct": 95,
-        "colours": 10,
-        "notes": "Still near-copy; needs dedicated gen later"
+        "silhouette_pct": 76,
+        "colours": 39,
+        "status": "signed-off",
+        "signed_off": "2026-12-08",
+        "notes": "Picked gen_202_1 (pxl32_v2 gen, not restyle). Old near-copy kept as animal_sheep_old_restyle.png.",
+        "regen": {
+          "status": "signed-off",
+          "picked": "gen_202_1",
+          "picked_date": "2026-12-08",
+          "command": "gen white woolly sheep... --lora pxl32_v2.safetensors --lora-strength 0.8 --count 4 --seed 202",
+          "dir": "assets/golden/selected/cast32_v2_option2/sheep_regen/",
+          "review": "assets/golden/review/sheep_regen_contact.png",
+          "old_restyle": "assets/golden/selected/cast32_v2_option2/animal_sheep_old_restyle.png",
+          "candidates": [
+            {
+              "id": "gen_202_0",
+              "silhouette_vs_old_pct": 82.1,
+              "colours": 58
+            },
+            {
+              "id": "gen_202_1",
+              "silhouette_vs_old_pct": 75.6,
+              "colours": 39,
+              "picked": true
+            },
+            {
+              "id": "gen_202_2",
+              "silhouette_vs_old_pct": 76.4,
+              "colours": 63
+            },
+            {
+              "id": "gen_202_3",
+              "silhouette_vs_old_pct": 72.5,
+              "colours": 41
+            }
+          ]
+        }
       }
     },
     "review_sheet": "assets/golden/review/selected_cast_option2.png",

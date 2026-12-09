@@ -1,0 +1,11 @@
+{
+  "status": "signed-off",
+  "signed_off": "2026-12-08",
+  "policy": "Retain all campfire options as variation; anim loop from A.",
+  "options": [
+    "campfire_a",
+    "campfire_b",
+    "campfire_c"
+  ],
+  "anim": "campfire_anim/"
+}
