@@ -38,7 +38,7 @@ development_status:
   epic-1-retrospective: optional
 
   # Authority: all beats in epic-2 come from the prototype (5bbaa74).
-  epic-2: in-progress
+  epic-2: done
   2-1-gath-hepher-call: done
   2-2-optional-aid-reply-memory: done
   2-3-departure-and-map: done
