@@ -4,7 +4,7 @@ project: 'The Prophets'
 package_date: '2026-12-05'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
-status: 'pending-approval'
+status: 'approved'
 version: '1.0'
 artifact_path: '_bmad-output/planning-artifacts/narratives/narrative-the-prophets-2026-12-05/'
 source_design: '../../../narrative-design.md'
@@ -35,4 +35,4 @@ This folder is the blocking narrative package for Epic 2 and later Jonah product
 
 ## Blocking Status
 
-The package is complete enough for technical story implementation review, but it remains **pending approval**. Tony DaWundaful must record the final sign-off in [approval.md](./approval.md) before Jonah narrative production is treated as cleared.
+This package is **approved** as of 2026-12-08. Treat this folder as the frozen narrative baseline for Epic 2. Route material canon, route, dialogue-meaning, Reply Memory, or ending changes through a new approved revision.

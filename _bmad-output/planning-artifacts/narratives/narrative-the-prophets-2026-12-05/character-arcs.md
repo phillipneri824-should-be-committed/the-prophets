@@ -1,6 +1,6 @@
 ---
 title: 'Jonah Character Arc Contract'
-status: 'pending-approval'
+status: 'approved'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---

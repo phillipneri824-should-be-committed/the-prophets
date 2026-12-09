@@ -1,6 +1,6 @@
 ---
 title: '32px Pivots and Bounds Contract'
-status: 'pending-approval'
+status: 'architecture-prop-signed-off'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
 ---

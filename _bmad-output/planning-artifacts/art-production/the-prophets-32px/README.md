@@ -4,25 +4,31 @@ project: 'The Prophets'
 package_date: '2026-12-05'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
-status: 'pending-approval'
-version: '1.0'
+status: 'golden-signed-off'
+version: '1.3'
 artifact_path: '_bmad-output/planning-artifacts/art-production/the-prophets-32px/'
 manifest: '../../../../assets/manifest.json'
 schema: '../../../../assets/manifest.schema.json'
 pipeline: '../../../../docs/asset-pipeline.md'
+library_root: 'E:/libraries/sprites'
+spriteai_root: 'G:/SpriteAI'
+actor_authority: 'Lively_NPCs_v3.1'
+terrain_authority: 'brown_rock_tileset_v1_1'
+authorities_selected_date: '2026-12-08'
 ---
 
 # 32px Production Package
 
-This package is the blocking production baseline for broad Jonah art generation. It defines the golden set, transition families, pivots and bounds, mutation rules, palette and silhouette locks, provenance gates, and approval checks required before family policies move from `draft` to `locked`.
+Blocking production baseline for Jonah art. Golden review assets are curated from the master sprite library and can be regenerated / restyled through SpriteAI.
 
 ## Production State
 
-- No external pack or downloaded candidate is approved production art.
-- `assets/vendor/` is a provenance-preserving reference ledger only.
-- Final assets must be added to `assets/manifest.json` and satisfy `assets/manifest.schema.json`.
-- AI-generated, handmade, and external records follow the same palette, dimensions, anchor, contact-point, and review contract.
-- Tony DaWundaful owns and approves the final sign-off.
+- Actor look authority: **Lively NPCs v3.1** (CC BY 4.0, credit chierit).
+- Terrain look authority: **Brown Rock** (OGA-BY 3.0, credit Mushra Games).
+- Jonah identity seed: `the-prophets` 16×16 player (restyle via SpriteAI `pxl32_v2`).
+- Tile generation spine: Lucifer + magecity (+ LA GALIGO) matching SpriteAI `tile32`.
+- Master library: `E:\libraries\sprites` (read-only for tooling).
+- Generative tweaks: `G:\SpriteAI` — see `HANDOFF.md`.
 
 ## Contents
 
@@ -37,4 +43,4 @@ This package is the blocking production baseline for broad Jonah art generation.
 
 ## Blocking Decision
 
-The package is complete enough for candidate review and golden-set production, but remains **pending approval**. Broad library generation remains blocked until the approval record is signed and the selected family palettes are copied into the locked manifest policies.
+Authorities are selected and golden review sheets are staged under `assets/golden/`. Palette confirmed; Jonah, sheep, full terrain (including mountain/hill + coast/road follow-on), architecture variation pool, and campfire prop signed off; golden validation pass recorded. Manifest family policies `locked` 2026-12-08 — broad library generation may proceed under locked family rules.

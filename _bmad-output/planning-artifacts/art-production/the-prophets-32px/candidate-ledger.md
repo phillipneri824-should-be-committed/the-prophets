@@ -1,41 +1,49 @@
 ---
 title: '32px Candidate Ledger'
-status: 'pending-approval'
+status: 'authorities-selected'
 owner: 'Tony DaWundaful'
 approver: 'Tony DaWundaful'
+actor_authority: 'Lively_NPCs_v3.1'
+terrain_authority: 'brown_rock_tileset_v1_1'
+library_root: 'E:/libraries/sprites'
+authorities_selected_date: '2026-12-08'
 ---
 
 # Candidate Ledger
 
-All candidates are references, not approved assets. The complete machine-readable ledger is `assets/vendor/INDEX.json`; individual terms and checksums are in each `assets/vendor/<slug>/PROVENANCE.json`.
+Master source library: `E:\libraries\sprites` (read-only for tooling). Licence records for `additional-sources-32` live in that folder's `SOURCES.txt`.
 
-## Preferred Review Order
+## Locked Authorities (provisional, evolvable)
 
-| Role | Candidate set | Why review it | Current gate |
+| Role | Authority | Path | License |
 | --- | --- | --- | --- |
-| Jonah/characters | Pipoya 32x32, Antifarea enlarged, Pixel Townsfolk, selected LPC/2DPIXX bases | Readable walk and big-head silhouette references | License/no-redistribution review per pack; ancient Near East costume remains custom |
-| Animals | AndHeGames Assorted/More Assorted, GhostByte Shepherd Dogs | CC0 or CC-BY candidates with harmless silhouettes | Select species; verify interaction/animation sheets |
-| Demons | Redshrike updated enemies, Tiny Skelly, Emcee Flesher builder | Mild supernatural forms and clear target motion | Curate to non-gory, non-human, reserved-palette direction |
-| Terrain | Ivan Voirol Slates, Whispers of Avalon, LPC Terrains only if ShareAlike accepted | True 32x32 transition-capable bases | Complete cardinal/corner and license-family choice |
-| Coast/water | LPC Beach/Desert + animated water, WoA Ocean, ZRPG Beach | Coast and water coverage | Verify multi-license lineage and animation |
-| Near East-adjacent props | LPC Arabic Elements, LPC Farming | Closest reviewed regional architecture/props | Select allowed BY/SA/GPL option and mutation path |
-| Architecture/props | Cainos Basic, Anokolisa World Build, RafaelMatos demo | Friendly readable structures and props | Anokolisa unclear; verify licenses before use |
-| Ships | Sevarihk Ship, LPC Ship, LPC Wooden Ship | Modular 32px vessels and deck props | Choose compatible camera/palette/license |
+| Actor look | Lively NPCs v3.1 (chierit) | `additional-sources-32/Lively_NPCs_v3.1` | CC BY 4.0 — credit **chierit** |
+| Terrain look | Brown Rock Tileset (Mushra Games) | `additional-sources-32/brown_rock_tileset_v1_1` | OGA-BY 3.0 — credit **Mushra Games** |
+| Jonah identity seed | the-prophets player (16×16) | `the-prophets/characters/player/player.png` | project original — restyle via SpriteAI |
+| Terrain generation spine | Lucifer Exterior + Mage City (+ LA GALIGO in SpriteAI) | `additional-sources-32/` | CC0 / public domain / CC BY as recorded in SOURCES.txt |
+
+## SpriteAI tweak path
+
+Install: `G:\SpriteAI` (see `G:\SpriteAI\HANDOFF.md`).
+
+- Characters: LoRA `pxl32_v2` (chibi style decided 2026-12-08)
+- Tiles: LoRA `tile32` @ strength 0.8
+- Pipeline: `G:\SpriteAI\pipeline\run.bat gen|restyle|cast|walk|...`
+
+Brown Rock is a **look** authority (free-form painted, not a strict 32 autotile grid). Generative tile work should prefer the tile32 spine packs.
+
+## Also available (not currently authority)
+
+| Area | Packs |
+| --- | --- |
+| `assortment/` | 67 researched packs (needs SOURCES.txt before training use) |
+| `kenney-tiny/` | CC0 16×16 Tiny Town / Tiny Dungeon |
+| `additional-sources-32/` | Foozle Lucifer, LA GALIGO, Kenney Urban (16×16), Pipoya/CharaMEL, vacaroxa, bat, chests, etc. |
 
 ## Do Not Approve Without Additional Work
 
-- **Cozy Ledge Free Lite:** non-commercial.
-- **Anokolisa:** free-page license unclear.
-- **Craftpix/Gandalf/RafaelMatos and other "verify LICENSE" entries:** page terms must be retained and reviewed.
-- **LPC ShareAlike/GPL stacks:** require explicit ShareAlike policy decision and exact selected license.
-- **Any 16x16/16x18 source:** requires an approved nearest-neighbor topology and world-scale proof; it is not native 32px art.
-
-## Selection Decision
-
-The package does not commit to an all-Kenney or all-LPC pipeline. It recommends:
-
-1. One authority source or custom standard for actors.
-2. One authority terrain transition system.
-3. A limited set of compatible CC0/CC-BY/OGA-BY/verified itch sources for gaps.
-4. Custom or generated Jonah costume/identity art.
-5. No mixed pack enters production before palette, outline, camera, and contact tests pass.
+- **Pipoya:** commercial OK but **no redistribution**; training exception already recorded for animal/enemy sheets only.
+- **Kenney RPG Urban Kit:** actually 16×16 despite sitting in additional-sources-32.
+- **zelda-like:** licence not recorded → excluded.
+- **assortment packs:** no SOURCES.txt yet → not for training until licences are recorded.
+- **Anokolisa / non-commercial / unclear itch terms:** verify before use.

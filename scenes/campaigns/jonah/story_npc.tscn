@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/story_interactable.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(28, 30)
+
+[node name="StoryNpc" type="CharacterBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+texture = ExtResource("2")
+
+[node name="Visual" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="Status" type="Label" parent="."]
+offset_left = -72.0
+offset_top = -60.0
+offset_right = 72.0
+offset_bottom = -34.0
+text = "Neighbor"
+horizontal_alignment = 1
+vertical_alignment = 1

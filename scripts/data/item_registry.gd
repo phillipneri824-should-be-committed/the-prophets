@@ -30,6 +30,11 @@ const ITEMS := [
 		"display_name": "Synthetic Keepsake Trophy",
 		"kind": "trophy",
 	},
+	{
+		"id": "jonah-sheep-aid-trophy",
+		"display_name": "Wool Tuft Keepsake",
+		"kind": "trophy",
+	},
 ]
 
 

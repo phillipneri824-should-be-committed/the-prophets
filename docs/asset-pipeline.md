@@ -90,10 +90,30 @@ while a required check is `pending` or `fail`. `tile_neighbors` is required for
 terrain tiles; `animation_contact` is required for animated assets. Non-
 applicable checks must be marked `not_applicable`, not silently omitted.
 
+## Local generative tooling (SpriteAI)
+
+Master source art lives at `E:\libraries\sprites` (read-only for the generator).
+Local LoRA / Comfy tooling lives at `G:\SpriteAI` — see `G:\SpriteAI\HANDOFF.md`.
+
+Useful entry points:
+
+```powershell
+G:\SpriteAI\pipeline\run.bat restyle E:\libraries\sprites\the-prophets\characters\player\player.png --describe "jonah prophet robe hood sandals chibi" --name jonah_restyle
+G:\SpriteAI\pipeline\run.bat gen "32x32 top-down grass path tile" --lora tile32 --lora-strength 0.8 --kind ground --name grass_probe
+```
+
+Character style target: `pxl32_v2` (chibi). Tile generation: `tile32` @ 0.8.
+Nothing from SpriteAI enters the shipping game until it passes the golden-set
+review and manifest validation gates.
+
 ## Current boundary
 
-This bootstrap establishes data shape and review rules only. It does not add
-art files, choose final palettes, settle the terrain taxonomy, or add an
-automated image/engine validator. Those are vertical-slice tasks: validate
-the first real golden assets and their neighboring tiles before locking a
-family or scaling generation.
+Run `tools/validate_golden_assets.py` to check signed-off goldens (dimensions,
+anchors, palette proximity, provenance, tile-neighbor proofs, animation
+contact) and emit Godot-scale review sheets under `assets/golden/review/`.
+The latest report is `assets/golden/validation_report.json`.
+
+Family policies in `assets/manifest.json` are `locked` as of 2026-12-08 after the
+mountain/hill + full coast/road follow-on sign-off. Broad library generation may
+proceed under those locked family rules; new assets still need provenance and
+validation before `approved`.

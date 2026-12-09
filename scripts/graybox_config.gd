@@ -20,17 +20,30 @@ const ATTACK_DURATION_SECONDS := 0.14
 const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
 const COMPLETION_SCENE := "res://scenes/graybox/campaign_complete.tscn"
+const GATH_HEPHER_SCENE := "res://scenes/campaigns/jonah/gath_hepher.tscn"
+const OVERWORLD_SCENE := "res://scenes/campaigns/jonah/overworld.tscn"
+const BLANK_SITE_SCENE := "res://scenes/graybox/blank_site.tscn"
+## The Near East map in pixels (384 x 340 tiles of 32 px; assets/terrain/near_east/map.json).
+const OVERWORLD_BOUNDS := Vector2(12288, 10880)
 
 const SAFE_SPAWNS := {
 	"town": Vector2(96, 272),
 	"arena": Vector2(96, 288),
 	"complete": Vector2(320, 180),
+	"gath_hepher": Vector2(256, 272),
+	# Joppa's return spawn on the Near East map (WorldMap.return_spawn("joppa")).
+	"overworld": Vector2(3312, 7418),
+	"blank_site": Vector2(320, 300),
 }
 
 const SAFE_SAVE_POSITIONS := {
 	"town": [Vector2(96, 272)],
 	"arena": [Vector2(96, 288), Vector2(272, 288)],
 	"complete": [Vector2(320, 180)],
+	"gath_hepher": [Vector2(256, 272)],
+	# The overworld accepts any site's return spawn (WorldMap.is_site_spawn), not a fixed list.
+	"overworld": [],
+	"blank_site": [Vector2(320, 300)],
 }
 
 const SAFE_CHECKPOINTS := {
@@ -46,6 +59,12 @@ static func scene_path(scene_id: String) -> String:
 			return ARENA_SCENE
 		"complete":
 			return COMPLETION_SCENE
+		"gath_hepher":
+			return GATH_HEPHER_SCENE
+		"overworld":
+			return OVERWORLD_SCENE
+		"blank_site":
+			return BLANK_SITE_SCENE
 		_:
 			return ""
 
@@ -58,11 +77,26 @@ static func scene_id_from_path(path: String) -> String:
 			return "arena"
 		COMPLETION_SCENE:
 			return "complete"
+		GATH_HEPHER_SCENE:
+			return "gath_hepher"
+		OVERWORLD_SCENE:
+			return "overworld"
+		BLANK_SITE_SCENE:
+			return "blank_site"
 		_:
 			return ""
 
 
+## The playable boundary for a scene's saved positions: the viewport, or the whole Near East map.
+static func world_bounds(scene_id: String) -> Rect2:
+	if scene_id == "overworld":
+		return Rect2(Vector2.ZERO, OVERWORLD_BOUNDS)
+	return Rect2(Vector2.ZERO, Vector2(VIEWPORT_SIZE))
+
+
 static func is_safe_save_position(scene_id: String, position: Vector2) -> bool:
+	if scene_id == "overworld":
+		return WorldMap.is_site_spawn(position)
 	for safe_position in SAFE_SAVE_POSITIONS.get(scene_id, []):
 		if (safe_position as Vector2).is_equal_approx(position):
 			return true

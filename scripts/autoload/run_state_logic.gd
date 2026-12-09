@@ -37,7 +37,58 @@ static func fresh_durable(existing: Dictionary = {}) -> Dictionary:
 	state["rewards"] = (state.get("rewards", []) as Array).duplicate()
 	state["story_flags"] = (state.get("story_flags", {}) as Dictionary).duplicate(true)
 	state["reply_memory"] = (state.get("reply_memory", {}) as Dictionary).duplicate(true)
+	state["site"] = str(state.get("site", ""))
+	state["narrative_charge"] = str(state.get("narrative_charge", ""))
+	var visited: Variant = state.get("visited_sites", [])
+	if not visited is Array:
+		visited = []
+	state["visited_sites"] = (visited as Array).duplicate()
+	var active_gate: Variant = state.get("active_gate", {})
+	if not active_gate is Dictionary:
+		active_gate = {}
+	state["active_gate"] = (active_gate as Dictionary).duplicate(true)
 	return state
+
+
+static func set_site(durable: Dictionary, site_id: String) -> Dictionary:
+	if site_id.strip_edges().is_empty():
+		return _failure(durable, "Site identity is empty.")
+	var state := fresh_durable(durable)
+	var changed := str(state.get("site", "")) != site_id
+	state["site"] = site_id
+	var visited: Array = state["visited_sites"]
+	if not visited.has(site_id):
+		visited.append(site_id)
+		state["visited_sites"] = visited
+		changed = true
+	return _changed(state) if changed else _unchanged(state)
+
+
+static func set_narrative_charge(durable: Dictionary, charge_id: String) -> Dictionary:
+	var state := fresh_durable(durable)
+	if str(state.get("narrative_charge", "")) == charge_id:
+		return _unchanged(state)
+	state["narrative_charge"] = charge_id
+	return _changed(state)
+
+
+static func set_chapter(durable: Dictionary, chapter_id: String) -> Dictionary:
+	if chapter_id.strip_edges().is_empty():
+		return _failure(durable, "Chapter identity is empty.")
+	var state := fresh_durable(durable)
+	if str(state.get("campaign_chapter", "")) == chapter_id:
+		return _unchanged(state)
+	state["campaign_chapter"] = chapter_id
+	return _changed(state)
+
+
+static func set_active_gate(durable: Dictionary, gate: Dictionary) -> Dictionary:
+	var state := fresh_durable(durable)
+	var next_gate := gate.duplicate(true)
+	if state.get("active_gate", {}) == next_gate:
+		return _unchanged(state)
+	state["active_gate"] = next_gate
+	return _changed(state)
 
 
 static func acquire_item(durable: Dictionary, item_id: String) -> Dictionary:

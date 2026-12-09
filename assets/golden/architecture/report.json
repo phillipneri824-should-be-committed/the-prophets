@@ -1,0 +1,309 @@
+{
+  "status": "signed-off",
+  "params": {
+    "lora": "tile32_v1 step 2500",
+    "kind": "object",
+    "strength": 0.8,
+    "frame": "64x64"
+  },
+  "picks": {
+    "coastal_tent": {
+      "file": "assets/golden/architecture/coastal_tent.png",
+      "colours": 48,
+      "bbox": [
+        2,
+        1,
+        60,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_coastal_tent64\\candidates\\gen_701_1.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          2,
+          1,
+          60,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    },
+    "coastal_house_stilts": {
+      "file": "assets/golden/architecture/coastal_house_stilts.png",
+      "colours": 31,
+      "bbox": [
+        0,
+        6,
+        61,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_coastal_house64\\candidates\\gen_702_1.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          0,
+          6,
+          61,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    },
+    "highland_house": {
+      "file": "assets/golden/architecture/highland_house.png",
+      "colours": 47,
+      "bbox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_highland_house64\\candidates\\gen_703_1.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          0,
+          0,
+          64,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    },
+    "highland_tent": {
+      "file": "assets/golden/architecture/highland_tent.png",
+      "colours": 24,
+      "bbox": [
+        0,
+        10,
+        64,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_highland_tent64\\candidates\\gen_704_0.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          0,
+          10,
+          64,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    }
+  },
+  "alts": {
+    "highland_house_alt": {
+      "file": "assets/golden/architecture/highland_house_alt.png",
+      "colours": 31,
+      "bbox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_highland_house64\\candidates\\gen_703_2.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          0,
+          0,
+          64,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    },
+    "coastal_house_alt": {
+      "file": "assets/golden/architecture/coastal_house_alt.png",
+      "colours": 35,
+      "bbox": [
+        0,
+        6,
+        64,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_coastal_house64\\candidates\\gen_702_2.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          0,
+          6,
+          64,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    },
+    "coastal_tent_alt": {
+      "file": "assets/golden/architecture/coastal_tent_alt.png",
+      "colours": 22,
+      "bbox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "source": "G:\\SpriteAI\\library\\generated\\arch_coastal_tent64\\candidates\\gen_701_0.png",
+      "bounds": {
+        "visual_px": [
+          64,
+          64
+        ],
+        "bbox": [
+          0,
+          0,
+          64,
+          64
+        ],
+        "footprint_tiles": [
+          2,
+          2
+        ],
+        "footprint_px": [
+          64,
+          64
+        ],
+        "anchor": "footprint_bottom_center",
+        "anchor_px": [
+          32,
+          64
+        ],
+        "collision": "structure body within footprint",
+        "interaction": "entrance-facing 32px envelope"
+      }
+    }
+  },
+  "footprint_notes": {},
+  "animated_prop": {
+    "status": "signed-off",
+    "signed_off": "2026-12-08",
+    "policy": "Keep campfire_a/b/c as decorative variation; campfire_anim 4-frame loop from campfire_a is the animated golden.",
+    "options": [
+      "campfire_a",
+      "campfire_b",
+      "campfire_c"
+    ],
+    "anim_dir": "assets/golden/props/campfire_anim/",
+    "frame_count": 4,
+    "target_fps": 7,
+    "base": "assets/golden/props/campfire_a.png"
+  },
+  "signed_off": "2026-12-08",
+  "policy": "Keep all staged variants as the coastal/highland architecture variation pool for towns and decorative clutter. Do not collapse to a single building per region.",
+  "retained": {
+    "coastal": [
+      "coastal_tent",
+      "coastal_tent_alt",
+      "coastal_house_stilts",
+      "coastal_house_alt"
+    ],
+    "highland": [
+      "highland_house",
+      "highland_house_alt",
+      "highland_tent"
+    ]
+  }
+}

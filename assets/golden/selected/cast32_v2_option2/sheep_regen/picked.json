@@ -1,0 +1,14 @@
+{
+  "picked": "gen_202_1",
+  "picked_date": "2026-12-08",
+  "silhouette_vs_old_pct": 75.6,
+  "colours": 39,
+  "params": {
+    "lora": "pxl32_v2.safetensors",
+    "lora_strength": 0.8,
+    "seed": 202,
+    "prompt": "white woolly sheep, side view facing right, fluffy cloud wool, dark face and thin legs, harmless farm animal"
+  },
+  "installed_as": "assets/golden/selected/cast32_v2_option2/animal_sheep.png",
+  "old_restyle_kept": "assets/golden/selected/cast32_v2_option2/animal_sheep_old_restyle.png"
+}

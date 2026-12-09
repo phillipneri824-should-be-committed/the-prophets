@@ -1,0 +1,18 @@
+{
+	"id": "gath_hepher_sheep_aid",
+	"prophet": "jonah",
+	"chapter": "the_call",
+	"played_flag": "aided_sheep",
+	"actors": {"sheep": "StuckSheep"},
+	"steps": [
+		{"say": "jonah", "text": "Oh no. A sheep is stuck in the brambles by the path!"},
+		{"walk": "jonah", "to": [168, 300]},
+		{"face": "jonah", "dir": "down"},
+		{"emote": "jonah", "mark": "!"},
+		{"say": "sheep", "text": "Baaa! Baaa!"},
+		{"say": "jonah", "text": "Hold still, you fussy thing. There. Free!"},
+		{"emote": "sheep", "mark": "!"},
+		{"say": "sheep", "text": "Baaa. She shakes herself and trots off, not one bit grateful."}
+	],
+	"on_finish": {"reward": "jonah-sheep-aid-trophy"}
+}

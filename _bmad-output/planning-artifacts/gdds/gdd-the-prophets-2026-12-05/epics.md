@@ -10,9 +10,9 @@ Before Epic 2 locks Jonah content, produce a blocking package with this exact ch
 
 Also produce a blocking 32px Production Package before broad asset creation: golden set, transition families, pivots/bounds, mutation rules, provenance/license metadata, palette/silhouette locks, approval criteria, artifact path, owner, status, and sign-off.
 
-**Narrative Package:** path `_bmad-output/planning-artifacts/narratives/narrative-the-prophets-2026-12-05/`; owner/approver Tony DaWundaful; status package complete, approval pending; sign-off required before Epic 2.
+**Narrative Package:** path `_bmad-output/planning-artifacts/narratives/narrative-the-prophets-2026-12-05/`; owner/approver Tony DaWundaful; status **approved** 2026-12-08.
 
-**32px Production Package:** path `_bmad-output/planning-artifacts/art-production/the-prophets-32px/`; owner/approver Tony DaWundaful; status package complete, approval pending; sign-off required before broad asset production.
+**32px Production Package:** path `_bmad-output/planning-artifacts/art-production/the-prophets-32px/`; owner/approver Tony DaWundaful; status **golden-signed-off** 2026-12-08 (palette confirmed; Jonah sheet, sheep, full terrain including mountain/hill + coast/road, architecture pool, campfire prop signed off; `assets/manifest.json` family policies `locked`). Broad library generation may proceed under locked family rules; Epic 2 may consume signed-off goldens.
 
 ## Epic 1 — Playable 32px Foundation
 

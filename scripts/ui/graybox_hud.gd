@@ -1,27 +1,40 @@
 extends CanvasLayer
 
 const MapSafetyScript = preload("res://scripts/ui/map_safety.gd")
-const CampaignRegistryScript = preload("res://scripts/data/campaign_registry.gd")
 const ItemRegistry = preload("res://scripts/data/item_registry.gd")
+const WholeMapViewScript = preload("res://scripts/map/whole_map_view.gd")
+## Text parts of the map panel the whole-map picture replaces while it is shown.
+const MAP_TEXT_NODES := ["MapTitle", "CurrentLocation", "Sites", "ActiveGate", "Legend", "PauseNotice"]
 
 @export var map_allowed := true
 
 @onready var pause_panel: Panel = %PausePanel
 @onready var map_panel: Panel = %MapPanel
+@onready var controls: Label = %Controls
 @onready var diagnostics: Label = %Diagnostics
 @onready var message: Label = %Message
 @onready var hint_button: Button = %HintButton
 @onready var reset_puzzle_button: Button = %ResetPuzzleButton
+@onready var overlay_button: Button = %OverlayButton
 @onready var unsafe_prompt = %UnsafeStatePrompt
+
+var _whole_map: Control = null
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	map_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	# The whole-map picture (story 5.3) fills the map panel; it replaces the text while open.
+	_whole_map = WholeMapViewScript.new()
+	_whole_map.name = "WholeMap"
+	_whole_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_whole_map.visible = false
+	map_panel.add_child(_whole_map)
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
 	%TitleButton.pressed.connect(_return_to_title)
 	%SaveButton.pressed.connect(_request_manual_save)
+	overlay_button.pressed.connect(_toggle_graybox_overlays)
 	%QuitButton.pressed.connect(_request_quit)
 	hint_button.pressed.connect(_request_hint)
 	reset_puzzle_button.pressed.connect(_reset_puzzle)
@@ -32,6 +45,8 @@ func _ready() -> void:
 	unsafe_prompt.decision_confirmed.connect(_dismiss_action_prompt)
 	unsafe_prompt.decision_cancelled.connect(_dismiss_action_prompt)
 	call_deferred("_connect_puzzle_feedback")
+	call_deferred("_apply_graybox_overlays")
+	_apply_graybox_overlays()
 	_refresh()
 
 
@@ -48,6 +63,10 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if unsafe_prompt.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		_toggle_graybox_overlays()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause"):
 		if map_panel.visible:
@@ -113,6 +132,24 @@ func _on_save_written(_path: String) -> void:
 	_show_message("Autosave committed at a safe boundary.")
 
 
+func _toggle_graybox_overlays() -> void:
+	RunState.show_graybox_overlays = not RunState.show_graybox_overlays
+	_apply_graybox_overlays()
+
+
+func _apply_graybox_overlays() -> void:
+	var visible_overlays: bool = RunState.show_graybox_overlays
+	controls.visible = visible_overlays
+	diagnostics.visible = visible_overlays
+	overlay_button.text = "HIDE OVERLAYS (F3)" if visible_overlays else "SHOW OVERLAYS (F3)"
+	var current_scene := get_tree().current_scene if is_inside_tree() else null
+	if current_scene != null:
+		for node_name in ["Location", "Guidance"]:
+			var overlay := current_scene.get_node_or_null(node_name) as CanvasItem
+			if overlay != null:
+				overlay.visible = visible_overlays
+
+
 func _set_pause(value: bool) -> void:
 	if map_panel.visible:
 		_set_map(false)
@@ -129,6 +166,7 @@ func _set_map(value: bool) -> Dictionary:
 		if not map_panel.visible:
 			return {"ok": true, "allowed": false, "reason": "no map open"}
 		map_panel.visible = false
+		_show_whole_map(false, {})
 		RunState.leave_unsafe_state("map")
 		if not pause_panel.visible:
 			get_tree().paused = false
@@ -155,6 +193,7 @@ func _set_map(value: bool) -> Dictionary:
 			"reason": "Map unavailable while the current state is unsafe. Return safely to play.",
 		}
 	_refresh_map(guidance)
+	_show_whole_map(true, guidance)
 	map_panel.visible = true
 	RunState.enter_unsafe_state("map")
 	get_tree().paused = true
@@ -198,12 +237,7 @@ func _connect_puzzle_feedback() -> void:
 
 
 func _map_guidance() -> Dictionary:
-	var campaign := CampaignRegistryScript.get_campaign(RunState.selected_campaign_id)
-	if campaign.is_empty():
-		campaign = CampaignRegistryScript.get_campaign(
-			CampaignRegistryScript.DEFAULT_CAMPAIGN_ID
-		)
-	return campaign.get("map_guidance", {})
+	return RunState.map_guidance()
 
 
 func _refresh_map(guidance: Dictionary) -> void:
@@ -235,6 +269,33 @@ func _refresh_map(guidance: Dictionary) -> void:
 	gate.text = "[GATE]  %s" % active_gate.get("label", "ACTIVE GATE UNAVAILABLE")
 	legend.text = "%s\nNO FAST TRAVEL • M / Esc closes map" % guidance.get(
 		"legend", "[YOU] current location   [S] site marker"
+	)
+
+
+## Show the whole-map picture in place of the map panel's text (or restore the text).
+func _show_whole_map(value: bool, guidance: Dictionary) -> void:
+	if _whole_map == null:
+		return
+	for node_name in MAP_TEXT_NODES:
+		var node := map_panel.get_node_or_null(node_name) as CanvasItem
+		if node != null:
+			node.visible = not value
+	_whole_map.visible = value
+	if not value:
+		return
+	var scene := get_tree().current_scene
+	var player: Node2D = null
+	if scene != null:
+		player = scene.get_node_or_null("Player") as Node2D
+	var on_overworld := RunState.current_scene_id == "overworld" and player != null
+	var gate: Dictionary = guidance.get("active_gate", {})
+	_whole_map.call(
+		"refresh",
+		player.global_position if on_overworld else Vector2.ZERO,
+		on_overworld,
+		str(RunState.durable.get("site", "")),
+		str(gate.get("to_site", "")),
+		"YOU  current location     RING  active gate     M / Esc closes     NO FAST TRAVEL",
 	)
 
 

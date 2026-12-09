@@ -16,6 +16,7 @@ var selected_slot_id: int = 0
 var selected_slot_name: String = ""
 var selected_campaign_id: String = ""
 var selected_campaign_name: String = ""
+var show_graybox_overlays: bool = true
 var _checkpoint_transient: Dictionary = {}
 var _unsafe_states: Array[String] = []
 var _registered_safe_save: Dictionary = {}
@@ -440,6 +441,35 @@ func remember_reply(reply_id: String, choice_id: String) -> Dictionary:
 	return _apply_durable_mutation(
 		RunStateLogic.remember_reply(durable, reply_id, choice_id)
 	)
+
+
+func set_site(site_id: String) -> Dictionary:
+	return _apply_durable_mutation(RunStateLogic.set_site(durable, site_id))
+
+
+func set_narrative_charge(charge_id: String) -> Dictionary:
+	return _apply_durable_mutation(
+		RunStateLogic.set_narrative_charge(durable, charge_id)
+	)
+
+
+func set_active_gate(gate: Dictionary) -> Dictionary:
+	return _apply_durable_mutation(RunStateLogic.set_active_gate(durable, gate))
+
+
+func set_chapter(chapter_id: String) -> Dictionary:
+	return _apply_durable_mutation(RunStateLogic.set_chapter(durable, chapter_id))
+
+
+func map_guidance() -> Dictionary:
+	var campaign := CampaignRegistry.get_campaign(selected_campaign_id)
+	if campaign.is_empty():
+		campaign = CampaignRegistry.get_campaign(CampaignRegistry.DEFAULT_CAMPAIGN_ID)
+	var guidance: Dictionary = (campaign.get("map_guidance", {}) as Dictionary).duplicate(true)
+	var runtime_gate: Variant = durable.get("active_gate", {})
+	if runtime_gate is Dictionary and not (runtime_gate as Dictionary).is_empty():
+		guidance["active_gate"] = (runtime_gate as Dictionary).duplicate(true)
+	return guidance
 
 
 func has_required_key(item_id: String) -> bool:
