@@ -16,6 +16,7 @@ var selected_slot_id: int = 0
 var selected_slot_name: String = ""
 var selected_campaign_id: String = ""
 var selected_campaign_name: String = ""
+var show_graybox_overlays: bool = true
 var _checkpoint_transient: Dictionary = {}
 var _unsafe_states: Array[String] = []
 var _registered_safe_save: Dictionary = {}
