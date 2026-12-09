@@ -4,7 +4,7 @@ baseline_commit: 00a2cbc
 
 # Story 2.3: Departure and map
 
-Status: review
+Status: done
 
 ## Story
 
