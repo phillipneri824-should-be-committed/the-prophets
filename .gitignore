@@ -16,3 +16,6 @@ __pycache__/
 
 # Keep no-redistrib pack copies out of git if reintroduced (e.g. Pipoya).
 /assets/golden/authority/pipoya/
+
+# Godot csv_translation importer outputs (regenerated from tracked CSVs)
+*.translation
