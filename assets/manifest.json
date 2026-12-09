@@ -21,8 +21,8 @@
       "animation_constraints": [
         {"name": "top_down_idle", "frame_count_range": [2, 4], "target_fps": 4},
         {"name": "top_down_walk", "frame_count_range": [4, 4], "target_fps": 8},
-        {"name": "side_run", "frame_count_range": [4, 4], "target_fps": 10},
-        {"name": "jump_fall", "frame_count_range": [1, 2], "target_fps": 10},
+        {"name": "jump", "frame_count_range": [1, 1], "target_fps": 10},
+        {"name": "fall", "frame_count_range": [1, 1], "target_fps": 10},
         {"name": "attack", "frame_count_range": [3, 3], "target_fps": 12}
       ],
       "tile_transition_tests": [],
@@ -419,7 +419,7 @@
       }
     },
     {"id": "jonah_top_down", "family_id": "jonah", "status": "planned", "role": "Golden character: four top-down facings."},
-    {"id": "jonah_side_scroll", "family_id": "jonah", "status": "planned", "role": "Golden character: side-facing idle, run, jump, fall, and attack."},
+    {"id": "jonah_side_scroll", "family_id": "jonah", "status": "planned", "role": "Golden character: side-facing idle, jump, fall, and attack (no run)."},
     {"id": "friendly_npc_golden", "family_id": "friendly_npc", "status": "planned", "role": "Golden friendly person for the first town."},
     {"id": "sheep_golden", "family_id": "animal", "status": "planned", "role": "Golden harmless animal."},
     {"id": "demon_small_golden", "family_id": "demon_small", "status": "planned", "role": "Golden small supernatural enemy."},

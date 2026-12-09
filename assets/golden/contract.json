@@ -78,14 +78,16 @@
     "review/terrain_contact.png",
     "review/architecture_contact.png",
     "review/actor_contact.png",
-    "review/actor_authority_walk.png"
+    "review/actor_authority_walk.png",
+    "review/jonah_facings_walk_attack.png"
   ],
   "notes": [
     "Brown Rock + Lively NPCs are the starting review authorities.",
     "Custom Jonah production art should restyle the the-prophets player seed via SpriteAI.",
     "Do not treat nearest-neighbor downscales of Brown Rock crops as final autotiles.",
     "Cast option #2 selected 2026-12-08 as provisional character baselines.",
-    "No new Jonah restyle required until facings/walk/attack sheets are produced."
+    "Jonah full motion sheet signed off 2026-12-08 under selected/cast32_v2_option2/jonah_sheet/ (facings/walk/attack/jump/fall).",
+    "No Jonah run animation planned (running is not a game mechanic)."
   ],
   "selected_cast": {
     "source": "G:\\SpriteAI\\library\\generated\\cast32_v2_s2500",
@@ -99,7 +101,11 @@
       "jonah": {
         "file": "assets/golden/selected/cast32_v2_option2/jonah.png",
         "silhouette_pct": 74,
-        "colours": 54
+        "colours": 54,
+        "sheet": "assets/golden/selected/cast32_v2_option2/jonah_sheet/",
+        "sheet_status": "signed-off",
+        "sheet_signed_off": "2026-12-08",
+        "sheet_notes": "idle down/up/right/left + walks + side staff attack + jump/fall signed off; no run"
       },
       "npc_harbor_friend": {
         "file": "assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png",
