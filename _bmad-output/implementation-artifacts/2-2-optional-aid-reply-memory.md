@@ -4,7 +4,7 @@ baseline_commit: ea46a51
 
 # Story 2.2: Optional aid and remembered reply
 
-Status: review
+Status: done
 
 ## Story
 
