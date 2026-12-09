@@ -33,7 +33,8 @@ golden_candidates_path: 'assets/golden/'
 - [ ] Tony confirms proposed palette against Brown Rock + Lively review sheets.
 - [ ] Golden assets pass dimensions, anchors, palette, provenance, tile neighbors, animation contact, and Godot-scale review.
 - [x] Provisional Jonah/NPC/imp baselines selected from SpriteAI cast32_v2 option #2 (strength 0.8, seed 202).
-- [ ] Full Jonah sheet produced (facings, walk, jump/attack) from the selected baseline.
+- [x] Jonah facings/walk/attack sheet signed off 2026-12-08 (`assets/golden/selected/cast32_v2_option2/jonah_sheet/`, review `assets/golden/review/jonah_facings_walk_attack.png`).
+- [x] Jonah jump/fall frames signed off 2026-12-08 from signed-off side baseline (no run — not a game mechanic).
 - [ ] Sheep regenerated (option #2 remains a near-copy at 95% silhouette).
 - [ ] Production terrain autotiles produced (tile32 spine / SpriteAI gen, not nearest-neighbor Brown Rock downscales).
 - [ ] Architecture + animated-prop golden rows completed.
@@ -62,9 +63,11 @@ Review first:
 - `assets/golden/review/architecture_contact.png`
 - `assets/golden/review/actor_contact.png`
 - `assets/golden/review/actor_authority_walk.png`
+- `assets/golden/review/jonah_facings_walk_attack.png`
+- `assets/golden/selected/cast32_v2_option2/jonah_sheet/`
 - `assets/golden/authority/jonah_seed/`
 - `assets/golden/authority/spriteai_cast32_v2_s2500/` (if present)
 
 ## Approval Decision
 
-**Current decision:** AUTHORITIES RETARGETED — awaiting Tony review of Brown Rock + Lively sheets
+**Current decision:** AUTHORITIES RETARGETED — Jonah full motion sheet signed off 2026-12-08 (facings/walk/attack/jump/fall; no run); palette + remaining golden rows still open
