@@ -2,6 +2,9 @@ extends CanvasLayer
 
 const MapSafetyScript = preload("res://scripts/ui/map_safety.gd")
 const ItemRegistry = preload("res://scripts/data/item_registry.gd")
+const WholeMapViewScript = preload("res://scripts/map/whole_map_view.gd")
+## Text parts of the map panel the whole-map picture replaces while it is shown.
+const MAP_TEXT_NODES := ["MapTitle", "CurrentLocation", "Sites", "ActiveGate", "Legend", "PauseNotice"]
 
 @export var map_allowed := true
 
@@ -13,11 +16,19 @@ const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 @onready var reset_puzzle_button: Button = %ResetPuzzleButton
 @onready var unsafe_prompt = %UnsafeStatePrompt
 
+var _whole_map: Control = null
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	map_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	# The whole-map picture (story 5.3) fills the map panel; it replaces the text while open.
+	_whole_map = WholeMapViewScript.new()
+	_whole_map.name = "WholeMap"
+	_whole_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_whole_map.visible = false
+	map_panel.add_child(_whole_map)
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
 	%TitleButton.pressed.connect(_return_to_title)
 	%SaveButton.pressed.connect(_request_manual_save)
@@ -128,6 +139,7 @@ func _set_map(value: bool) -> Dictionary:
 		if not map_panel.visible:
 			return {"ok": true, "allowed": false, "reason": "no map open"}
 		map_panel.visible = false
+		_show_whole_map(false, {})
 		RunState.leave_unsafe_state("map")
 		if not pause_panel.visible:
 			get_tree().paused = false
@@ -154,6 +166,7 @@ func _set_map(value: bool) -> Dictionary:
 			"reason": "Map unavailable while the current state is unsafe. Return safely to play.",
 		}
 	_refresh_map(guidance)
+	_show_whole_map(true, guidance)
 	map_panel.visible = true
 	RunState.enter_unsafe_state("map")
 	get_tree().paused = true
@@ -229,6 +242,33 @@ func _refresh_map(guidance: Dictionary) -> void:
 	gate.text = "[GATE]  %s" % active_gate.get("label", "ACTIVE GATE UNAVAILABLE")
 	legend.text = "%s\nNO FAST TRAVEL • M / Esc closes map" % guidance.get(
 		"legend", "[YOU] current location   [S] site marker"
+	)
+
+
+## Show the whole-map picture in place of the map panel's text (or restore the text).
+func _show_whole_map(value: bool, guidance: Dictionary) -> void:
+	if _whole_map == null:
+		return
+	for node_name in MAP_TEXT_NODES:
+		var node := map_panel.get_node_or_null(node_name) as CanvasItem
+		if node != null:
+			node.visible = not value
+	_whole_map.visible = value
+	if not value:
+		return
+	var scene := get_tree().current_scene
+	var player: Node2D = null
+	if scene != null:
+		player = scene.get_node_or_null("Player") as Node2D
+	var on_overworld := RunState.current_scene_id == "overworld" and player != null
+	var gate: Dictionary = guidance.get("active_gate", {})
+	_whole_map.call(
+		"refresh",
+		player.global_position if on_overworld else Vector2.ZERO,
+		on_overworld,
+		str(RunState.durable.get("site", "")),
+		str(gate.get("to_site", "")),
+		"YOU  current location     RING  active gate     M / Esc closes     NO FAST TRAVEL",
 	)
 
 

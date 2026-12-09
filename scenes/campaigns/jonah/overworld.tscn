@@ -4,104 +4,34 @@
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/jonah.png" id="4"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
-size = Vector2(48, 48)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
-size = Vector2(640, 16)
+[ext_resource type="Script" path="res://scripts/map/near_east_map.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/map/gate_arrow_hud.gd" id="6"]
 
 [node name="JonahOverworld" type="Node2D"]
 script = ExtResource("1")
 
-[node name="Sea" type="ColorRect" parent="."]
-offset_right = 180.0
-offset_bottom = 360.0
-color = Color(0.22, 0.42, 0.62, 1)
-mouse_filter = 2
+[node name="Map" type="Node2D" parent="."]
+script = ExtResource("5")
 
-[node name="Land" type="ColorRect" parent="."]
-offset_left = 180.0
-offset_right = 640.0
-offset_bottom = 360.0
-color = Color(0.68, 0.62, 0.44, 1)
-mouse_filter = 2
+[node name="Ground" type="TileMapLayer" parent="Map"]
 
-[node name="Road" type="ColorRect" parent="."]
-offset_left = 180.0
-offset_top = 164.0
-offset_right = 460.0
-offset_bottom = 196.0
-color = Color(0.56, 0.48, 0.34, 1)
-mouse_filter = 2
-
-[node name="GathHepherPortal" type="Area2D" parent="."]
-position = Vector2(460, 180)
-collision_layer = 0
-collision_mask = 2
-monitoring = true
-monitorable = false
-
-[node name="Visual" type="ColorRect" parent="GathHepherPortal"]
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
-color = Color(0.42, 0.56, 0.36, 1)
-mouse_filter = 2
-
-[node name="Shape" type="CollisionShape2D" parent="GathHepherPortal"]
-shape = SubResource("RectangleShape2D_portal")
-
-[node name="Label" type="Label" parent="GathHepherPortal"]
-offset_left = -64.0
-offset_top = -46.0
-offset_right = 64.0
-offset_bottom = -24.0
-text = "GATH-HEPHER"
-horizontal_alignment = 1
-
-[node name="JoppaHarbor" type="Area2D" parent="."]
-position = Vector2(196, 180)
-collision_layer = 0
-collision_mask = 2
-monitoring = true
-monitorable = false
-
-[node name="Visual" type="ColorRect" parent="JoppaHarbor"]
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
-color = Color(0.72, 0.5, 0.2, 1)
-mouse_filter = 2
-
-[node name="Shape" type="CollisionShape2D" parent="JoppaHarbor"]
-shape = SubResource("RectangleShape2D_portal")
-
-[node name="Label" type="Label" parent="JoppaHarbor"]
-offset_left = -64.0
-offset_top = -46.0
-offset_right = 64.0
-offset_bottom = -24.0
-text = "JOPPA • BOARDING"
-horizontal_alignment = 1
+[node name="Relief" type="TileMapLayer" parent="Map"]
 
 [node name="Player" parent="." instance=ExtResource("2")]
-position = Vector2(360, 180)
+position = Vector2(3312, 7418)
 
 [node name="Visual" parent="Player" index="0"]
 texture = ExtResource("4")
 
 [node name="GateArrowHud" type="CanvasLayer" parent="."]
-layer = 10
+script = ExtResource("6")
 
 [node name="ArrowLabel" type="Label" parent="GateArrowHud"]
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 420.0
 offset_bottom = 78.0
-text = "← ACTIVE GATE • JOPPA HARBOR (BOARDING)"
+text = "← ACTIVE GATE"
 
 [node name="HUD" parent="." instance=ExtResource("3")]
 map_allowed = true

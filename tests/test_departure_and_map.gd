@@ -171,15 +171,15 @@ func test_overworld_scene_loads_with_portals_and_arrow() -> Dictionary:
 	var overworld := _spawn_scene(GrayboxConfig.OVERWORLD_SCENE)
 	await Engine.get_main_loop().process_frame
 	var ok := (
-		overworld.has_node("GathHepherPortal")
-		and overworld.has_node("JoppaHarbor")
+		overworld.has_node("Map/Sites/GathHepher/Portal")
+		and overworld.has_node("Map/Sites/Joppa/Portal")
 		and overworld.has_node("GateArrowHud/ArrowLabel")
 		and overworld.has_node("Player")
 	)
 	overworld.queue_free()
 	await Engine.get_main_loop().process_frame
 	RunState.reset_new_run()
-	return _expect(ok, "overworld scene must include portals, arrow HUD, and player")
+	return _expect(ok, "overworld scene must include the Near East map with site portals, arrow HUD, and player")
 
 
 func _spawn_scene(path: String) -> Node:

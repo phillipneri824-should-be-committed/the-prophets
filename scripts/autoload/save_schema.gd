@@ -199,9 +199,10 @@ static func resolve_save(data: Variant) -> Dictionary:
 		return _failure("Save data is not an object.")
 	var source: Dictionary = data
 	if source.get("schema_version") == SCHEMA_VERSION:
-		var current := validate_save(source)
-		current["migrated"] = false
-		current["data"] = source.duplicate(true) if current.ok else {}
+		var rehomed := _rehome_overworld(source)
+		var current := validate_save(rehomed)
+		current["migrated"] = rehomed != source
+		current["data"] = rehomed.duplicate(true) if current.ok else {}
 		return current
 	if source.get("schema_version") != LEGACY_SCHEMA_VERSION:
 		return _failure("Save schema version is not supported.")
@@ -260,6 +261,38 @@ static func validate_save_for_slot(data: Variant, expected_slot_id: int) -> Dict
 	return result
 
 
+## The overworld is the whole Near East map (story 2.3). Overworld saves from the greybox overworld
+## (positions outside the map's site spawns) are re-homed to Joppa's return spawn on load, with the
+## checkpoint moved onto the overworld too; the rest of the durable state is kept as it was.
+static func _rehome_overworld(source: Dictionary) -> Dictionary:
+	if str(source.get("scene_id", "")) != "overworld":
+		return source
+	var spawn: Variant = _as_vector(source.get("spawn_position"))
+	if spawn is Vector2 and GrayboxConfig.is_safe_save_position("overworld", spawn):
+		return source
+	var home := GrayboxConfig.SAFE_SPAWNS["overworld"] as Vector2
+	var rehomed := source.duplicate(true)
+	rehomed["spawn_position"] = [home.x, home.y]
+	# A save's checkpoint is on the same scene as the save, so the checkpoint moves with it.
+	var durable_value: Variant = rehomed.get("durable")
+	if durable_value is Dictionary:
+		var durable: Dictionary = durable_value.duplicate(true)
+		durable["checkpoint_id"] = "overworld-arrival"
+		durable["checkpoint_scene"] = "overworld"
+		durable["checkpoint_position"] = [home.x, home.y]
+		rehomed["durable"] = durable
+	return rehomed
+
+
+static func _as_vector(value: Variant) -> Variant:
+	if not value is Array or (value as Array).size() != 2:
+		return null
+	var pair: Array = value
+	if not (pair[0] is float or pair[0] is int) or not (pair[1] is float or pair[1] is int):
+		return null
+	return Vector2(float(pair[0]), float(pair[1]))
+
+
 static func _validate_position(value: Variant, scene_id: String) -> Dictionary:
 	if not value is Array or (value as Array).size() != 2:
 		return _failure("Save position is invalid.")
@@ -271,7 +304,7 @@ static func _validate_position(value: Variant, scene_id: String) -> Dictionary:
 	var position := Vector2(float(position_data[0]), float(position_data[1]))
 	if not is_finite(position.x) or not is_finite(position.y):
 		return _failure("Save position is not finite.")
-	var bounds := Rect2(Vector2.ZERO, Vector2(GrayboxConfig.VIEWPORT_SIZE))
+	var bounds := GrayboxConfig.world_bounds(scene_id)
 	if not bounds.has_point(position):
 		return _failure("Save position is outside the playable %s boundary." % scene_id)
 	if not GrayboxConfig.is_safe_save_position(scene_id, position):
@@ -285,6 +318,12 @@ static func _registered_checkpoint(
 	checkpoint_position: Vector2,
 ) -> Dictionary:
 	if not LEGACY_REHOME_ANCHORS.has(checkpoint_id):
+		# Arrival checkpoints (story 2.3): "<scene>-arrival" at the scene's approved spawn, e.g. the
+		# overworld (any site's return spawn) or the blank place.
+		if checkpoint_id == "%s-arrival" % checkpoint_scene and GrayboxConfig.is_safe_save_position(
+			checkpoint_scene, checkpoint_position
+		):
+			return {"ok": true, "error": ""}
 		return _failure("Save checkpoint identifier is not registered.")
 	var expected_scene: String = str(LEGACY_REHOME_ANCHORS[checkpoint_id])
 	var expected_position: Vector2 = (
