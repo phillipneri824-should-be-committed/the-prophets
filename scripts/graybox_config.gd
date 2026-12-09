@@ -21,12 +21,14 @@ const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
 const COMPLETION_SCENE := "res://scenes/graybox/campaign_complete.tscn"
 const GATH_HEPHER_SCENE := "res://scenes/campaigns/jonah/gath_hepher.tscn"
+const OVERWORLD_SCENE := "res://scenes/campaigns/jonah/overworld.tscn"
 
 const SAFE_SPAWNS := {
 	"town": Vector2(96, 272),
 	"arena": Vector2(96, 288),
 	"complete": Vector2(320, 180),
 	"gath_hepher": Vector2(256, 272),
+	"overworld": Vector2(360, 180),
 }
 
 const SAFE_SAVE_POSITIONS := {
@@ -34,6 +36,7 @@ const SAFE_SAVE_POSITIONS := {
 	"arena": [Vector2(96, 288), Vector2(272, 288)],
 	"complete": [Vector2(320, 180)],
 	"gath_hepher": [Vector2(256, 272)],
+	"overworld": [Vector2(360, 180)],
 }
 
 const SAFE_CHECKPOINTS := {
@@ -51,6 +54,8 @@ static func scene_path(scene_id: String) -> String:
 			return COMPLETION_SCENE
 		"gath_hepher":
 			return GATH_HEPHER_SCENE
+		"overworld":
+			return OVERWORLD_SCENE
 		_:
 			return ""
 
@@ -65,6 +70,8 @@ static func scene_id_from_path(path: String) -> String:
 			return "complete"
 		GATH_HEPHER_SCENE:
 			return "gath_hepher"
+		OVERWORLD_SCENE:
+			return "overworld"
 		_:
 			return ""
 
