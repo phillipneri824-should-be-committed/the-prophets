@@ -3,9 +3,9 @@ extends CharacterBody2D
 @export var dialogue_id: String = ""
 @export var display_name: String = "Neighbour"
 @export var once_flag: String = ""
-@export var texture: Texture2D
+@export var sprite_frames: SpriteFrames
 
-@onready var visual: Sprite2D = $Visual
+@onready var visual: AnimatedSprite2D = $Visual
 @onready var status_label: Label = $Status
 
 var _busy := false
@@ -13,8 +13,10 @@ var _walk_tween: Tween
 
 
 func _ready() -> void:
-	if texture != null:
-		visual.texture = texture
+	if sprite_frames != null:
+		visual.sprite_frames = sprite_frames
+	if visual.sprite_frames != null and visual.sprite_frames.has_animation(&"idle_down"):
+		visual.play(&"idle_down")
 	_refresh_status()
 	if not RunState.state_changed.is_connected(_refresh_status):
 		RunState.state_changed.connect(_refresh_status)

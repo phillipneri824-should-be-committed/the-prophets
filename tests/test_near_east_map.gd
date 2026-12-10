@@ -1,11 +1,11 @@
 extends RefCounted
 
-## The Near East whole map (story 2.3): the 32 px generated world, every registry site placed and
+## The Near East whole map (story 2.3): the 16 px generated world, every registry site placed and
 ## portalled, travel smoke targets, the overworld save rules, the shared blank place, and the
 ## whole-map picture inside the HUD's map panel.
 
 
-func test_map_is_the_32px_near_east_world() -> Dictionary:
+func test_map_is_the_16px_near_east_world() -> Dictionary:
 	var data := WorldMap.data()
 	var size := WorldMap.size_cells()
 	var ok := (
@@ -16,9 +16,10 @@ func test_map_is_the_32px_near_east_world() -> Dictionary:
 		and WorldMap.ground_image() != null
 		and WorldMap.relief_image() != null
 		and WorldMap.overview_image() != null
-		and WorldMap.atlas_texture() != null
+		and WorldMap.terrain_tileset() != null
+		and WorldMap.terrain_tileset().get_source_count() == 4
 	)
-	return _expect(ok, "map.json, terrain images, and the atlas must match the 32 px overworld")
+	return _expect(ok, "map.json, terrain images, and the 4-source terrain TileSet must match the 16 px overworld")
 
 
 func test_joppa_spawn_is_open_ground_and_matches_config() -> Dictionary:

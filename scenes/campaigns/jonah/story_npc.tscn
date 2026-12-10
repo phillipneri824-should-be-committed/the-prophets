@@ -1,23 +1,25 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/story_interactable.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png" id="2"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/harbor_friend.tres" id="2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
-size = Vector2(28, 30)
+size = Vector2(20, 20)
 
 [node name="StoryNpc" type="CharacterBody2D"]
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-texture = ExtResource("2")
+sprite_frames = ExtResource("2")
 
-[node name="Visual" type="Sprite2D" parent="."]
-position = Vector2(0, -16)
-texture = ExtResource("2")
+[node name="Visual" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -15)
+position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_npc")
 
 [node name="Status" type="Label" parent="."]

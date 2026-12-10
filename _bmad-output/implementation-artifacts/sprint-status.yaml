@@ -23,7 +23,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-12-08
-last_updated: 2026-12-08
+last_updated: 2026-12-09
 project: the-prophets
 project_key: NOKEY
 tracking_system: file-system
@@ -38,11 +38,11 @@ development_status:
   epic-1-retrospective: optional
 
   # Authority: all beats in epic-2 come from the prototype (5bbaa74).
-  epic-2: in-progress
+  epic-2: done
   2-1-gath-hepher-call: done
   2-2-optional-aid-reply-memory: done
-  2-3-departure-and-map: review
-  2-4-town-fallback-reward-boundary: backlog
+  2-3-departure-and-map: done
+  2-4-town-fallback-reward-boundary: done
   epic-2-retrospective: optional
 
   epic-3: backlog

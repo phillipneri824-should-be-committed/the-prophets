@@ -21,8 +21,8 @@ func test_approved_display_and_world_unit_contract() -> Dictionary:
 		failures.append("canvas texture filtering is not nearest-neighbor")
 	if ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel") != true:
 		failures.append("transform snapping is disabled")
-	if GrayboxConfig.WORLD_TILE != 32.0:
-		failures.append("world tile changed from 32 units")
+	if GrayboxConfig.WORLD_TILE != 16.0:
+		failures.append("world tile is not the 16 px prototype baseline")
 	if SaveSchema.WORLD_UNIT != "authored-pixel":
 		failures.append("save world-unit convention changed")
 	return {

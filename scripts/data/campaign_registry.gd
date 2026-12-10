@@ -70,10 +70,10 @@ const CAMPAIGNS := [
 				"label": "ACTIVE GATE • STAY FOR THE CALL",
 			},
 		},
-		"scenes": ["gath_hepher", "overworld", "blank_site"],
+		"scenes": ["gath_hepher", "overworld", "blank_site", "joppa"],
 		"map_guidance": {
 			"title": "JONAH CAMPAIGN WHOLE MAP",
-			"safe_scene_ids": ["gath_hepher", "overworld", "blank_site"],
+			"safe_scene_ids": ["overworld"],
 			"sites": [
 				{
 					"id": "gath_hepher",

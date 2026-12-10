@@ -25,11 +25,11 @@ artifacts remain repository-local under `_bmad/` and `_bmad-output/`.
 
 ## Graybox systems proving loop
 
-The current application is a dependency-free Godot 4.7.2 GDScript graybox
-that proves the clean 32px systems baseline. It starts at a title screen,
-enters a 640 × 360 top-down town, transitions into a side-scroll arena, and
-returns in the other direction. Every visual is temporary `ColorRect`
-geometry.
+The current application is a dependency-free Godot 4.7.2 GDScript project
+on the 16px prototype baseline (see
+`_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md`). It
+starts at a title screen, enters a 640 × 360 top-down town, transitions into a
+side-scroll arena, and returns in the other direction.
 
 ### Prerequisite and launch
 
@@ -189,13 +189,11 @@ display contracts, movement input parity, and arena guidance.
 
 ## First implementation gate
 
-Build the 32px Godot vertical slice described in the seed document before
-expanding the asset library or reimplementing the full Jonah campaign.
-
-Asset families, the 32px tile-unit contract, and approval checks are tracked in
-the [asset pipeline](docs/asset-pipeline.md) and
-[asset manifest](assets/manifest.json). The manifest currently lists planned
-golden assets only; none are approved yet.
+The 32px vertical-slice art pipeline is paused; active development uses the
+16px prototype baseline recorded in
+`_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md`. The
+paused 32px contract is kept for reference in
+[asset pipeline](docs/asset-pipeline.md).
 
 ## Graybox milestone boundary
 

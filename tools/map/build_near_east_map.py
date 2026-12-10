@@ -2,12 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow>=10"]
 # ///
-"""Build the squashed-scale Near East overworld (story 2.3, whole map).
-
-Ported from the prototype (git 5bbaa74, tools/map/build_near_east_map.py) and retargeted to the
-repo's 32 px world: the geography, warp and site snapping are unchanged, the tile art comes from
-the Brown Rock atlas (assets/terrain/near_east/terrain_atlas.json) and sites come from
-scripts/data/sites.json.
+"""Build the squashed-scale Near East overworld (story 5.1).
 
 Geography is written in real longitude / latitude, then warped onto a tile grid: the land of
 Israel gets a fine scale, and Egypt, the desert and Mesopotamia are squashed (docs/world-map.md).
@@ -15,11 +10,11 @@ Each tile is classified (sea, lake, river, grass, sand, open desert, hills, moun
 coasts are auto-tiled, and the result is written as two tile layers for the Godot painter.
 
 Writes (assets/terrain/near_east/):
-    ground.png   one pixel per tile: R = 1 (+128 if the cell blocks walking);
-                 G = atlas column, B = atlas row (terrain_atlas.png, 32 px cells)
+    ground.png   one pixel per tile: R = source + 1, plus 128 if the cell blocks walking
+                 (sea, lakes, open desert, mountains); G = atlas x, B = atlas y
     relief.png   same encoding, no flag: hills and mountains drawn over the ground
     overview.png one pixel per tile in flat colours, for the whole-map view (story 5.3)
-    map.json     size, tile size, where each site landed (tile, return spawn), region labels,
+    map.json     size, scale, where each site landed (tile, return spawn), region labels,
                  measured travel times
 
 Sites are read from the registry, scripts/data/sites.json (story 5.2): add a row there and rerun.
@@ -27,7 +22,7 @@ Sites are read from the registry, scripts/data/sites.json (story 5.2): add a row
 Run from the repo root:
     uv run tools/map/build_near_east_map.py [--preview PATH]
 
-Then repaint in Godot (scripts/ui/near_east_map.gd).
+Then repaint in Godot (see scripts/map/near_east_map.gd).
 """
 
 from __future__ import annotations
@@ -43,12 +38,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "assets/terrain/near_east"
-ATLAS_MANIFEST = OUT_DIR / "terrain_atlas.json"
 REGISTRY = ROOT / "scripts/data/sites.json"
 GRAYBOX_CONFIG = ROOT / "scripts/graybox_config.gd"
-
-TILE_PX = 32
-MAP_VERSION = 1
+TILE_PX = 16
 
 
 def _walk_speed() -> float:
@@ -142,7 +134,7 @@ MOUNTAINS = {
                (44.8, 35.8), (44.5, 36.4)],
     "sinai": [(33.5, 28.45), (33.7, 28.95), (34.05, 29.05), (34.3, 28.75), (34.2, 28.45)],
 }
-SNOW = [  # high cores drawn as snowy peaks (no snow tile in the Brown Rock set: see map.json note)
+SNOW = [  # high cores drawn as snowy peaks
     [(35.65, 33.2), (36.15, 33.2), (36.15, 33.62), (35.65, 33.62)],  # Hermon, south end of the range
     [(28.9, 38.7), (28.9, 37.6), (45.0, 37.9), (45.0, 38.7)],  # high Taurus
     [(45.8, 38.7), (45.6, 35.5), (46.6, 34.2), (48.7, 33.0), (48.7, 38.7)],  # high Zagros
@@ -218,7 +210,6 @@ ROADS = [
     [(43.15, 36.36), (43.2, 35.9), (43.28, 35.46), (43.8, 34.5), (44.25, 33.5), (44.42, 32.54)],
 ]
 
-
 def load_sites() -> list[dict]:
     rows = json.loads(REGISTRY.read_text(encoding="utf-8"))["sites"]
     ids = [r["id"] for r in rows]
@@ -249,38 +240,30 @@ REGION_LABELS = [
     ("Persian Gulf", 48.0, 29.2, 9),
 ]
 
+# --- Tiles: (source, atlas x, atlas y) ------------------------------------------------------
+
+TOWN, PROPHETS = 0, 3
+T_GRASS = (TOWN, 0, 0)
+T_GRASS_ALT = [(TOWN, 1, 0), (TOWN, 2, 0)]
+T_ROAD = (TOWN, 1, 2)
+T_SAND = (PROPHETS, 2, 0)
+T_DUNES = (PROPHETS, 3, 0)
+T_SHALLOW = (PROPHETS, 0, 0)
+T_DEEP = (PROPHETS, 1, 0)
+T_OPEN_SEA = (PROPHETS, 1, 2)
+T_HILL = (PROPHETS, 4, 0)
+T_MOUNTAIN = (PROPHETS, 5, 0)
+T_SNOW = (PROPHETS, 6, 0)
+COAST = {  # (north land, south land, west land, east land) -> atlas
+    (True, False, True, False): (0, 1), (True, False, False, False): (1, 1),
+    (True, False, False, True): (2, 1), (False, False, True, False): (0, 2),
+    (False, False, False, True): (2, 2), (False, True, True, False): (0, 3),
+    (False, True, False, False): (1, 3), (False, True, False, True): (2, 3),
+}
+INNER = {"nw": (3, 1), "ne": (4, 1), "sw": (3, 2), "se": (4, 2)}
+
 # Terrain kinds per cell.
 SEA, LAKE, RIVER, GRASS_K, SAND_K, DUNE, ROAD = "sea", "lake", "river", "grass", "sand", "dune", "road"
-
-
-# --- Atlas: roles -> cells in terrain_atlas.png (Brown Rock, 32 px) --------------------------
-
-def load_atlas() -> dict[str, tuple[int, int]]:
-    manifest = json.loads(ATLAS_MANIFEST.read_text(encoding="utf-8"))
-    if manifest.get("tile") != TILE_PX:
-        raise SystemExit(f"terrain_atlas.json tile {manifest.get('tile')} != {TILE_PX}")
-    return {name: (role["cell"][0], role["cell"][1]) for name, role in manifest["roles"].items()}
-
-
-ATLAS: dict[str, tuple[int, int]] = {}
-
-
-def cell(role: str) -> tuple[int, int]:
-    if role not in ATLAS:
-        raise SystemExit(f"atlas has no role {role!r}")
-    return ATLAS[role]
-
-
-# Coast: water cell with land on these sides -> the water-side transition (sand_water_<dir>).
-# Keys are (north land, south land, west land, east land) after the collapse in tiles().
-COAST_ROLE = {
-    (True, False, True, False): "sand_water_se", (True, False, False, False): "sand_water_s",
-    (True, False, False, True): "sand_water_sw", (False, False, True, False): "sand_water_e",
-    (False, False, False, True): "sand_water_w", (False, True, True, False): "sand_water_ne",
-    (False, True, False, False): "sand_water_n", (False, True, False, True): "sand_water_nw",
-}
-# Land only on a diagonal: the opposite water corner (the sand corner is the land side).
-DIAGONAL_ROLE = {"nw": "sand_water_se", "ne": "sand_water_sw", "sw": "sand_water_ne", "se": "sand_water_nw"}
 
 
 def inside(pt: tuple[float, float], poly: list[tuple[float, float]]) -> bool:
@@ -378,6 +361,7 @@ def classify() -> tuple[list[list[str]], list[list[str | None]]]:
         for x, y in cells:
             kind[y][x] = RIVER
     # Relief: mountains block, hills are scattered and walkable.
+    snow_cells = set()
     for y in range(H):
         for x in range(W):
             p = centres[y][x]
@@ -385,6 +369,8 @@ def classify() -> tuple[list[list[str]], list[list[str | None]]]:
                 continue
             if any(inside(p, poly) for poly in MOUNTAINS.values()):
                 relief[y][x] = "snow" if any(inside(p, s) for s in SNOW) else "mountain"
+                if relief[y][x] == "snow":
+                    snow_cells.add((x, y))
             elif any(inside(p, poly) for poly in HILLS) and h32(x, y, 5) % 3 == 0:
                 relief[y][x] = "hill"
     # Roads last: they cross rivers as fords and cut through hills, never mountains or sea.
@@ -426,88 +412,58 @@ def land_dist(kind) -> list[list[int]]:
     return d
 
 
-OPPOSITE = {"n": "s", "s": "n", "e": "w", "w": "e"}
-ROAD_BEND = {
-    frozenset("se"): "road_bend_se", frozenset("sw"): "road_bend_sw",
-    frozenset("nw"): "road_bend_nw", frozenset("ne"): "road_bend_ne",
-}
-
-
-def road_role(n: bool, e: bool, s: bool, w: bool) -> str:
-    """Pick the road piece from which neighbours are road. Names follow the approved art:
-    bend_<pair> opens its two sides, tee_<x> adds the arm x to a straight run, dead ends
-    become straight pieces along their arm (the cap art does not touch the cell edge)."""
-    arms = {d for d, on in (("n", n), ("e", e), ("s", s), ("w", w)) if on}
-    if len(arms) == 4:
-        return "road_cross"
-    if len(arms) == 3:
-        missing = ({"n", "e", "s", "w"} - arms).pop()
-        return f"road_tee_{OPPOSITE[missing]}"
-    if len(arms) == 2:
-        if arms == {"n", "s"}:
-            return "road_v"
-        if arms == {"e", "w"}:
-            return "road_h"
-        return ROAD_BEND[frozenset(arms)]
-    if arms == {"n"} or arms == {"s"}:
-        return "road_v"
-    return "road_h"
-
-
-def tiles(kind, relief) -> tuple[list[list[str]], list[list[str | None]]]:
-    """Per cell: atlas role for the ground layer; atlas role for the relief layer (or None)."""
-    ground: list[list[str]] = [["sand_1"] * W for _ in range(H)]
-    rel: list[list[str | None]] = [[None] * W for _ in range(H)]
+def tiles(kind, relief) -> tuple[list[list[tuple]], list[list[tuple | None]]]:
+    ground: list[list[tuple]] = [[T_SAND] * W for _ in range(H)]
+    rel: list[list[tuple | None]] = [[None] * W for _ in range(H)]
     dist = land_dist(kind)
 
     def land(x, y):
         return 0 <= x < W and 0 <= y < H and not is_water(kind[y][x])
 
-    def road(x, y):
-        return 0 <= x < W and 0 <= y < H and kind[y][x] == ROAD
-
     for y in range(H):
         for x in range(W):
             k = kind[y][x]
-            v = h32(x, y, 1)
             if is_water(k):
                 n, s, w_, e = land(x, y - 1), land(x, y + 1), land(x - 1, y), land(x + 1, y)
                 if n and s:
                     s = False
                 if w_ and e:
                     e = False
-                if (n, s, w_, e) in COAST_ROLE:
-                    ground[y][x] = COAST_ROLE[(n, s, w_, e)]
+                if (n, s, w_, e) in COAST:
+                    ax, ay = COAST[(n, s, w_, e)]
+                    ground[y][x] = (PROPHETS, ax, ay, 0)
                     continue
                 for key, (ox, oy) in (("nw", (-1, -1)), ("ne", (1, -1)), ("sw", (-1, 1)), ("se", (1, 1))):
                     if land(x + ox, y + oy):
-                        ground[y][x] = DIAGONAL_ROLE[key]
+                        ax, ay = INNER[key]
+                        ground[y][x] = (PROPHETS, ax, ay, 0)
                         break
                 else:
-                    ground[y][x] = f"water_{2 if dist[y][x] <= 2 else 1}"
+                    ground[y][x] = (*(T_OPEN_SEA if dist[y][x] <= 2 else T_DEEP), 0)
                 continue
             if k == RIVER:
-                ground[y][x] = "water_3"
+                ground[y][x] = (*T_SHALLOW, 0)
             elif k == ROAD:
-                ground[y][x] = road_role(road(x, y - 1), road(x + 1, y), road(x, y + 1), road(x - 1, y))
+                ground[y][x] = (*T_ROAD, 0)
             elif k == GRASS_K:
-                ground[y][x] = ["grass_2", "grass_3"][v % 2] if v % 30 < 2 else "grass_1"
+                v = h32(x, y, 1) % 30
+                ground[y][x] = (*(T_GRASS_ALT[v] if v < 2 else T_GRASS), 0)
             elif k == DUNE:
-                ground[y][x] = f"dirt_{1 + v % 3}"
+                ground[y][x] = (*T_DUNES, 0)
             else:
-                ground[y][x] = f"sand_{1 + v % 3}"
+                ground[y][x] = (*T_SAND, 0)
             r = relief[y][x]
             if r == "hill":
-                rel[y][x] = f"hill_{1 + v % 3}"
+                rel[y][x] = (*T_HILL, 0)
             elif r in ("mountain", "snow"):
-                rel[y][x] = f"mountain_{1 + v % 3}"
+                rel[y][x] = (*(T_SNOW if r == "snow" else T_MOUNTAIN), 0)
     return ground, rel
 
 
-# --- Walking: one tile clearance (the player's 14x22 body fits a 32 px tile) ----------------
+# --- Walking: 2x2 clearance, 8 directions, like the player's 14x22 body ----------------------
 
 def clear(kind, relief, x: int, y: int) -> bool:
-    return not blocked(kind, relief, x, y)
+    return not any(blocked(kind, relief, x + ox, y + oy) for oy in (0, 1) for ox in (0, 1))
 
 
 def path_tiles(kind, relief, start: tuple[int, int], goal: tuple[int, int]) -> float | None:
@@ -540,7 +496,7 @@ def nearest_clear(kind, relief, x: int, y: int, min_r: int = 0, prefer_road: boo
                 if max(abs(ox), abs(oy)) != r:
                     continue
                 nx, ny = x + ox, y + oy
-                if 0 <= nx < W and 0 <= ny < H and clear(kind, relief, nx, ny):
+                if 0 <= nx < W - 1 and 0 <= ny < H - 1 and clear(kind, relief, nx, ny):
                     score = (0 if (prefer_road and kind[ny][nx] == ROAD) else 1, abs(ox) + abs(oy))
                     if best is None or score < best[0]:
                         best = (score, (nx, ny))
@@ -552,17 +508,17 @@ def nearest_clear(kind, relief, x: int, y: int, min_r: int = 0, prefer_road: boo
 # --- Output ----------------------------------------------------------------------------------
 
 def encode(layer, path: Path, block=None) -> None:
-    """R = 1 (+128 when the cell blocks walking), G = atlas column, B = atlas row."""
+    """R = source + 1 (+128 when the cell blocks walking), G = atlas x, B = atlas y."""
     img = Image.new("RGB", (W, H), (0, 0, 0))
     px = img.load()
     for y in range(H):
         for x in range(W):
-            role = layer[y][x]
-            if role is None:
+            t = layer[y][x]
+            if t is None:
                 continue
-            ax, ay = cell(role)
+            src, ax, ay, _ = t
             flag = 128 if block is not None and block(x, y) else 0
-            px[x, y] = (1 + flag, ax, ay)
+            px[x, y] = (src + 1 + flag, ax, ay)
     img.save(path)
 
 
@@ -592,7 +548,6 @@ def main() -> int:
     ap.add_argument("--preview", type=Path, help="also write a colour preview PNG here")
     args = ap.parse_args()
 
-    ATLAS.update(load_atlas())
     kind, relief = classify()
     ground, rel = tiles(kind, relief)
 
@@ -621,27 +576,27 @@ def main() -> int:
     labels = []
     for text, lon, lat, size in REGION_LABELS:
         tx, ty = to_tile(lon, lat)
-        cell_kind = kind[min(int(ty), H - 1)][min(int(tx), W - 1)]
+        cell = kind[min(int(ty), H - 1)][min(int(tx), W - 1)]
         labels.append({"text": text, "tile": [round(tx, 1), round(ty, 1)], "size": size,
-                       "water": cell_kind in (SEA, LAKE, RIVER)})
+                       "water": cell in (SEA, LAKE, RIVER)})
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     encode(ground, OUT_DIR / "ground.png", lambda x, y: blocked(kind, relief, x, y))
     encode(rel, OUT_DIR / "relief.png")
-    overview(kind, relief).save(OUT_DIR / "overview.png")
     data = {
-        "version": MAP_VERSION,
+        "version": 2,
         "size": [W, H],
         "tile_px": TILE_PX,
         "warp": {"x_knots_lon_tile": X_KNOTS, "y_knots_lat_tile": Y_KNOTS},
-        "walk_speed_px_s": WALK_SPEED,
         "sites": sites,
         "labels": labels,
         "travel_seconds_at_walk_speed": travel,
     }
     (OUT_DIR / "map.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {OUT_DIR} ({W}x{H} tiles, {TILE_PX}px)")
+    print(f"wrote {OUT_DIR} ({W}x{H} tiles)")
     print("travel:", travel)
+
+    overview(kind, relief).save(OUT_DIR / "overview.png")
 
     if args.preview:
         img = overview(kind, relief)
