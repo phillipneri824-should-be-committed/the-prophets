@@ -6,8 +6,9 @@ extends Node2D
 ## (tools/map/build_near_east_map.py). Runs in the editor too, so the whole map shows when
 ## overworld.tscn is opened.
 ##
-## - Ground and Relief are TileMapLayers on the Brown Rock 32 px atlas (terrain_atlas.png). The
-##   tileset is built here from the atlas, so no import step is needed.
+## - Ground and Relief are TileMapLayers on the shared 16 px terrain TileSet
+##   (art/tiles/terrain/terrain.tres, four sources). Each painted cell's source id is the red
+##   channel minus one, and its atlas coordinates are green and blue.
 ## - Blocking cells (sea, lakes, open desert, mountains) become merged rectangles on one
 ##   StaticBody2D, plus walls round the map edge: far fewer shapes than per-tile collision.
 ## - Sites come from the registry (SiteRegistry, res://scripts/data/sites.json): each is
@@ -16,7 +17,7 @@ extends Node2D
 ## - The generated nodes have no owner, so they are never saved into the scene file.
 
 const SCENE_PORTAL := preload("res://scripts/map/scene_portal.gd")
-const PORTAL_SIZE := Vector2(24, 24)
+const PORTAL_SIZE := Vector2(32, 32)
 const OUTLINE := Color(0.25, 0.15, 0.19, 1)
 const LAND_TEXT := Color(1.0, 0.96, 0.84, 1)
 const WATER_TEXT := Color(0.86, 0.95, 1.0, 1)
@@ -67,22 +68,12 @@ func _layer(layer_name: String) -> TileMapLayer:
 	return layer
 
 
-## Tileset over the Brown Rock atlas: one source, one tile per 32 px cell.
+## The shared 16 px terrain TileSet (four sources; see WorldMap.terrain_tileset).
 func _tile_set() -> TileSet:
-	var ts := TileSet.new()
-	ts.tile_size = Vector2i(WorldMap.TILE, WorldMap.TILE)
-	var atlas := WorldMap.atlas_texture()
-	if atlas == null:
-		return ts
-	var source := TileSetAtlasSource.new()
-	source.texture = atlas
-	source.texture_region_size = Vector2i(WorldMap.TILE, WorldMap.TILE)
-	ts.add_source(source, 0)
-	var cols := int(atlas.get_width() / WorldMap.TILE)
-	var rows := int(atlas.get_height() / WorldMap.TILE)
-	for y in rows:
-		for x in cols:
-			source.create_tile(Vector2i(x, y))
+	var ts := WorldMap.terrain_tileset()
+	if ts == null:
+		push_error("Near East map: cannot load %s" % WorldMap.TERRAIN_TILESET_PATH)
+		return TileSet.new()
 	return ts
 
 
@@ -94,9 +85,10 @@ func _paint_layer(layer: TileMapLayer, img: Image) -> int:
 	for y in img.get_height():
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
-			if (c.r8 & 0x7F) == 0:
+			var src := (c.r8 & 0x7F) - 1
+			if src < 0:
 				continue
-			layer.set_cell(Vector2i(x, y), 0, Vector2i(c.g8, c.b8))
+			layer.set_cell(Vector2i(x, y), src, Vector2i(c.g8, c.b8))
 			n += 1
 	return n
 

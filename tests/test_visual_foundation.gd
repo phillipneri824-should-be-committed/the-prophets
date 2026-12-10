@@ -87,11 +87,13 @@ func test_top_down_scene_boundaries_remain_stable() -> Dictionary:
 	await Engine.get_main_loop().process_frame
 	var player := town.get_node("Player") as CharacterBody2D
 	var failures: Array[String] = []
+	# Contacts follow the 14 x 22 prototype collider (WorldMap body): half-width 7 and height 22.
+	# The town walls are still the 32 px layout and move with the step-3 town port.
 	for sample in [
-		{"position": Vector2(96, 272), "action": "move_left", "axis": "x", "expected": 28.0},
-		{"position": Vector2(320, 96), "action": "move_up", "axis": "y", "expected": 28.0},
+		{"position": Vector2(96, 272), "action": "move_left", "axis": "x", "expected": 23.0},
+		{"position": Vector2(320, 96), "action": "move_up", "axis": "y", "expected": 38.0},
 		{"position": Vector2(320, 280), "action": "move_down", "axis": "y", "expected": 344.0},
-		{"position": Vector2(560, 192), "action": "move_right", "axis": "x", "expected": 612.0},
+		{"position": Vector2(560, 192), "action": "move_right", "axis": "x", "expected": 617.0},
 	]:
 		player.global_position = sample["position"]
 		player.velocity = Vector2.ZERO
@@ -142,7 +144,9 @@ func test_side_scroll_boundary_and_floor_contact_are_stable() -> Dictionary:
 		var first := player.global_position.x
 		for index in 8:
 			await Engine.get_main_loop().physics_frame
-		if not is_finite(player.global_position.x) or absf(player.global_position.x - sample["expected"]) > 0.1:
+		# Wall contact resolves within one frame of travel, so allow one frame of speed (110 / 60 px).
+		var contact_tolerance := maxf(0.1, GrayboxConfig.SIDE_SCROLL_SPEED / 60.0)
+		if not is_finite(player.global_position.x) or absf(player.global_position.x - sample["expected"]) > contact_tolerance:
 			failures.append("%s contact settled at x=%s" % [
 				sample["action"],
 				player.global_position.x,

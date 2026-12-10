@@ -6,7 +6,9 @@ const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 
 const SCHEMA_VERSION := 3
 const LEGACY_SCHEMA_VERSION := 2
-const WORLD_LAYOUT_VERSION := 1
+## 2: the 16 px prototype baseline (decision-2026-12-10-16px-baseline). Overworld positions saved
+## at 32 px are not valid in this layout, so they are refused rather than misread.
+const WORLD_LAYOUT_VERSION := 2
 const SLOT_COUNT := 5
 const MAX_DISPLAY_NAME_LENGTH := 24
 const WORLD_UNIT := "authored-pixel"

@@ -1,6 +1,6 @@
 # The Prophets: Next Iteration Seed
 
-> **Status:** approved product/technical handoff seed
+> **Status:** approved product/technical handoff seed, **partly superseded** on 2026-12-10 by `_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md` (16px prototype baseline, 640 × 360 viewport with 1.0×/1.5× camera rule). Sections on the 32px grid, display, and "what not to carry forward" no longer apply.
 >
 > **Applies to:** the next clean implementation of *The Prophets*
 >

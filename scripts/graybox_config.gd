@@ -2,20 +2,22 @@ class_name GrayboxConfig
 extends RefCounted
 
 const VIEWPORT_SIZE := Vector2i(640, 360)
-const WORLD_TILE := 32.0
+const WORLD_TILE := 16.0
 const STARTING_HP := 8
 const PLAYER_HIT_DAMAGE := 1
 const POST_HIT_PROTECTION_SECONDS := 1.5
 const PUZZLE_SWITCH_COUNT := 3
 const HINT_THRESHOLDS_SECONDS := [30.0, 60.0, 90.0]
 
-const TOP_DOWN_SPEED := 112.0
-const SIDE_SCROLL_SPEED := 120.0
-const SIDE_SCROLL_JUMP_VELOCITY := -248.0
-const SIDE_SCROLL_GRAVITY := 640.0
+## Feel values from the 16 px prototype (art pixels per second), playtested at this scale
+## (docs/art-standards.md, player.gd MOVE_SPEED / JUMP_VELOCITY / ATTACK_DURATION).
+const TOP_DOWN_SPEED := 110.0
+const SIDE_SCROLL_SPEED := 110.0
+const SIDE_SCROLL_JUMP_VELOCITY := -210.0
+const SIDE_SCROLL_GRAVITY := 490.0
 const ATTACK_DAMAGE := 1
 const ATTACK_COOLDOWN_SECONDS := 0.16
-const ATTACK_DURATION_SECONDS := 0.14
+const ATTACK_DURATION_SECONDS := 0.2
 
 const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
@@ -23,8 +25,8 @@ const COMPLETION_SCENE := "res://scenes/graybox/campaign_complete.tscn"
 const GATH_HEPHER_SCENE := "res://scenes/campaigns/jonah/gath_hepher.tscn"
 const OVERWORLD_SCENE := "res://scenes/campaigns/jonah/overworld.tscn"
 const BLANK_SITE_SCENE := "res://scenes/graybox/blank_site.tscn"
-## The Near East map in pixels (384 x 340 tiles of 32 px; assets/terrain/near_east/map.json).
-const OVERWORLD_BOUNDS := Vector2(12288, 10880)
+## The Near East map in pixels (384 x 340 tiles of 16 px; assets/terrain/near_east/map.json).
+const OVERWORLD_BOUNDS := Vector2(6144, 5440)
 
 const SAFE_SPAWNS := {
 	"town": Vector2(96, 272),
@@ -32,7 +34,7 @@ const SAFE_SPAWNS := {
 	"complete": Vector2(320, 180),
 	"gath_hepher": Vector2(256, 272),
 	# Joppa's return spawn on the Near East map (WorldMap.return_spawn("joppa")).
-	"overworld": Vector2(3312, 7418),
+	"overworld": Vector2(1664, 3724),
 	"blank_site": Vector2(320, 300),
 }
 
