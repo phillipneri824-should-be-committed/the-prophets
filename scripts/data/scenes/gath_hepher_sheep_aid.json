@@ -12,7 +12,8 @@
 		{"say": "sheep", "text": "Baaa! Baaa!"},
 		{"say": "jonah", "text": "Hold still, you fussy thing. There. Free!"},
 		{"emote": "sheep", "mark": "!"},
-		{"say": "sheep", "text": "Baaa. She shakes herself and trots off, not one bit grateful."}
+		{"say": "sheep", "text": "Baaa. She shakes herself and trots off, not one bit grateful."},
+		{"walk": "sheep", "to": [320, 316]}
 	],
 	"on_finish": {"reward": "jonah-sheep-aid-trophy"}
 }

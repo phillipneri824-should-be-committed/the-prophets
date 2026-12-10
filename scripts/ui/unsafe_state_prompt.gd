@@ -1,5 +1,7 @@
 extends PanelContainer
 
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+
 signal decision_confirmed
 signal decision_cancelled
 
@@ -11,6 +13,11 @@ signal decision_cancelled
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	# Paper card with ink text, like the prototype's dialog boxes.
+	UiTheme.style_panel(self)
+	UiTheme.style_text(message_label, UiTheme.SIZE_BODY, UiTheme.INK)
+	UiTheme.style_button(confirm_button)
+	UiTheme.style_button(cancel_button)
 	confirm_button.pressed.connect(_confirm_decision)
 	cancel_button.pressed.connect(_cancel_decision)
 

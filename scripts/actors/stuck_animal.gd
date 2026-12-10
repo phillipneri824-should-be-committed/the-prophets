@@ -8,6 +8,7 @@ signal aid_requested(animal: Node)
 
 @export var display_name: String = "Sheep"
 @export var aid_flag: String = "aided_sheep"
+@export var free_position: Vector2 = Vector2(320, 316)
 
 @onready var visual: AnimatedSprite2D = $Visual
 @onready var status_label: Label = $Status
@@ -77,6 +78,8 @@ func _refresh_status() -> void:
 	if is_helped():
 		status_label.text = "%s (free)" % display_name
 		status_label.modulate = Color(0.85, 0.85, 0.85)
+		if _walk_tween == null or not _walk_tween.is_valid():
+			global_position = free_position
 	else:
 		status_label.text = display_name
 		status_label.modulate = Color.WHITE
