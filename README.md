@@ -3,12 +3,17 @@
 Fresh implementation of *The Prophets*, based on the approved
 [next-iteration seed](docs/next-iteration-seed.md).
 
-## Reset baseline
+## Active baseline
 
 The previous implementation is preserved by the `prototype` release/tag and
-the `archive/prototype-main` and `archive/prototype-develop` branches. This
-history starts from a clean application baseline and does not carry forward
-the prototype's 16px scene geometry, collision data, or generated resources.
+the `archive/prototype-main` and `archive/prototype-develop` branches. On
+2026-12-10 the project returned to the **16px prototype visual and UI baseline**
+(`640 × 360` viewport, `1.0×` overworld / `1.5×` town camera zoom, storybook
+paper-card UI, speaker bubbles, and God's balloon) while keeping v6's clean
+application architecture (five named save slots, campaign registry, transactional
+save boundaries, and headless test suite). See
+`_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md` and
+`_bmad-output/planning-artifacts/ux-port-prototype-ui.md`.
 
 ## BMad
 
@@ -106,9 +111,10 @@ progress survive unchanged.
 ### Campaigns, named slots, and saving
 
 Choose **New Game** to open the keyboard-only Campaign Selector before named
-slot selection. The data-defined **Synthetic Shared-State Campaign** is the
-only playable entry; future-capacity Campaigns remain visible with a clear
-unavailable reason and do not navigate when activated. Select the synthetic
+slot selection. Both the **Jonah Campaign** (starting in Gath-hepher on the
+16px Near East overworld) and the data-defined **Synthetic Shared-State
+Campaign** are playable; future-capacity Campaigns remain visible with a clear
+unavailable reason and do not navigate when activated. Select a playable
 Campaign, choose an empty slot, enter a name, and confirm with **Enter**.
 Choose **Continue** to select any valid occupied slot directly. The slot panel
 supports renaming and confirmed deletion with **Tab**, arrows,
@@ -195,14 +201,14 @@ The 32px vertical-slice art pipeline is paused; active development uses the
 paused 32px contract is kept for reference in
 [asset pipeline](docs/asset-pipeline.md).
 
-## Graybox milestone boundary
+## Current milestone boundary
 
-This milestone intentionally does **not** include final art, external
-assets/dependencies, Jonah production scenes or story content, prototype
-resources or geometry, a second playable Campaign, gamepad input, Jonah
-production/story content, cloud saves, whole-map fast travel, or map/story
-scripting. The movement values are
-temporary playtest dials centralized in `scripts/graybox_config.gd`. The
-documented legacy-save path is limited to the approved identifier-safe E1-S04-B
-fixture and does not claim support for unrelated historical coordinate or
-Campaign migrations.
+The repository currently includes the **Jonah Campaign** opening (Gath-hepher
+call, optional sheep aid, Near East overworld, Joppa harbor, and shared blank
+sites), the **Synthetic Shared-State Campaign** proving loop, and the ported
+16px prototype art and storybook UI. Later Jonah chapters (ship/storm, great
+fish, Nineveh finale), gamepad input, cloud saves, and whole-map fast travel
+are not yet implemented. Movement values are centralized in
+`scripts/graybox_config.gd`. The documented legacy-save path is limited to the
+approved identifier-safe E1-S04-B fixture and does not claim support for
+unrelated historical coordinate or Campaign migrations.
