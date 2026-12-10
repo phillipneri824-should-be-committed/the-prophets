@@ -175,7 +175,24 @@ keyboard keys. Indices were read from zoomed sheets.
 | Puzzle reset | R | 360 | [letters](contact-sheets/input_prompts_pixel_letters_halves.png) |
 | Enter (confirm) | Enter | 406 | [more keys](contact-sheets/input_prompts_pixel_more_keys.png) |
 
-Not yet verified: arrow-key glyphs (bound as alternates in `project.godot`).
+### Arrow keys & Gamepad glyphs (`Icons\Input Prompts Pixel`)
+
+Verified on contact sheets (sheets were checked tile by tile). Corrected 2026-12-10 after a review pass: the earlier draft mapped Down/Left and dark arrows to the wrong tiles.
+
+| Action / Control | Tile index(es) | Status | Sheet |
+| --- | --- | --- | --- |
+| Arrow Up (`↑`) | 0166 (light keycap) | Verified | [0160–0287](contact-sheets/input_prompts_pixel_0160_0287.png) |
+| Arrow Right (`→`) | 0167 (light keycap) | Verified | [0160–0287](contact-sheets/input_prompts_pixel_0160_0287.png) |
+| Arrow Left | 0162 `<` chevron keycap (stand-in, not an arrow glyph) | Stand-in only | [0160–0287](contact-sheets/input_prompts_pixel_0160_0287.png) |
+| Arrow Down | **None found** in `Input Prompts Pixel`. Check `Input Prompts Pixel 1-Bit`, or use a text `↓` | **Open** | — |
+| Gamepad A / B / X / Y (light) | 0004–0007 | Verified | [0000–0159](contact-sheets/input_prompts_pixel_0000_0159.png) |
+| Gamepad A / B / X / Y (dark) | 0042–0045 | Verified | [0000–0159](contact-sheets/input_prompts_pixel_0000_0159.png) |
+| Gamepad D-pad (light) | 0034–0041 | Verified | [0000–0159](contact-sheets/input_prompts_pixel_0000_0159.png) |
+| Gamepad D-pad (dark) | 0068–0075 | Verified | [0000–0159](contact-sheets/input_prompts_pixel_0000_0159.png) |
+| Gamepad LT / RT / LB / RB (light) | 0551–0554 | Verified | [0450–0609](contact-sheets/input_prompts_pixel_0450_0609.png) |
+| Gamepad LT / RT / LB / RB (dark) | 0585–0588 | Verified | [0450–0609](contact-sheets/input_prompts_pixel_0450_0609.png) |
+
+Dark-keycap arrow tiles `0438–0441` are **plus signs** (`+`), not arrows. Do not use them.
 
 **Also good:** `Icons\Input Prompts Pixel 1-Bit`. Its monochrome set may suit
 the ink-on-paper UI better. Compare the two in-engine before choosing.
@@ -200,24 +217,23 @@ Godot's fallback font with outlines.
 
 - **`2D assets\Sketch Desert`** (`Preview.png`, `Sample.png`, CC0): Isometric, so
   direct tile inclusion is limited, but **use it as a visual north star for
-  towns, buildings, and custom/generated 16px assets**. Key cues to carry over:
-  - **Palette:** sun-baked sandstone/limestone cream, warm terracotta clay,
-    pale oasis sky-blue water, and fresh palm/awning greens.
-  - **Architecture:** flat-roofed dwellings, small domes, arched doorways,
-    exterior stone stairs, low courtyard walls, and cloth shade awnings.
-  - **Mood:** warm, gentle, storybook ancient Near East — far closer to the
-    game's tone than European medieval stone or modern city brick.
+  towns, buildings, and custom/generated 16px assets**. See the full sampled
+  hex guide and 16×16 translation rules in
+  [sketch-desert-16px-guide.md](sketch-desert-16px-guide.md).
 
-## 7. Gaps (not covered by the Tiny set)
+## 7. Gap Pass Candidates (Phase B — Verified CC0)
 
-These need a second search of the corpus, not the Tiny set:
+Targeted read-only queries against `H:\game-assets\catalog-2026-12-09-current.sqlite`
+closed the original Tiny-set gaps with 16 × 16 CC0 packs:
 
-- **Mountains and hills.** None in the Tiny packs. The 32px track's
-  terrain authority is Brown Rock, which is not in the corpus.
-- **Highland building family.** Tiny City brick houses are a stand-in only.
-- **Campfire.** No clear campfire tile in the Tiny set.
-- **Boats and coastal structures.** Tiny Battle has vehicles, not boats.
-- **Arrow-key glyphs and gamepad glyphs.** Not verified in this pass.
+| Gap | Pack (CC0) | Tile indices / Assets | Notes & Contact Sheet |
+| --- | --- | --- | --- |
+| **Ship deck, hull, railings, sails** | `2D assets\Monochrome Pirates` | Plank/deck floor `0043–0047`, `0094` (verified by eye); railings/rails `0009–0013`, `0111–0115`; sails and hull tiles `0015–0016`, `0083–0084` (**tentative**) | 4-tone monochrome 16×16 — palette-remap onto `Sketch Desert` warm wood ramp for Epic 3 deck. Indices read from a thumbnail sheet; **confirm each in-engine**. [Sheet](contact-sheets/monochrome_pirates.png) |
+| **Rowboat, anchor, harbor props, fish** | `2D assets\Monochrome Pirates` | Rowboat `0100–0101`; anchor `0086`; barrel `0102`; flag `0087`; fish `0119`; shark fin `0120`; sailors `0125–0127` | Direct Epic 3 Joppa harbor & storm-sea dressing. [Sheet](contact-sheets/monochrome_pirates.png) |
+| **Mountains, hills, desert cliffs** | **Still open** | `RTS Medieval (Pixel)` tiles `0004`, `0027`, `0050` are *ground textures* (teal grass, brown dirt, sand), not hills. Grey stone floor `0025–0026` is the closest mountain-adjacent stand-in. | Needs a further corpus query. Do not treat as closed. [Sheet](contact-sheets/rts_medieval_pixel.png) |
+| **Highland / Near Eastern awnings & tents** | `2D assets\RTS Medieval (Pixel)` & `2D assets\Roguelike Base Pack` | Tents `0170`; striped market stalls `0171–0172`; wooden palisades `0193–0194`; `Roguelike Base Pack` sandstone modular walls & arched doors | Warm desert/market vibe; pairs with `Sketch Desert` palette. [RTS Sheet](contact-sheets/rts_medieval_pixel.png) |
+| **Campfire / flames & light masks** | `2D assets\RTS Medieval (Pixel)` & `2D assets\Light Masks` | Flame sprites `0183`, `0206` (static, single frame each as viewed; **flicker not verified**); `Light Masks` radial soft masks (`512×512`) | Flames are small and unverified as campfire art; treat as candidates. Pair `Light Masks` with `PointLight2D` for warm glow. Campfire still needs a proper pass. |
+| **8-HP HUD hearts (optional)** | `2D assets\Monochrome RPG Tileset` | Empty / half / full hearts (bottom row of `Preview.png`) | 16×16 monochrome; easy tint for Epic 3 8-HP storm HUD. |
 
 ## 8. Provenance & Verification Notes
 
@@ -228,6 +244,9 @@ These need a second search of the corpus, not the Tiny set:
   - **Tiny Farm 0120 (sheep):** 16 × 16, clean transparency (`sha=724252700236`). Clearly reads as a sheep at 1× and 1.5× and matches the outline/palette language of the repo's animated `sheep.png`.
   - **Tiny Dungeon 0121 (ghost):** 16 × 16, clean transparency (`sha=28466ec899a6`). Readable spectral silhouette, non-gory; safe as a supernatural/demon candidate.
   - **Tiny Battle 0003 / 0019 / 0037 (shore & water):** 16 × 16 opaque tiles (`sha=d8e03be5de55`, `71f97abce10a`, `197207fcedcc`). The shoreline grass tone matches `Tiny Town 0000` cleanly at 1× and 1.5×.
+- **Phase B gap spot-checks (2026-12-10, all CC0):**
+  - `Monochrome Pirates` rowboat `0100` (`sha=4333916cf091`), `0101` (`sha=e24ad11bbc45`), anchor `0086` (`sha=6c45e9e61ada`), deck `0094` (`sha=036dfb079644`).
+  - `RTS Medieval (Pixel)` hills `0004` (`sha=66ed08fc3a15`), `0027` (`sha=f152446a84c4`), `0050` (`sha=9d94834377e3`), market awning `0171` (`sha=b1e51a9ec0e1`), flames `0183` (`sha=8aa455e5d1e9`), `0206` (`sha=4172cb753fdd`).
 
 ## 9. Next steps (for review)
 
