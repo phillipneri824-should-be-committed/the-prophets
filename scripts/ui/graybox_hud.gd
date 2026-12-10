@@ -34,10 +34,14 @@ func _ready() -> void:
 	pause_dimmer.process_mode = Node.PROCESS_MODE_ALWAYS
 	save_chip.process_mode = Node.PROCESS_MODE_ALWAYS
 	_style_chrome()
-	# The whole-map picture (story 5.3) fills the map panel; it replaces the text while open.
+	# The whole-map picture (story 5.3) fills the map panel inside the paper-card margin.
 	_whole_map = WholeMapViewScript.new()
 	_whole_map.name = "WholeMap"
 	_whole_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_whole_map.offset_left = 8.0
+	_whole_map.offset_top = 8.0
+	_whole_map.offset_right = -8.0
+	_whole_map.offset_bottom = -6.0
 	_whole_map.visible = false
 	map_panel.add_child(_whole_map)
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
@@ -164,12 +168,19 @@ func _hide_saved_chip(timer: SceneTreeTimer) -> void:
 		save_chip.visible = false
 
 
-## Paper-card skin for the pause menu and the chrome around it (prototype title and pause styling).
+## Paper-card skin for the pause menu, whole-map panel, and the chrome around them.
 func _style_chrome() -> void:
 	UiTheme.style_panel(pause_panel)
 	UiTheme.style_text($PausePanel/PauseLabel, UiTheme.SIZE_BODY, UiTheme.INK)
 	for button in [%ResumeButton, %TitleButton, %SaveButton, %QuitButton]:
 		UiTheme.style_button(button)
+	UiTheme.style_panel(map_panel)
+	UiTheme.style_text(%MapTitle, UiTheme.SIZE_CARD_TITLE, UiTheme.INK)
+	UiTheme.style_text(%CurrentLocation, UiTheme.SIZE_BODY, UiTheme.SELECTED)
+	UiTheme.style_text(%Sites, UiTheme.SIZE_WORLD, UiTheme.INK)
+	UiTheme.style_text(%ActiveGate, UiTheme.SIZE_WORLD, UiTheme.SELECTED)
+	UiTheme.style_text(%Legend, UiTheme.SIZE_WORLD, UiTheme.MUTED)
+	UiTheme.style_text($MapPanel/PauseNotice, UiTheme.SIZE_WORLD, UiTheme.MUTED)
 	UiTheme.style_chip(save_chip)
 	UiTheme.style_text(save_chip_label, UiTheme.SIZE_WORLD, Color.WHITE)
 
@@ -227,6 +238,7 @@ func _set_map(value: bool) -> Dictionary:
 		if not map_panel.visible:
 			return {"ok": true, "allowed": false, "reason": "no map open"}
 		map_panel.visible = false
+		pause_dimmer.visible = pause_panel.visible
 		_show_whole_map(false, {})
 		RunState.leave_unsafe_state("map")
 		if not pause_panel.visible:
@@ -256,6 +268,7 @@ func _set_map(value: bool) -> Dictionary:
 	_refresh_map(guidance)
 	_show_whole_map(true, guidance)
 	map_panel.visible = true
+	pause_dimmer.visible = true
 	RunState.enter_unsafe_state("map")
 	get_tree().paused = true
 	return decision

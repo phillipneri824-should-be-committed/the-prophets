@@ -117,7 +117,7 @@ No external `.ttf`/`.otf` font is required. The prototype's crisp look comes fro
   - Pause menu and unsafe-state prompt: paper-card panels, ink text, paper buttons with the `▶` cyan border on hover and focus. Black 55% pause dimmer (`PauseDimmer`).
   - Save feedback: successful saves show a bottom-right "Saved" chip (`SaveChip`) for `1.1 s` that runs while paused, replacing the old "Autosave committed" banner. Errors still use the message line.
   - Overworld compass: already ported (`scripts/map/gate_arrow_hud.gd`), with the 110 px hide and 0.35 dim.
-  - Not done: the whole-map panel keeps its graybox look.
+  - Done (Phase A): the whole-map panel (`MapPanel` + `WholeMapView`) now wears the storybook paper-card skin, `PauseDimmer` backdrop, and ink-on-paper legend, with `test_whole_map_panel_wears_the_storybook_skin` in `tests/test_ui_theme.gd`.
 - **Step 4 (done, same branch):**
   - Backdrop: the Gath-hepher ground (`town_ground.gd` on `terrain.tres`, the same painter the town uses) fills the title, under a `SELECTED` 55% dim layer. It is static: no tents, campfire or Flame sprite from the prototype.
   - Heading: "The Prophets" (34 px, white, 5 px ink outline) and gold "walk with the called" tagline now sit inside `MainMenu`, so they hide with the menu on the NEW/CONTINUE panels. The graybox "GRAYBOX SYSTEMS PROVING LOOP" line is removed.
