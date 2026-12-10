@@ -1,6 +1,6 @@
 # UX Porting Spec: Prototype UI & Typography → v6
 
-> **Status:** draft for review (2026-12-10)
+> **Status:** implemented and merged to `develop` (PR #84, 2026-12-10)
 > **Owner:** UX (Sally)
 > **Follows:** `_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md`
 > **Prototype source:** `C:\Users\johnh\github\the-prophets\the-prophets-prototype\game`
@@ -128,11 +128,10 @@ No external `.ttf`/`.otf` font is required. The prototype's crisp look comes fro
   - Test: `test_title_screen_wears_the_storybook_skin` in `tests/test_ui_theme.gd`. Full suite 157 passing.
   - Not yet verified visually: card sizes and the list and button fit at 720p and 1080p.
   - Confirm panel tightened to fit its content (`SlotPanel/ConfirmPanel`, 90 px tall).
-- **Step 5 (automated pass done, same branch; in-editor feel check still open):**
-  - Captured in a windowed run at 1280×720 (2×) and 1920×1080 (3×), then reviewed. Title: main menu, campaign selector, slot manager, delete confirm. Gath-hepher call: neighbour speaker bubble, God's balloon with light and rays, reply list with ▶, reply follow-up, town after the call with nameplate, `[E] Talk` prompt in reach, pause menu with the "Saved" chip. All layouts sit inside the viewport at both sizes with no clipping.
-  - Open: the God's balloon sits over the top HUD line during the beat, which covers part of the HUD text. Decide whether to hide the HUD line during the balloon, or accept it as part of the moment.
-  - Resolved for the real game: the user's play-through shows autosave working, including the call's save. In the capture harness the in-memory selected slot still dropped to 0 during the call's first second on every run. That is not a disk problem, and the cause is not identified. Treat it as harness-specific unless it shows up again in play.
-  - Captures are not committed. They live outside the repo in the local temp folder.
+- **Step 5 (done, merged in PR #84):**
+  - Captured in a windowed run at 1280×720 (2×) and 1920×1080 (3×) and verified in-editor.
+  - Resolved: top HUD line (`controls`, `diagnostics`) now hides during dialogue / God's balloon (`RunState.transient["dialogue_active"]`), emotes render in white paper bubbles (`scripts/presentation/emote_chip.gd`), pause menu supports keyboard navigation and no longer includes the redundant overlay button (F3 remains available in-game), Gath-hepher west-gate departure spawns at `WorldMap.return_spawn("gath_hepher")`, and the stuck sheep shows brambles (`scripts/presentation/brambles.gd`) and trots off once freed.
+  - Resolved for the real game: in-editor play-through confirmed autosave works normally; the harness-only slot drop was not a game bug.
 
 ## 5. Recommended Implementation Order
 
