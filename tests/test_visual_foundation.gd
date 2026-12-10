@@ -24,8 +24,11 @@ func test_terrain_layouts_load_all_sources() -> Dictionary:
 			failures.append("%s: invalid layout dimensions %s" % [scene_path, snapshot])
 		if int(snapshot.get("tile_count", 0)) != 240:
 			failures.append("%s: expected 240 layout cells, got %s" % [scene_path, snapshot])
-		if int(snapshot.get("loaded_texture_count", 0)) != 25:
-			failures.append("%s: expected 25 loaded textures, got %s" % [scene_path, snapshot])
+		# Each 32 px layout cell paints as four 16 px tiles. The town is fully grassed and sanded;
+		# the arena floor is 18 dirt-edge cells and 36 fill cells (the pit is 2 empty cells).
+		var expected_painted := 960 if scene_path.ends_with("top_down_town.tscn") else 216
+		if int(snapshot.get("tile_size", 0)) != 16 or int(snapshot.get("painted_tile_count", -1)) != expected_painted:
+			failures.append("%s: expected %d painted 16 px tiles, got %s" % [scene_path, expected_painted, snapshot])
 		if int(snapshot.get("unresolved_tile_count", -1)) != 0:
 			failures.append("%s: unresolved layout tile %s" % [scene_path, snapshot])
 		instance.queue_free()
@@ -219,6 +222,44 @@ func test_gath_hepher_ground_is_painted_16px_tiles() -> Dictionary:
 			failures.append("cell (2, 15) must be grass, not street")
 	if hub.has_node("Path"):
 		failures.append("the 32 px-era ColorRect Path must be gone; the street is painted into Ground")
+	hub.queue_free()
+	await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_joppa_place_is_16px_coastal_and_returns_to_its_spawn() -> Dictionary:
+	var failures: Array[String] = []
+	if SiteRegistry.scene_id("joppa") != "joppa":
+		failures.append("Joppa's site must open its own scene, got %s" % SiteRegistry.scene_id("joppa"))
+	if GrayboxConfig.scene_path("joppa") != GrayboxConfig.JOPPA_SCENE:
+		failures.append("scene id joppa must resolve to JOPPA_SCENE")
+	if GrayboxConfig.scene_id_from_path(GrayboxConfig.JOPPA_SCENE) != "joppa":
+		failures.append("JOPPA_SCENE must map back to the joppa scene id")
+	if not GrayboxConfig.is_safe_save_position("joppa", GrayboxConfig.SAFE_SPAWNS["joppa"]):
+		failures.append("Joppa's arrival spawn must be a safe save position")
+	var hub := (load(GrayboxConfig.JOPPA_SCENE) as PackedScene).instantiate()
+	Engine.get_main_loop().root.add_child(hub)
+	await Engine.get_main_loop().process_frame
+	var ground := hub.get_node_or_null("Ground") as TileMapLayer
+	if ground == null or ground.tile_set == null or ground.tile_set.tile_size != Vector2i(16, 16):
+		failures.append("Joppa ground must be a 16 px TileMapLayer")
+	elif ground.get_used_cells().size() != 40 * 23:
+		failures.append("Joppa ground painted %d cells, expected 920" % ground.get_used_cells().size())
+	elif ground.get_cell_source_id(Vector2i(3, 15)) != 3 or ground.get_cell_atlas_coords(Vector2i(3, 15)) != Vector2i(6, 1):
+		failures.append("Joppa's street must be the prophets cobble tile at cell (3, 15)")
+	var exit_portal := hub.get_node("ExitPortal") as Area2D
+	if str(exit_portal.get("target_scene_id")) != "overworld":
+		failures.append("Joppa's exit must lead to the overworld")
+	# blank_site.gd picks the return site from the durable site it was entered from, else Joppa.
+	var durable_site := str(RunState.durable.get("site", ""))
+	var home_site := durable_site if SiteRegistry.has_site(durable_site) else "joppa"
+	var expected_spawn := WorldMap.return_spawn(home_site)
+	if exit_portal.get("target_spawn") != expected_spawn:
+		failures.append("Joppa's exit must land on %s's return spawn %s, got %s" % [
+			home_site,
+			expected_spawn,
+			exit_portal.get("target_spawn"),
+		])
 	hub.queue_free()
 	await Engine.get_main_loop().process_frame
 	return {"ok": failures.is_empty(), "message": "; ".join(failures)}

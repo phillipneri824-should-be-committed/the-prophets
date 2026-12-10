@@ -3,7 +3,7 @@
  "about": "Near East site registry (story 2.3 whole map; ported from the prototype story 5.2). One row per map site. lon/lat place it on the squashed map (tools/map/build_near_east_map.py snaps it to open ground and writes assets/terrain/near_east/map.json). scene is a registered scene id for a built place (gath_hepher); any other site opens the shared blank place (blank_site, story 5.4), so no site is ever locked. group jonah marks the campaign's own sites. See docs/world-map.md.",
  "sites": [
   {"id": "gath_hepher", "name": "Gath-hepher", "lon": 35.32, "lat": 32.74, "group": "jonah", "marker": "town", "scene": "gath_hepher"},
-  {"id": "joppa", "name": "Joppa", "lon": 34.78, "lat": 32.05, "group": "jonah", "marker": "port"},
+  {"id": "joppa", "name": "Joppa", "lon": 34.78, "lat": 32.05, "group": "jonah", "marker": "port", "scene": "joppa"},
   {"id": "jerusalem", "name": "Jerusalem", "lon": 35.23, "lat": 31.78, "group": "jonah", "marker": "city"},
   {"id": "nineveh", "name": "Nineveh", "lon": 43.15, "lat": 36.36, "group": "jonah", "marker": "city"},
   {"id": "tyre", "name": "Tyre", "lon": 35.22, "lat": 33.27, "group": "major", "marker": "port"},

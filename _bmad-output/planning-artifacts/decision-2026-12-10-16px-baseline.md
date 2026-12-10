@@ -48,8 +48,11 @@ The v6 implementation returns to the prototype's 16px baseline. The 32px track i
 - **Step 3, towns and camera: partly done.**
   - Done: the `camera_zoom` rule. `top_down_player.gd` and `side_scroll_player.gd` export `camera_zoom` (1.5 default) and apply it to their Camera2D in `_ready`. The overworld Player instance sets it to 1.0.
   - Done: Gath-hepher ground. The 32 px ColorRect `Ground` and `Path` are replaced by a 16 px TileMapLayer painted from `art/tiles/terrain/terrain.tres` by `scripts/presentation/town_ground.gd` (grass with variants, a two-row dirt street at y 240..272 as in the prototype's hub). Collision is off.
-  - Open, needs a decision: (a) Joppa has no layout in v6; it is a map site that opens `blank_site`. (b) Gath-hepher's buildings, signs and gate are still graybox ColorRects. (c) `top_down_town.tscn` and `side_scroll_arena.tscn` still paint from the 32 px `terrain_patch` and `assets/visual_foundation/terrain/`, so that folder cannot be removed yet. (d) `blank_site.tscn` still has a ColorRect ground.
-  - Tests: 145 passing (adds the camera-zoom rule and the Gath-hepher ground checks).
+  - Done: Joppa. `scenes/campaigns/jonah/joppa.tscn` is a 16px coastal hub built on `blank_site.gd` and `town_ground.gd` (`coastal = true`), with two striped tents, walls, an exit to the overworld that returns to Joppa's return spawn, and the Player and HUD. It is wired through `GrayboxConfig` (`JOPPA_SCENE`, scene id `joppa`, safe spawn and save position), `sites.json` (`"scene": "joppa"`) and the jonah campaign `scenes` list. The prototype's Joppa gameplay (Harbor Friend, odd job, blessing, adventure exit) is not ported; this is layout only.
+  - Done: Gath-hepher buildings and gate use the prototype's 16px props (`art/props/tent.png`, `art/props/gate.png`). The campfire is not added, because it would overlap the CallMarker's skyward hint at (400,240).
+  - Done: the graybox test town and side-scroll arena paint 16px tiles from `terrain_patch.gd`, with embedded layouts (`town`, `arena`) and the shared `terrain.tres`. `assets/visual_foundation/`, `tools/generate_visual_foundation.py` and `tests/validate_visual_foundation.py` are removed.
+  - Open: (a) `blank_site.tscn` still has a ColorRect ground. (b) The dirt fill tile (`DIRT_FILL = (1,2)` in `terrain.tres`) and the overall look need an in-editor visual check; the headless tests verify cell counts and tile sizes, not appearance.
+  - Tests: 146 passing (adds the Joppa place test and the 16px terrain snapshot).
 
 ## Next steps
 

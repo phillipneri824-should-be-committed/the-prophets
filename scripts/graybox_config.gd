@@ -25,6 +25,7 @@ const COMPLETION_SCENE := "res://scenes/graybox/campaign_complete.tscn"
 const GATH_HEPHER_SCENE := "res://scenes/campaigns/jonah/gath_hepher.tscn"
 const OVERWORLD_SCENE := "res://scenes/campaigns/jonah/overworld.tscn"
 const BLANK_SITE_SCENE := "res://scenes/graybox/blank_site.tscn"
+const JOPPA_SCENE := "res://scenes/campaigns/jonah/joppa.tscn"
 ## The Near East map in pixels (384 x 340 tiles of 16 px; assets/terrain/near_east/map.json).
 const OVERWORLD_BOUNDS := Vector2(6144, 5440)
 
@@ -36,6 +37,7 @@ const SAFE_SPAWNS := {
 	# Joppa's return spawn on the Near East map (WorldMap.return_spawn("joppa")).
 	"overworld": Vector2(1664, 3724),
 	"blank_site": Vector2(320, 300),
+	"joppa": Vector2(320, 300),
 }
 
 const SAFE_SAVE_POSITIONS := {
@@ -46,6 +48,7 @@ const SAFE_SAVE_POSITIONS := {
 	# The overworld accepts any site's return spawn (WorldMap.is_site_spawn), not a fixed list.
 	"overworld": [],
 	"blank_site": [Vector2(320, 300)],
+	"joppa": [Vector2(320, 300)],
 }
 
 const SAFE_CHECKPOINTS := {
@@ -67,6 +70,8 @@ static func scene_path(scene_id: String) -> String:
 			return OVERWORLD_SCENE
 		"blank_site":
 			return BLANK_SITE_SCENE
+		"joppa":
+			return JOPPA_SCENE
 		_:
 			return ""
 
@@ -85,6 +90,8 @@ static func scene_id_from_path(path: String) -> String:
 			return "overworld"
 		BLANK_SITE_SCENE:
 			return "blank_site"
+		JOPPA_SCENE:
+			return "joppa"
 		_:
 			return ""
 

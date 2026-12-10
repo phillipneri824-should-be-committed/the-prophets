@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaigns/jonah/gath_hepher_hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
@@ -10,12 +10,14 @@
 [ext_resource type="SpriteFrames" path="res://art/characters/innocents/sheep.tres" id="10"]
 [ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="11"]
 [ext_resource type="Script" path="res://scripts/presentation/town_ground.gd" id="12"]
+[ext_resource type="Texture2D" path="res://art/props/tent.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/props/gate.png" id="14"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sheep"]
 size = Vector2(14, 10)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_building"]
-size = Vector2(96, 64)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tent"]
+size = Vector2(48, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
 size = Vector2(640, 16)
@@ -41,30 +43,30 @@ position = Vector2(176, 112)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Visual" type="ColorRect" parent="BuildingNorth"]
-offset_left = -48.0
-offset_top = -64.0
-offset_right = 48.0
-color = Color(0.5, 0.4, 0.32, 1)
+[node name="Visual" type="Sprite2D" parent="BuildingNorth"]
+position = Vector2(0, -16)
+texture = ExtResource("13")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 32)
 
 [node name="Collision" type="CollisionShape2D" parent="BuildingNorth"]
-position = Vector2(0, -32)
-shape = SubResource("RectangleShape2D_building")
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_tent")
 
 [node name="BuildingEast" type="StaticBody2D" parent="."]
 position = Vector2(464, 120)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Visual" type="ColorRect" parent="BuildingEast"]
-offset_left = -48.0
-offset_top = -64.0
-offset_right = 48.0
-color = Color(0.42, 0.36, 0.3, 1)
+[node name="Visual" type="Sprite2D" parent="BuildingEast"]
+position = Vector2(0, -16)
+texture = ExtResource("13")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 32)
 
 [node name="Collision" type="CollisionShape2D" parent="BuildingEast"]
-position = Vector2(0, -32)
-shape = SubResource("RectangleShape2D_building")
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_tent")
 
 [node name="NorthBorder" type="StaticBody2D" parent="."]
 position = Vector2(320, 8)
@@ -146,12 +148,11 @@ position = Vector2(48, 256)
 collision_layer = 1
 collision_mask = 0
 
-[node name="GateVisual" type="ColorRect" parent="JoppaGate"]
-offset_left = -16.0
-offset_top = -48.0
-offset_right = 16.0
-offset_bottom = 16.0
-color = Color(0.35, 0.35, 0.4, 1)
+[node name="GateVisual" type="Sprite2D" parent="JoppaGate"]
+position = Vector2(0, -24)
+texture = ExtResource("14")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 48)
 
 [node name="GateShape" type="CollisionShape2D" parent="JoppaGate"]
 position = Vector2(0, -16)
