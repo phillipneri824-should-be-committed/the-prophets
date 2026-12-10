@@ -42,7 +42,7 @@ The v6 implementation returns to the prototype's 16px baseline. The 32px track i
 
 - **Step 1 (map and terrain): done and merged to `develop` (PR #80).** Joppa's return spawn computes to (1664, 3724), the prototype's overworld start.
 - `WORLD_LAYOUT_VERSION` bumped to 2. Overworld saves from the 32px track are refused, not misread.
-- **Known gap:** `tools/map/build_near_east_map.py` still generates the 32px Brown Rock map. Do not rerun it on this branch until it's ported to 16px, or it will overwrite the 16px map.
+- `tools/map/build_near_east_map.py` is ported back to 16px (`terrain.tres` four-source encoding, `scripts/data/sites.json`, `GrayboxConfig.TOP_DOWN_SPEED`) and reproduces `assets/terrain/near_east/` byte-for-byte.
 - **Step 2, feel values: done and merged (PR #80).** `GrayboxConfig` now uses the prototype's playtested values: walk 110, side-scroll 110, jump −210, gravity 490, attack 0.2 s. The side-scroll wall-contact test allows one frame of travel (110 / 60 px), since contact resolves within a frame at the new speed.
 - **Step 2, sprites and animation: done and merged (PR #80).** Imported the prototype's 16px `SpriteFrames` (`player.tres`, `harbor_friend.tres`, `sheep.tres`, `imp.tres`) into `art/characters/`, switched all 5 actor scripts and scenes from static `Sprite2D` to `AnimatedSprite2D` with prototype animation state machines and colliders, removed the unused 32px actor PNGs (`assets/golden/` and `assets/visual_foundation/actors/`), and updated `test_visual_foundation.gd`.
 - **Step 3, towns and camera: done and merged (PR #80), with follow-up cleanup on `pivot/blank-site-ground`.**
