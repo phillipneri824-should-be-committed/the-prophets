@@ -33,6 +33,10 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/scale_mode="integer"
 
+[gui]
+
+theme/default_theme_scale=0.5
+
 [input]
 
 move_left={

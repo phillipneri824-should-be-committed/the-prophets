@@ -1,12 +1,18 @@
 extends CharacterBody2D
 
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+
 @export var dialogue_id: String = ""
 @export var display_name: String = "Neighbour"
 @export var once_flag: String = ""
 @export var sprite_frames: SpriteFrames
 
+## Nameplate above the head (prototype NameTag). Hidden while a chat is open, so the bubble's tail
+## never lands on it.
 @onready var visual: AnimatedSprite2D = $Visual
 @onready var status_label: Label = $Status
+## "[E] Talk" above the nameplate: shown only in reach and once the NPC can be talked to.
+@onready var prompt_label: Label = get_node_or_null("Prompt") as Label
 
 var _busy := false
 var _walk_tween: Tween
@@ -17,6 +23,10 @@ func _ready() -> void:
 		visual.sprite_frames = sprite_frames
 	if visual.sprite_frames != null and visual.sprite_frames.has_animation(&"idle_down"):
 		visual.play(&"idle_down")
+	UiTheme.style_world_label(status_label, UiTheme.NAMETAG_TEXT)
+	if prompt_label != null:
+		UiTheme.style_world_label(prompt_label, UiTheme.PROMPT_TEXT)
+		prompt_label.visible = false
 	_refresh_status()
 	if not RunState.state_changed.is_connected(_refresh_status):
 		RunState.state_changed.connect(_refresh_status)
@@ -27,13 +37,19 @@ func _exit_tree() -> void:
 		RunState.state_changed.disconnect(_refresh_status)
 
 
+func _process(_delta: float) -> void:
+	var chat_open := bool(RunState.transient.get("dialogue_active", false))
+	status_label.visible = not chat_open
+	if prompt_label != null:
+		prompt_label.visible = _talkable() and not chat_open and not _busy and _player_in_reach()
+
+
 func interact() -> void:
 	if _busy:
 		return
 	if bool(RunState.transient.get("dialogue_active", false)):
 		return
-	var flags: Dictionary = RunState.durable.get("story_flags", {})
-	if not bool(flags.get("heard_call", false)):
+	if not _talkable():
 		# Prototype: call scene owns the first greeting.
 		return
 	status_label.text = _neighbor_line()
@@ -41,6 +57,26 @@ func interact() -> void:
 	await get_tree().create_timer(1.2).timeout
 	_busy = false
 	_refresh_status()
+
+
+## Talkable once the call has been heard. Before that the call scene owns the greeting.
+func _talkable() -> bool:
+	var flags: Dictionary = RunState.durable.get("story_flags", {})
+	return bool(flags.get("heard_call", false))
+
+
+## Jonah's interact zone (the same overlap top_down_player uses) contains this NPC.
+func _player_in_reach() -> bool:
+	if not is_inside_tree():
+		return false
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var player := scene.get_node_or_null("Player")
+	if player == null:
+		return false
+	var reach := player.get_node_or_null("InteractionArea") as Area2D
+	return reach != null and reach.get_overlapping_bodies().has(self)
 
 
 func face(direction: Vector2) -> void:

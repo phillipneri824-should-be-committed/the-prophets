@@ -3,11 +3,17 @@ extends CanvasLayer
 const MapSafetyScript = preload("res://scripts/ui/map_safety.gd")
 const ItemRegistry = preload("res://scripts/data/item_registry.gd")
 const WholeMapViewScript = preload("res://scripts/map/whole_map_view.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 ## Text parts of the map panel the whole-map picture replaces while it is shown.
 const MAP_TEXT_NODES := ["MapTitle", "CurrentLocation", "Sites", "ActiveGate", "Legend", "PauseNotice"]
+## How long the "Saved" chip stays up (the prototype's save note, about a second).
+const SAVE_CHIP_SEC := 1.1
 
 @export var map_allowed := true
 
+@onready var pause_dimmer: ColorRect = %PauseDimmer
+@onready var save_chip: PanelContainer = %SaveChip
+@onready var save_chip_label: Label = $SaveChip/Text
 @onready var pause_panel: Panel = %PausePanel
 @onready var map_panel: Panel = %MapPanel
 @onready var controls: Label = %Controls
@@ -15,16 +21,19 @@ const MAP_TEXT_NODES := ["MapTitle", "CurrentLocation", "Sites", "ActiveGate", "
 @onready var message: Label = %Message
 @onready var hint_button: Button = %HintButton
 @onready var reset_puzzle_button: Button = %ResetPuzzleButton
-@onready var overlay_button: Button = %OverlayButton
 @onready var unsafe_prompt = %UnsafeStatePrompt
 
 var _whole_map: Control = null
+var _save_chip_timer: SceneTreeTimer = null
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	map_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_dimmer.process_mode = Node.PROCESS_MODE_ALWAYS
+	save_chip.process_mode = Node.PROCESS_MODE_ALWAYS
+	_style_chrome()
 	# The whole-map picture (story 5.3) fills the map panel; it replaces the text while open.
 	_whole_map = WholeMapViewScript.new()
 	_whole_map.name = "WholeMap"
@@ -34,7 +43,6 @@ func _ready() -> void:
 	%ResumeButton.pressed.connect(_set_pause.bind(false))
 	%TitleButton.pressed.connect(_return_to_title)
 	%SaveButton.pressed.connect(_request_manual_save)
-	overlay_button.pressed.connect(_toggle_graybox_overlays)
 	%QuitButton.pressed.connect(_request_quit)
 	hint_button.pressed.connect(_request_hint)
 	reset_puzzle_button.pressed.connect(_reset_puzzle)
@@ -74,6 +82,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_set_pause(not pause_panel.visible)
 		get_viewport().set_input_as_handled()
+	elif pause_panel.visible and event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo:
+			_handle_pause_key(key_event.keycode)
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("map"):
 		var result := _set_map(not map_panel.visible)
 		if not bool(result.ok):
@@ -92,6 +105,10 @@ func _process(_delta: float) -> void:
 
 
 func _refresh() -> void:
+	var dialogue_active := bool(RunState.transient.get("dialogue_active", false))
+	var show_top_hud := RunState.show_graybox_overlays and not dialogue_active
+	controls.visible = show_top_hud
+	diagnostics.visible = show_top_hud
 	var hp: int = int(RunState.transient.get("player_hp", GrayboxConfig.STARTING_HP))
 	var protection := float(RunState.transient.get("protection_remaining", 0.0))
 	var protection_text := (
@@ -129,7 +146,32 @@ func _show_message(text: String) -> bool:
 
 
 func _on_save_written(_path: String) -> void:
-	_show_message("Autosave committed at a safe boundary.")
+	_show_saved_chip()
+
+
+## The prototype's save note: a small dark chip at the bottom right that reads "Saved" for about a
+## second. It runs while paused, so it never sticks on screen. Errors still use the message line.
+func _show_saved_chip() -> void:
+	save_chip_label.text = "Saved"
+	save_chip.visible = true
+	_save_chip_timer = get_tree().create_timer(SAVE_CHIP_SEC, true)
+	_save_chip_timer.timeout.connect(_hide_saved_chip.bind(_save_chip_timer))
+
+
+func _hide_saved_chip(timer: SceneTreeTimer) -> void:
+	# A newer save restarts the clock; only its own timer hides the chip.
+	if timer == _save_chip_timer:
+		save_chip.visible = false
+
+
+## Paper-card skin for the pause menu and the chrome around it (prototype title and pause styling).
+func _style_chrome() -> void:
+	UiTheme.style_panel(pause_panel)
+	UiTheme.style_text($PausePanel/PauseLabel, UiTheme.SIZE_BODY, UiTheme.INK)
+	for button in [%ResumeButton, %TitleButton, %SaveButton, %QuitButton]:
+		UiTheme.style_button(button)
+	UiTheme.style_chip(save_chip)
+	UiTheme.style_text(save_chip_label, UiTheme.SIZE_WORLD, Color.WHITE)
 
 
 func _toggle_graybox_overlays() -> void:
@@ -141,7 +183,6 @@ func _apply_graybox_overlays() -> void:
 	var visible_overlays: bool = RunState.show_graybox_overlays
 	controls.visible = visible_overlays
 	diagnostics.visible = visible_overlays
-	overlay_button.text = "HIDE OVERLAYS (F3)" if visible_overlays else "SHOW OVERLAYS (F3)"
 	var current_scene := get_tree().current_scene if is_inside_tree() else null
 	if current_scene != null:
 		for node_name in ["Location", "Guidance"]:
@@ -154,11 +195,31 @@ func _set_pause(value: bool) -> void:
 	if map_panel.visible:
 		_set_map(false)
 	pause_panel.visible = value
+	pause_dimmer.visible = value
 	if value:
 		RunState.enter_unsafe_state("menu")
+		%ResumeButton.grab_focus()
 	else:
 		RunState.leave_unsafe_state("menu")
 	get_tree().paused = value
+
+
+func _pause_buttons() -> Array[Button]:
+	return [%ResumeButton, %SaveButton, %TitleButton, %QuitButton]
+
+
+func _handle_pause_key(keycode: int) -> void:
+	var buttons := _pause_buttons()
+	var focused := get_viewport().gui_get_focus_owner()
+	var index := buttons.find(focused)
+	match keycode:
+		KEY_UP, KEY_W, KEY_LEFT, KEY_A:
+			buttons[wrapi((0 if index == -1 else index) - 1, 0, buttons.size())].grab_focus()
+		KEY_DOWN, KEY_S, KEY_RIGHT, KEY_D:
+			buttons[wrapi((0 if index == -1 else index) + 1, 0, buttons.size())].grab_focus()
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			if index != -1 and not buttons[index].disabled:
+				buttons[index].pressed.emit()
 
 
 func _set_map(value: bool) -> Dictionary:
@@ -352,5 +413,6 @@ func _dismiss_action_prompt() -> void:
 
 func _exit_to_title() -> void:
 	pause_panel.visible = false
+	pause_dimmer.visible = false
 	map_panel.visible = false
 	TransitionService.go_to_title()

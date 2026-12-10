@@ -1,6 +1,7 @@
 extends Control
 
 const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 
 @onready var new_button: Button = %NewButton
 @onready var continue_button: Button = %ContinueButton
@@ -18,6 +19,7 @@ const CampaignRegistry = preload("res://scripts/data/campaign_registry.gd")
 @onready var slot_heading: Label = %SlotHeading
 @onready var slot_help: Label = %SlotHelp
 @onready var name_edit: LineEdit = %NameEdit
+@onready var name_prompt: Label = $SlotPanel/NameRow/NamePrompt
 @onready var name_row: Control = %NameRow
 @onready var create_button: Button = %CreateButton
 @onready var select_button: Button = %SelectButton
@@ -64,8 +66,45 @@ func _ready() -> void:
 	unsafe_prompt.decision_cancelled.connect(_cancel_full_slot_prompt)
 	SaveService.error_reported.connect(_show_error)
 	SaveService.slots_changed.connect(_refresh_main)
+	_style_screen()
 	_refresh_main()
 	new_button.grab_focus()
+
+
+## The storybook skin from the prototype's title screen (UX spec 3.4): a dimmed tile backdrop
+## (in the scene), outlined heading and tagline, paper cards behind every menu, ink text and
+## the cyan focus border on buttons and rows. Layout and node names stay in title.tscn.
+func _style_screen() -> void:
+	UiTheme.style_outlined($MainMenu/Heading, UiTheme.SIZE_TITLE, UiTheme.PAPER, UiTheme.OUTLINE_TITLE)
+	UiTheme.style_outlined($MainMenu/Tagline, UiTheme.SIZE_TAGLINE, UiTheme.GOLD_GLOW, UiTheme.OUTLINE_WORLD)
+	UiTheme.style_outlined($Controls, UiTheme.SIZE_WORLD, UiTheme.PAPER, UiTheme.OUTLINE_WORLD)
+	UiTheme.style_outlined(error_label, UiTheme.SIZE_BODY, UiTheme.PAPER, UiTheme.OUTLINE_WORLD)
+	UiTheme.style_outlined(campaign_heading, UiTheme.SIZE_HEADING, UiTheme.PAPER, UiTheme.OUTLINE_HEADING)
+	UiTheme.style_outlined(slot_heading, UiTheme.SIZE_HEADING, UiTheme.PAPER, UiTheme.OUTLINE_HEADING)
+	UiTheme.style_text(save_label, UiTheme.SIZE_WORLD, UiTheme.INK)
+	UiTheme.style_text(campaign_help, UiTheme.SIZE_WORLD, UiTheme.INK)
+	UiTheme.style_text(slot_help, UiTheme.SIZE_WORLD, UiTheme.INK)
+	UiTheme.style_text(confirm_label, UiTheme.SIZE_BODY, UiTheme.INK)
+	UiTheme.style_text(name_prompt, UiTheme.SIZE_BODY, UiTheme.INK)
+	for card in [$MainMenu/MenuCard, $CampaignPanel/CampaignCard, $SlotPanel/SlotCard, confirm_panel]:
+		UiTheme.style_panel(card)
+	UiTheme.style_list(campaign_list)
+	UiTheme.style_list(slot_list)
+	UiTheme.style_field(name_edit)
+	for button in [
+		new_button,
+		continue_button,
+		campaign_choose_button,
+		campaign_cancel_button,
+		create_button,
+		select_button,
+		rename_button,
+		delete_button,
+		back_button,
+		confirm_button,
+		cancel_button,
+	]:
+		UiTheme.style_button(button)
 
 
 func _input(event: InputEvent) -> void:

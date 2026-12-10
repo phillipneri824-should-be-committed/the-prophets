@@ -305,12 +305,16 @@ func _play_call_choosing(choice_id: String) -> Dictionary:
 	await _wait_frames(2)
 	var focus := 0 if choice_id == "enemies" else 1
 	var reached_ask := await _drive_to_ask_and_choose(runner, focus)
-	# Finish remaining steps (walk/neighbour say). Walk can take ~3s.
-	for _i in range(120):
+	# Finish remaining steps (walk/emote/neighbour say). Timed steps need wall-clock time.
+	for _i in range(200):
 		if not bool(runner.is_active()):
 			break
-		_press_key(runner, KEY_ENTER)
-		await _wait_frames(2)
+		var kind := str(runner.step_kind())
+		if kind in ["say", "heaven"]:
+			_press_key(runner, KEY_ENTER)
+			await _wait_frames(2)
+		else:
+			await Engine.get_main_loop().create_timer(0.05).timeout
 	var replies: Dictionary = RunState.durable.get("reply_memory", {})
 	var flags: Dictionary = RunState.durable.get("story_flags", {})
 	var gate: Dictionary = RunState.map_guidance().get("active_gate", {})
@@ -345,7 +349,8 @@ func _drive_to_ask_and_choose(runner: Node, focus_index: int) -> bool:
 			await _wait_frames(2)
 	if str(runner.step_kind()) != "ask":
 		return false
-	await _wait_frames(2)
+	# The reply list ignores presses for CHOICE_GUARD_SEC after it appears (prototype rule).
+	await Engine.get_main_loop().create_timer(0.3).timeout
 	for _j in range(focus_index):
 		_press_key(runner, KEY_DOWN)
 		await _wait_frames(1)

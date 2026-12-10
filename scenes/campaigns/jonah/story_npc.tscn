@@ -23,10 +23,20 @@ position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_npc")
 
 [node name="Status" type="Label" parent="."]
-offset_left = -72.0
-offset_top = -60.0
-offset_right = 72.0
-offset_bottom = -34.0
+offset_left = -40.0
+offset_top = -28.0
+offset_right = 40.0
+offset_bottom = -18.0
 text = "Neighbor"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
 horizontal_alignment = 1
 vertical_alignment = 1
