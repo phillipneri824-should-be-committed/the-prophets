@@ -1,6 +1,9 @@
 # Normalize text to LF in the repository; Git checks out native line endings (CRLF on Windows).
 * text=auto
 
+# Godot always saves project.godot with LF even on Windows; keep it LF in the working tree.
+project.godot text eol=lf
+
 # Binary assets: never convert line endings or diff as text.
 *.png binary
 *.jpg binary
