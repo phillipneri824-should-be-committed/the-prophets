@@ -1,5 +1,11 @@
 # Asset pipeline foundation
 
+> **Status: paused (2026-12-10).** The 32px track is paused and v6 has
+> returned to the 16px prototype baseline. See
+> `_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md` for the
+> active 16px art, map, and camera rules. The 32px manifest and golden-set
+> validation tools referenced below were removed from the repository.
+
 This document defines the first asset-production contract for the clean
 32px iteration. It is a planning baseline, not a claim that the golden art
 has been produced or approved.

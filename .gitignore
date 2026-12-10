@@ -9,13 +9,5 @@ __pycache__/
 .godot/
 *.import
 
-# Large vendor investigation packs (keep index/provenance only in git).
-/assets/vendor/*/files/
-/assets/vendor/*/source_page.html
-/assets/vendor/*/downloads/
-
-# Keep no-redistrib pack copies out of git if reintroduced (e.g. Pipoya).
-/assets/golden/authority/pipoya/
-
 # Godot csv_translation importer outputs (regenerated from tracked CSVs)
 *.translation

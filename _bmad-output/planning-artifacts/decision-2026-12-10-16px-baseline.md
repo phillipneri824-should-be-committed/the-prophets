@@ -40,19 +40,20 @@ The v6 implementation returns to the prototype's 16px baseline. The 32px track i
 
 ## Progress
 
-- **Step 1 (map and terrain): done on `pivot/16px-baseline`, uncommitted.** Test suite: 142 passing, same as the 32px baseline. Joppa's return spawn computes to (1664, 3724), the prototype's overworld start.
+- **Step 1 (map and terrain): done and merged to `develop` (PR #80).** Joppa's return spawn computes to (1664, 3724), the prototype's overworld start.
 - `WORLD_LAYOUT_VERSION` bumped to 2. Overworld saves from the 32px track are refused, not misread.
 - **Known gap:** `tools/map/build_near_east_map.py` still generates the 32px Brown Rock map. Do not rerun it on this branch until it's ported to 16px, or it will overwrite the 16px map.
-- **Step 2, feel values: done.** `GrayboxConfig` now uses the prototype's playtested values: walk 110, side-scroll 110, jump −210, gravity 490, attack 0.2 s. Still 142 passing. The side-scroll wall-contact test allows one frame of travel (110 / 60 px), since contact resolves within a frame at the new speed.
-- **Step 2, sprites and animation: done.** Imported the prototype's 16px `SpriteFrames` (`player.tres`, `harbor_friend.tres`, `sheep.tres`, `imp.tres`) into `art/characters/`, switched all 5 actor scripts and scenes from static `Sprite2D` to `AnimatedSprite2D` with prototype animation state machines and colliders, removed the unused 32px actor PNGs (`assets/golden/` and `assets/visual_foundation/actors/`), and updated `test_visual_foundation.gd` (143 passing).
-- **Step 3, towns and camera: partly done.**
+- **Step 2, feel values: done and merged (PR #80).** `GrayboxConfig` now uses the prototype's playtested values: walk 110, side-scroll 110, jump −210, gravity 490, attack 0.2 s. The side-scroll wall-contact test allows one frame of travel (110 / 60 px), since contact resolves within a frame at the new speed.
+- **Step 2, sprites and animation: done and merged (PR #80).** Imported the prototype's 16px `SpriteFrames` (`player.tres`, `harbor_friend.tres`, `sheep.tres`, `imp.tres`) into `art/characters/`, switched all 5 actor scripts and scenes from static `Sprite2D` to `AnimatedSprite2D` with prototype animation state machines and colliders, removed the unused 32px actor PNGs (`assets/golden/` and `assets/visual_foundation/actors/`), and updated `test_visual_foundation.gd`.
+- **Step 3, towns and camera: done and merged (PR #80), with follow-up cleanup on `pivot/blank-site-ground`.**
   - Done: the `camera_zoom` rule. `top_down_player.gd` and `side_scroll_player.gd` export `camera_zoom` (1.5 default) and apply it to their Camera2D in `_ready`. The overworld Player instance sets it to 1.0.
   - Done: Gath-hepher ground. The 32 px ColorRect `Ground` and `Path` are replaced by a 16 px TileMapLayer painted from `art/tiles/terrain/terrain.tres` by `scripts/presentation/town_ground.gd` (grass with variants, a two-row dirt street at y 240..272 as in the prototype's hub). Collision is off.
   - Done: Joppa. `scenes/campaigns/jonah/joppa.tscn` is a 16px coastal hub built on `blank_site.gd` and `town_ground.gd` (`coastal = true`), with two striped tents, walls, an exit to the overworld that returns to Joppa's return spawn, and the Player and HUD. It is wired through `GrayboxConfig` (`JOPPA_SCENE`, scene id `joppa`, safe spawn and save position), `sites.json` (`"scene": "joppa"`) and the jonah campaign `scenes` list. The prototype's Joppa gameplay (Harbor Friend, odd job, blessing, adventure exit) is not ported; this is layout only.
   - Done: Gath-hepher buildings and gate use the prototype's 16px props (`art/props/tent.png`, `art/props/gate.png`). The campfire is not added, because it would overlap the CallMarker's skyward hint at (400,240).
   - Done: the graybox test town and side-scroll arena paint 16px tiles from `terrain_patch.gd`, with embedded layouts (`town`, `arena`) and the shared `terrain.tres`. `assets/visual_foundation/`, `tools/generate_visual_foundation.py` and `tests/validate_visual_foundation.py` are removed.
-  - Open: (a) `blank_site.tscn` still has a ColorRect ground. (b) The dirt fill tile (`DIRT_FILL = (1,2)` in `terrain.tres`) and the overall look need an in-editor visual check; the headless tests verify cell counts and tile sizes, not appearance.
-  - Tests: 146 passing (adds the Joppa place test and the 16px terrain snapshot).
+  - Done (follow-up): `blank_site.tscn` ground ported to a 16px `TileMapLayer` (`town_ground.gd`, `street = false`, plain grass). Removed dangling `assets/terrain/near_east/terrain_atlas.png.import`, dead 32px tools (`validate_golden_assets.py`, `build_terrain_atlas.py`, `curate_golden_from_library.py`, `stage_*.py`, `fetch_vendor_assets.py`, `fetch_itch_packs.py`), and stale 32px references in `README.md`, `docs/asset-pipeline.md`, `docs/world-map.md`, and `.gitignore`.
+  - Open: the dirt fill tile (`DIRT_FILL = (1,2)` in `terrain.tres`) and the overall look need an in-editor visual check; the headless tests verify cell counts and tile sizes, not appearance.
+  - Tests: 147 passing (adds the blank-site 16px ground test).
 
 ## Next steps
 
