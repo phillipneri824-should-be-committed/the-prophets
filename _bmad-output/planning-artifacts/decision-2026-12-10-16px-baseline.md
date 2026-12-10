@@ -12,7 +12,9 @@ The v6 implementation returns to the prototype's 16px baseline. The 32px track i
 - **Art:** the prototype's 16px assets (Kenney Tiny Town / Tiny Dungeon cuts and the in-house sheets), look, and palette.
 - **Map:** the prototype's Near East map. Same 384 × 340 cell grid, now `tile_px: 16`.
 - **Feel:** the prototype's movement, jump, attack, and scripted-walk values in art pixels, unchanged.
-- **Shelved:** the 32px golden set, `assets/manifest.json` families, and the SpriteAI 32px generation plan. They stay in the repo for reference and may return later.
+- **Removed from the repo (2026-12-10, johnh's approval):** the 32px golden set (except three Jonah-track sprites still used by scenes), `assets/vendor/` (119 third-party 32px pack files), `assets/manifest.json` and its schema, and the Brown Rock terrain atlas. Copies are kept outside the repo.
+- **Temporarily kept, to be removed with steps 2b and 3:** `assets/golden/selected/cast32_v2_option2/{jonah,npc_harbor_friend,animal_sheep}.png` (used by `overworld.tscn`, `gath_hepher.tscn`, `blank_site.tscn`, `story_npc.tscn`), and `assets/visual_foundation/` (player, friendly, and demon sprites plus the 32px town ground used by `terrain_patch`).
+- **Stale references to clean up:** `README.md` (asset manifest link), `docs/asset-pipeline.md`, `docs/world-map.md` (32px atlas), and the tools `validate_golden_assets.py`, `build_terrain_atlas.py`, `curate_golden_from_library.py`, and `stage_*.py`, which read the removed inputs. The SpriteAI 32px generation plan is also parked.
 
 ## Viewport and camera
 
