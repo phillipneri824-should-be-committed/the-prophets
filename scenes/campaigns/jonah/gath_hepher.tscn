@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaigns/jonah/gath_hepher_hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
@@ -6,10 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/campaigns/jonah/story_npc.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_scene_runner.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/actors/call_marker.gd" id="6"]
-[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/jonah.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/npc_harbor_friend.png" id="8"]
 [ext_resource type="Script" path="res://scripts/actors/stuck_animal.gd" id="9"]
-[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/animal_sheep.png" id="10"]
+[ext_resource type="SpriteFrames" path="res://art/characters/innocents/sheep.tres" id="10"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sheep"]
 size = Vector2(14, 10)
@@ -103,15 +101,11 @@ shape = SubResource("RectangleShape2D_border_v")
 [node name="Player" parent="." instance=ExtResource("2")]
 position = Vector2(256, 272)
 
-[node name="Visual" parent="Player" index="0"]
-texture = ExtResource("7")
-
 [node name="Neighbor" parent="." instance=ExtResource("4")]
 position = Vector2(320, 256)
 dialogue_id = ""
 display_name = "Neighbour"
 once_flag = ""
-texture = ExtResource("8")
 
 [node name="CallMarker" type="CharacterBody2D" parent="."]
 position = Vector2(400, 240)
@@ -208,9 +202,11 @@ collision_mask = 0
 script = ExtResource("9")
 display_name = "Sheep"
 
-[node name="Visual" type="Sprite2D" parent="StuckSheep"]
-position = Vector2(0, -16)
-texture = ExtResource("10")
+[node name="Visual" type="AnimatedSprite2D" parent="StuckSheep"]
+sprite_frames = ExtResource("10")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StuckSheep"]
 position = Vector2(0, -5)

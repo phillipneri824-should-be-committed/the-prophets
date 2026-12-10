@@ -31,10 +31,7 @@
     "dirt_ne": "terrain/dirt_ne.png",
     "dirt_se": "terrain/dirt_se.png",
     "dirt_sw": "terrain/dirt_sw.png",
-    "dirt_nw": "terrain/dirt_nw.png",
-    "player": "actors/player.png",
-    "friendly": "actors/friendly.png",
-    "demon": "actors/demon.png"
+    "dirt_nw": "terrain/dirt_nw.png"
   },
   "palette_hex": [
     "#263238",

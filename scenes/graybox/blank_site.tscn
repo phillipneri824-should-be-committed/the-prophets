@@ -1,10 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/blank_site.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/scene_portal.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="4"]
-[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/jonah.png" id="5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(672, 16)
@@ -65,10 +64,5 @@ horizontal_alignment = 1
 [node name="Player" parent="." instance=ExtResource("3")]
 position = Vector2(320, 300)
 
-[node name="Visual" parent="Player" index="0"]
-texture = ExtResource("5")
-
 [node name="HUD" parent="." instance=ExtResource("4")]
 map_allowed = true
-
-[editable path="Player"]

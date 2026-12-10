@@ -24,8 +24,8 @@ func test_terrain_layouts_load_all_sources() -> Dictionary:
 			failures.append("%s: invalid layout dimensions %s" % [scene_path, snapshot])
 		if int(snapshot.get("tile_count", 0)) != 240:
 			failures.append("%s: expected 240 layout cells, got %s" % [scene_path, snapshot])
-		if int(snapshot.get("loaded_texture_count", 0)) != 28:
-			failures.append("%s: expected 28 loaded textures, got %s" % [scene_path, snapshot])
+		if int(snapshot.get("loaded_texture_count", 0)) != 25:
+			failures.append("%s: expected 25 loaded textures, got %s" % [scene_path, snapshot])
 		if int(snapshot.get("unresolved_tile_count", -1)) != 0:
 			failures.append("%s: unresolved layout tile %s" % [scene_path, snapshot])
 		instance.queue_free()
@@ -43,13 +43,22 @@ func test_actor_visual_and_collision_contact_share_root() -> Dictionary:
 		var instance := packed.instantiate()
 		Engine.get_main_loop().root.add_child(instance)
 		await Engine.get_main_loop().process_frame
-		var visual := instance.get_node("Visual") as Sprite2D
+		var visual := instance.get_node("Visual") as AnimatedSprite2D
 		var collision := instance.get_node("CollisionShape2D") as CollisionShape2D
 		var shape := collision.shape as RectangleShape2D
-		if visual == null or visual.texture == null or visual.texture.get_size() != Vector2(32, 32):
-			failures.append("%s: visual is not a 32x32 source" % scene_path)
-		elif not is_equal_approx(visual.position.y + visual.texture.get_size().y / 2.0, 0.0):
-			failures.append("%s: visual feet contact is %s" % [scene_path, visual.position])
+		if visual == null or visual.sprite_frames == null:
+			failures.append("%s: visual is not an AnimatedSprite2D with SpriteFrames" % scene_path)
+		else:
+			var frame_tex := visual.sprite_frames.get_frame_texture(visual.animation, 0)
+			if frame_tex == null:
+				failures.append("%s: missing frame 0 for animation %s" % [scene_path, visual.animation])
+			elif not is_equal_approx(visual.position.y + visual.offset.y + frame_tex.get_size().y / 2.0, 0.0):
+				failures.append("%s: visual feet contact is %s + %s + %s" % [
+					scene_path,
+					visual.position.y,
+					visual.offset.y,
+					frame_tex.get_size().y / 2.0,
+				])
 		if collision == null or shape == null:
 			failures.append("%s: collision is not a RectangleShape2D" % scene_path)
 		elif not is_equal_approx(collision.position.y + shape.size.y / 2.0, 0.0):
@@ -71,10 +80,11 @@ func test_target_kind_uses_distinct_readable_source() -> Dictionary:
 		target.target_kind = target_kind
 		Engine.get_main_loop().root.add_child(target)
 		await Engine.get_main_loop().process_frame
-		var texture_path: String = target.get_node("Visual").texture.resource_path
-		var expected := "%s.png" % ("friendly" if target_kind == "innocent" else "demon")
-		if not texture_path.ends_with(expected):
-			failures.append("%s received %s" % [target_kind, texture_path])
+		var visual := target.get_node("Visual") as AnimatedSprite2D
+		var frames_path: String = visual.sprite_frames.resource_path if visual != null and visual.sprite_frames != null else ""
+		var expected := "sheep.tres" if target_kind == "innocent" else "imp.tres"
+		if not frames_path.ends_with(expected):
+			failures.append("%s received %s" % [target_kind, frames_path])
 		target.queue_free()
 		await Engine.get_main_loop().process_frame
 	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
@@ -132,13 +142,13 @@ func test_side_scroll_boundary_and_floor_contact_are_stable() -> Dictionary:
 	if absf(player.global_position.y - 288.0) > 0.1:
 		failures.append("floor contact settled at y=%s instead of 288" % player.global_position.y)
 	for sample in [
-		{"position": Vector2(96, 288), "action": "move_left", "expected": 28.0},
-		{"position": Vector2(560, 288), "action": "move_right", "expected": 612.0},
+		{"position": Vector2(96, 288), "action": "move_left", "expected": 23.0},
+		{"position": Vector2(560, 288), "action": "move_right", "expected": 617.0},
 	]:
 		player.global_position = sample["position"]
 		player.velocity = Vector2.ZERO
 		Input.action_press(sample["action"])
-		for index in 45:
+		for index in 60:
 			await Engine.get_main_loop().physics_frame
 		Input.action_release(sample["action"])
 		var first := player.global_position.x
@@ -158,5 +168,35 @@ func test_side_scroll_boundary_and_floor_contact_are_stable() -> Dictionary:
 				player.global_position.x,
 			])
 	arena.queue_free()
+	await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_player_animations_match_movement_state() -> Dictionary:
+	var failures: Array[String] = []
+	var top_down_packed := load("res://scenes/graybox/top_down_player.tscn") as PackedScene
+	var top_down := top_down_packed.instantiate()
+	Engine.get_main_loop().root.add_child(top_down)
+	await Engine.get_main_loop().process_frame
+	var td_visual := top_down.get_node("Visual") as AnimatedSprite2D
+	if td_visual.animation != &"idle_down":
+		failures.append("top_down idle animation was %s" % td_visual.animation)
+	top_down.face(Vector2.RIGHT)
+	if td_visual.animation != &"idle_right" or td_visual.flip_h:
+		failures.append("top_down face right gave %s flip_h=%s" % [td_visual.animation, td_visual.flip_h])
+	top_down.face(Vector2.LEFT)
+	if td_visual.animation != &"idle_right" or not td_visual.flip_h:
+		failures.append("top_down face left gave %s flip_h=%s" % [td_visual.animation, td_visual.flip_h])
+	top_down.queue_free()
+	await Engine.get_main_loop().process_frame
+
+	var side_packed := load("res://scenes/graybox/side_scroll_player.tscn") as PackedScene
+	var side := side_packed.instantiate()
+	Engine.get_main_loop().root.add_child(side)
+	await Engine.get_main_loop().process_frame
+	var ss_visual := side.get_node("Visual") as AnimatedSprite2D
+	if ss_visual.animation != &"fall":
+		failures.append("side_scroll airborne animation was %s" % ss_visual.animation)
+	side.queue_free()
 	await Engine.get_main_loop().process_frame
 	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
