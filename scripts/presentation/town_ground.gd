@@ -27,6 +27,8 @@ const ROAD_LAST_COLUMN := 36
 
 ## Coastal look (Joppa): sand with tufts and a cobbled street instead of grass and dirt.
 @export var coastal := false
+## Whether the town gets its two-row street. Plain open ground (the blank site) turns it off.
+@export var street := true
 
 
 func _ready() -> void:
@@ -39,7 +41,7 @@ func paint() -> void:
 	for y in ROWS:
 		for x in COLUMNS:
 			var cell := Vector2i(x, y)
-			if y in ROAD_ROWS and x >= ROAD_FIRST_COLUMN and x <= ROAD_LAST_COLUMN:
+			if street and y in ROAD_ROWS and x >= ROAD_FIRST_COLUMN and x <= ROAD_LAST_COLUMN:
 				_paint_street(cell)
 			elif coastal:
 				var h := _hash(x, y) % 24
