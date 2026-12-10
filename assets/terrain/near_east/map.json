@@ -1,10 +1,10 @@
 {
- "version": 1,
+ "version": 2,
  "size": [
   384,
   340
  ],
- "tile_px": 32,
+ "tile_px": 16,
  "warp": {
   "x_knots_lon_tile": [
    [
@@ -43,7 +43,6 @@
    ]
   ]
  },
- "walk_speed_px_s": 112.0,
  "sites": {
   "gath_hepher": {
    "tile": [
@@ -370,9 +369,9 @@
   }
  ],
  "travel_seconds_at_walk_speed": {
-  "joppa_jerusalem_s": 10.0,
-  "joppa_nineveh_s": 90.7,
-  "joppa_memphis_s": 36.6,
-  "nineveh_babylon_s": 49.3
+  "joppa_jerusalem_s": 5.1,
+  "joppa_nineveh_s": 46.4,
+  "joppa_memphis_s": 18.8,
+  "nineveh_babylon_s": 25.1
  }
 }

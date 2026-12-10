@@ -10,7 +10,7 @@ const BOARDING_GATE := {
 }
 
 @onready var joppa_gate_label: Label = $JoppaGate/GateLabel
-@onready var joppa_gate_visual: ColorRect = $JoppaGate/GateVisual
+@onready var joppa_gate_visual: CanvasItem = $JoppaGate/GateVisual
 @onready var joppa_exit_trigger: Area2D = $JoppaGate/ExitTrigger
 @onready var story_runner: Node = $StorySceneRunner
 @onready var call_marker: Node = $CallMarker
@@ -125,8 +125,7 @@ func _refresh_departure_gate() -> void:
 	var flags: Dictionary = RunState.durable.get("story_flags", {})
 	var open := bool(flags.get("heard_call", false))
 	joppa_gate_label.text = "JOPPA →" if open else "GATE CLOSED"
-	joppa_gate_visual.color = (
-		Color(0.72, 0.5, 0.2, 1.0) if open else Color(0.35, 0.35, 0.4, 1.0)
-	)
+	# The gate sprite is dimmed while the departure is closed (the call is not heard yet).
+	joppa_gate_visual.modulate = Color.WHITE if open else Color(0.5, 0.5, 0.56, 1.0)
 	if call_marker != null and call_marker.has_method("refresh"):
 		call_marker.call("refresh")

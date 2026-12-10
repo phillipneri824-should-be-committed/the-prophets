@@ -1,9 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaigns/jonah/overworld_hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
-[ext_resource type="Texture2D" path="res://assets/golden/selected/cast32_v2_option2/jonah.png" id="4"]
 [ext_resource type="Script" path="res://scripts/map/near_east_map.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/map/gate_arrow_hud.gd" id="6"]
 
@@ -19,9 +18,7 @@ script = ExtResource("5")
 
 [node name="Player" parent="." instance=ExtResource("2")]
 position = Vector2(3312, 7418)
-
-[node name="Visual" parent="Player" index="0"]
-texture = ExtResource("4")
+camera_zoom = 1.0
 
 [node name="GateArrowHud" type="CanvasLayer" parent="."]
 script = ExtResource("6")
@@ -35,5 +32,3 @@ text = "← ACTIVE GATE"
 
 [node name="HUD" parent="." instance=ExtResource("3")]
 map_allowed = true
-
-[editable path="Player"]

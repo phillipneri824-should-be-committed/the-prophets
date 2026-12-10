@@ -3,7 +3,10 @@ extends CharacterBody2D
 const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_state.gd")
 
 @onready var attack_area: Area2D = $AttackArea
-@onready var visual: Sprite2D = $Visual
+@onready var visual: AnimatedSprite2D = $Visual
+
+## Camera zoom (decision 2026-12-10, camera rule): 1.5x in side-scroll chapters, as in towns.
+@export var camera_zoom := 1.5
 
 var facing := 1.0
 var _attack_timer := 0.0
@@ -14,8 +17,12 @@ var _hit_tween: Tween
 func _ready() -> void:
 	global_position = RunState.consume_spawn("arena")
 	attack_area.monitoring = false
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam != null:
+		cam.zoom = Vector2.ONE * camera_zoom
 	_sync_combat_from_run_state()
 	RunState.state_changed.connect(_sync_combat_from_run_state)
+	_update_animation()
 
 
 func _exit_tree() -> void:
@@ -26,6 +33,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if RunState.blocks_player_control():
 		velocity = Vector2.ZERO
+		_update_animation()
 		return
 	_apply_gravity(delta)
 	var direction := Input.get_axis("move_left", "move_right")
@@ -42,6 +50,7 @@ func _physics_process(delta: float) -> void:
 	_combat.advance(delta)
 	RunState.transient["protection_remaining"] = _combat.protection_remaining
 	move_and_slide()
+	_update_animation()
 
 
 func take_damage(amount: int) -> void:
@@ -96,3 +105,23 @@ func _play_hit_feedback() -> void:
 	_hit_tween = create_tween()
 	_hit_tween.tween_property(visual, "modulate", Color(1.0, 0.45, 0.45), 0.08)
 	_hit_tween.tween_property(visual, "modulate", Color.WHITE, 0.1)
+
+
+func _update_animation() -> void:
+	if visual == null or visual.sprite_frames == null:
+		return
+	var anim: String
+	if _attack_timer > 0.0:
+		anim = "attack"
+	elif RunState.blocks_player_control():
+		anim = "idle"
+	elif not is_on_floor():
+		anim = "jump" if velocity.y < 0.0 else "fall"
+	elif absf(velocity.x) > 1.0:
+		anim = "run"
+	else:
+		anim = "idle"
+	visual.flip_h = facing < 0.0
+	var looping := visual.sprite_frames.get_animation_loop(anim)
+	if visual.animation != StringName(anim) or (looping and not visual.is_playing()):
+		visual.play(anim)

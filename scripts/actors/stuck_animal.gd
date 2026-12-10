@@ -9,7 +9,7 @@ signal aid_requested(animal: Node)
 @export var display_name: String = "Sheep"
 @export var aid_flag: String = "aided_sheep"
 
-@onready var visual: Sprite2D = $Visual
+@onready var visual: AnimatedSprite2D = $Visual
 @onready var status_label: Label = $Status
 
 var _walk_tween: Tween
