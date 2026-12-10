@@ -1,7 +1,7 @@
 ---
 title: "UX & Visual Spec: Epic 3 — Jonah's Storm (Joppa boarding, shifting deck, three waves, overboard)"
 status: 'approved-for-story-creation'
-version: '1.1'
+version: '1.2'
 owner: 'UX (Sally)'
 approver: 'johnh'
 date: '2026-12-10'
@@ -102,7 +102,7 @@ Rules:
 
 - CP3 writes the durable story flag `ship.cp3_reached`. The rescue flag is durable, so no restore after CP3 replays it.
 - Every storm restore (failure recovery, or Continue into CP0 or CP3) starts the restore grace in §6.7.
-- CP0–CP2 are local snapshots, as GDD line 409 describes checkpoint snapshots in general. A quit before CP3 therefore resumes at CP0 (D13, confirm).
+- CP0–CP2 are local snapshots, as GDD line 409 describes checkpoint snapshots in general. A quit before CP3 therefore resumes at CP0 (D13, confirmed by johnh).
 
 ---
 
@@ -197,7 +197,7 @@ Any restore into the storm (Checkpoint recovery after 0 HP, or Continue into CP0
 - The grace is part of game time. Pause freezes it.
 - It replaces the 1.5 s post-hit protection during the restore. It does not stack. Use the longer of the two timers.
 - **Visual:** a steady gold outline on the hearts row for the grace, then a 0.2 s fade. No flashing (§5.4).
-- **Scope (D12, Sally's reading):** the grace applies on **every** storm restore, not only when a Demon is nearby. A proximity-conditional rule is invisible to the player and hard to test. johnh to confirm.
+- **Scope (D12, Sally's reading):** the grace applies on **every** storm restore, not only when a Demon is nearby. A proximity-conditional rule is invisible to the player and hard to test. **Confirmed by johnh.**
 
 ---
 
@@ -312,8 +312,8 @@ All eight recommendations were accepted except D3, which johnh changed to tiered
 | **D9** | Clearing wave 3 writes a real save, so Continue resumes at CP3. | **Approved: yes (johnh, v1.1).** Stored as durable flag `ship.cp3_reached`. | §4.1. Needs a Safe Resume Point on disk, not a local snapshot. |
 | **D10** | Grace period on restore: no damage if the player is dumped into harm's way. | **Approved in principle (johnh, v1.1).** 2.0 s no damage, plus no Demon warnings during grace (§6.7). The value is a proposal. | Makes restores fair without changing the 8-HP baseline. |
 | **D11** | Fish-entry stub in story 3-3. | **Approved: yes (johnh, v1.1).** A stub `great_fish` scene reusing the `blank_site` layout, with no puzzles. Epic 4 replaces it. | Lets the atomic save at step 6 run end to end before Epic 4. |
-| **D12** | Reading of "if dumped into harm's way": does the grace apply only near a Demon, or on every storm restore? | **Sally's reading: every storm restore (§6.7). johnh to confirm.** | Proximity-conditional grace is invisible to the player and hard to test. |
-| **D13** | CP1 and CP2 stay local snapshots, not disk saves. | **Sally's default. johnh to confirm.** | Only CP3 was specified. A quit before CP3 resumes at CP0. |
+| **D12** | Reading of "if dumped into harm's way": does the grace apply only near a Demon, or on every storm restore? | **Confirmed by johnh: every storm restore (§6.7).** | Proximity-conditional grace is invisible to the player and hard to test. |
+| **D13** | CP1 and CP2 stay local snapshots, not disk saves. | **Confirmed by johnh: CP1 and CP2 stay local.** | Only CP3 was specified. A quit before CP3 resumes at CP0. |
 
 Non-blocking items found in the Phase B review (see `shortlist.md`):
 
@@ -365,7 +365,7 @@ Non-blocking items found in the Phase B review (see `shortlist.md`):
 ## 14. Next steps
 
 1. Done: johnh answered D1–D8 (§11), and answered the architect's questions in v1.1 (D9, D11).
-2. johnh confirms D12 (grace scope) and D13 (CP1–CP2 local).
+2. Done: johnh confirmed D12 (grace scope) and D13 (CP1–CP2 local), recorded in v1.2.
 3. Sally updates `shortlist.md` with any Epic 3 asset tentative → verified changes after an in-engine pass.
 4. Create the Epic 3 dev stories (`3-1` to `3-4`) from this spec, in the architect's build order (3-1, 3-4, 3-2, 3-3).
 
@@ -375,3 +375,4 @@ Non-blocking items found in the Phase B review (see `shortlist.md`):
 
 - **v1.0 (2026-12-10):** approved by johnh. Decisions D1–D8.
 - **v1.1 (2026-12-10):** Adds D9–D13. D9 (CP3 disk save) and D11 (fish-entry stub) were answered by johnh. D12 and D13 are Sally's defaults, for johnh to confirm. Adds §4.1 save and restore rules and §6.7 restore grace. Corrects §13.1: no schema bump is needed. Adds §13.8 architect review items.
+- **v1.2 (2026-12-10):** johnh confirmed D12 (grace on every storm restore) and D13 (CP1 and CP2 stay local). No other changes.
