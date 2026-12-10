@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/unsafe_state_prompt.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/presentation/town_ground.gd" id="3"]
+[ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="4"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -19,16 +21,21 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.075, 0.085, 0.12, 1)
 
-[node name="Heading" type="Label" parent="."]
-layout_mode = 0
-offset_left = 160.0
-offset_top = 18.0
-offset_right = 480.0
-offset_bottom = 62.0
-text = "THE PROPHETS
-GRAYBOX SYSTEMS PROVING LOOP"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Backdrop" type="Node2D" parent="."]
+
+[node name="Ground" type="TileMapLayer" parent="Backdrop"]
+tile_set = ExtResource("4")
+script = ExtResource("3")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14902, 0.168627, 0.266667, 0.55)
 
 [node name="MainMenu" type="Control" parent="."]
 unique_name_in_owner = true
@@ -36,33 +43,68 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Heading" type="Label" parent="MainMenu"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 50.0
+offset_bottom = 92.0
+grow_horizontal = 2
+mouse_filter = 2
+text = "The Prophets"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tagline" type="Label" parent="MainMenu"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 96.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+text = "walk with the called"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuCard" type="Panel" parent="MainMenu"]
+layout_mode = 0
+offset_left = 216.0
+offset_top = 150.0
+offset_right = 424.0
+offset_bottom = 264.0
+mouse_filter = 2
 
 [node name="NewButton" type="Button" parent="MainMenu"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 220.0
-offset_top = 108.0
-offset_right = 420.0
-offset_bottom = 142.0
+offset_left = 236.0
+offset_top = 162.0
+offset_right = 404.0
+offset_bottom = 184.0
 text = "NEW GAME"
 
 [node name="ContinueButton" type="Button" parent="MainMenu"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 220.0
-offset_top = 152.0
-offset_right = 420.0
-offset_bottom = 186.0
+offset_left = 236.0
+offset_top = 192.0
+offset_right = 404.0
+offset_bottom = 214.0
 text = "CONTINUE"
 
 [node name="SaveLabel" type="Label" parent="MainMenu"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 120.0
-offset_top = 194.0
-offset_right = 520.0
-offset_bottom = 238.0
+offset_left = 226.0
+offset_top = 224.0
+offset_right = 414.0
+offset_bottom = 256.0
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="CampaignPanel" type="Control" parent="."]
@@ -72,31 +114,41 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="CampaignHeading" type="Label" parent="CampaignPanel"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 40.0
-offset_top = 64.0
+offset_top = 46.0
 offset_right = 600.0
-offset_bottom = 88.0
+offset_bottom = 68.0
 horizontal_alignment = 1
+
+[node name="CampaignCard" type="Panel" parent="CampaignPanel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 600.0
+offset_bottom = 318.0
+mouse_filter = 2
 
 [node name="CampaignList" type="ItemList" parent="CampaignPanel"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 54.0
-offset_top = 96.0
+offset_top = 90.0
 offset_right = 586.0
-offset_bottom = 224.0
+offset_bottom = 226.0
 allow_reselect = true
 
 [node name="CampaignActions" type="HBoxContainer" parent="CampaignPanel"]
 layout_mode = 0
 offset_left = 170.0
-offset_top = 238.0
+offset_top = 236.0
 offset_right = 470.0
-offset_bottom = 272.0
+offset_bottom = 258.0
 alignment = 1
 
 [node name="CampaignChooseButton" type="Button" parent="CampaignPanel/CampaignActions"]
@@ -114,10 +166,10 @@ text = "CANCEL"
 [node name="CampaignHelp" type="Label" parent="CampaignPanel"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 44.0
-offset_top = 282.0
-offset_right = 596.0
-offset_bottom = 320.0
+offset_left = 56.0
+offset_top = 272.0
+offset_right = 584.0
+offset_bottom = 310.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -128,23 +180,33 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="SlotHeading" type="Label" parent="SlotPanel"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 40.0
-offset_top = 64.0
+offset_top = 46.0
 offset_right = 600.0
-offset_bottom = 88.0
+offset_bottom = 68.0
 horizontal_alignment = 1
+
+[node name="SlotCard" type="Panel" parent="SlotPanel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 600.0
+offset_bottom = 318.0
+mouse_filter = 2
 
 [node name="SlotList" type="ItemList" parent="SlotPanel"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 54.0
-offset_top = 92.0
+offset_top = 90.0
 offset_right = 586.0
-offset_bottom = 222.0
+offset_bottom = 214.0
 allow_reselect = true
 
 [node name="NameRow" type="HBoxContainer" parent="SlotPanel"]
@@ -152,9 +214,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 110.0
-offset_top = 228.0
+offset_top = 222.0
 offset_right = 530.0
-offset_bottom = 262.0
+offset_bottom = 246.0
 alignment = 1
 
 [node name="NamePrompt" type="Label" parent="SlotPanel/NameRow"]
@@ -171,9 +233,9 @@ caret_blink = true
 [node name="Actions" type="HBoxContainer" parent="SlotPanel"]
 layout_mode = 0
 offset_left = 54.0
-offset_top = 270.0
+offset_top = 252.0
 offset_right = 586.0
-offset_bottom = 302.0
+offset_bottom = 274.0
 alignment = 1
 
 [node name="CreateButton" type="Button" parent="SlotPanel/Actions"]
@@ -212,20 +274,21 @@ text = "CANCEL"
 [node name="SlotHelp" type="Label" parent="SlotPanel"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 44.0
-offset_top = 308.0
-offset_right = 596.0
-offset_bottom = 330.0
+offset_left = 56.0
+offset_top = 282.0
+offset_right = 584.0
+offset_bottom = 310.0
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="ConfirmPanel" type="PanelContainer" parent="SlotPanel"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 170.0
-offset_top = 112.0
+offset_top = 118.0
 offset_right = 470.0
-offset_bottom = 254.0
+offset_bottom = 208.0
 
 [node name="ConfirmVBox" type="VBoxContainer" parent="SlotPanel/ConfirmPanel"]
 layout_mode = 2
@@ -259,9 +322,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 32.0
-offset_top = 326.0
+offset_top = 322.0
 offset_right = 608.0
-offset_bottom = 356.0
+offset_bottom = 344.0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -269,7 +332,7 @@ autowrap_mode = 2
 [node name="Controls" type="Label" parent="."]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 332.0
+offset_top = 344.0
 offset_right = 620.0
 offset_bottom = 356.0
 text = "WASD/ARROWS MOVE   E INTERACT   Z/F ATTACK   SPACE JUMP   ESC CANCEL/PAUSE   M MAP"

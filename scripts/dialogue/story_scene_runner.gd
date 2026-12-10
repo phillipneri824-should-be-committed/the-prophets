@@ -16,17 +16,20 @@ const DIRS := {
 	"right": Vector2.RIGHT,
 }
 const WALK_SPEED := 48.0
+## The bubble points this far above the speaker's origin (their feet).
+const HEAD_OFFSET := Vector2(0, -20)
+## Replies ignore presses this soon after the list appears, so a mashed key picks nothing.
+const CHOICE_GUARD_SEC := 0.25
 const JOPPA_GATE := {
 	"from_site": "gath_hepher",
 	"to_site": "joppa",
 	"label": "ACTIVE GATE • WEST EXIT → JOPPA",
 }
 
-@onready var panel: Panel = %DialoguePanel
-@onready var speaker_label: Label = %Speaker
-@onready var body_label: Label = %Body
-@onready var prompt_label: Label = %Prompt
-@onready var choice_list: ItemList = %ChoiceList
+## Speaker bubble over the speaker's head: their lines and Jonah's reply list (UX port, spec 3.1).
+var _bubble: SpeakerBubble = null
+## The node the bubble points at (the speaker, or Jonah for replies).
+var _line_speaker: Node = null
 @onready var heaven: Control = %HeavenRoot
 
 var _active := false
@@ -48,14 +51,16 @@ var _walker: Node = null
 var _town: Node = null
 var _choice_confirmed := false
 var _advance_requested := false
+var _choice_guard_left := 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = true
-	panel.visible = false
-	choice_list.visible = false
-	choice_list.focus_mode = Control.FOCUS_NONE
+	_bubble = SpeakerBubble.new()
+	add_child(_bubble)
+	if heaven.has_signal("line_closed"):
+		heaven.line_closed.connect(_signal_advance)
 	if heaven.has_method("abort"):
 		heaven.abort()
 
@@ -181,17 +186,14 @@ func _run_step(step: Dictionary, index: int) -> void:
 
 
 func _say(step: Dictionary) -> void:
-	panel.visible = true
-	choice_list.visible = false
-	prompt_label.visible = true
-	prompt_label.text = "Enter / Space / E — next"
-	speaker_label.text = _speaker_label(str(step.get("say", "")))
-	body_label.text = _say_text(step)
+	_line_speaker = _speaker_node(str(step.get("say", "")))
+	_bubble.show_line(_say_text(step))
+	_place_bubble()
 	_awaiting_advance = true
 	_advance_armed = true
 	await _wait_for_advance()
 	_awaiting_advance = false
-	panel.visible = false
+	_bubble.hide_bubble()
 
 
 func _say_text(step: Dictionary) -> String:
@@ -225,15 +227,13 @@ func _ask(step: Dictionary) -> void:
 	_choice_focus = 0
 	_awaiting_choice = true
 	_advance_armed = true
-	panel.visible = true
-	speaker_label.text = _speaker_label(str(step.get("ask", "jonah")))
-	body_label.text = ""
+	_choice_guard_left = CHOICE_GUARD_SEC
+	_line_speaker = _player()
 	_render_choice()
 	await _wait_for_choice()
 	_awaiting_choice = false
 	_ask_key = ""
-	panel.visible = false
-	choice_list.visible = false
+	_bubble.hide_bubble()
 
 
 func _face(step: Dictionary) -> void:
@@ -401,8 +401,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _awaiting_advance and _advance_armed and _is_advance_key(key_event):
 		_advance_armed = false
-		_signal_advance()
+		_press_advance()
 		get_viewport().set_input_as_handled()
+
+
+## One advance press on a line: finish the type-out if it is still typing, otherwise move on.
+## The God's balloon does the same itself (its advance() closes the line and emits line_closed).
+func _press_advance() -> void:
+	if _step_kind == "heaven":
+		heaven.call("advance")
+		return
+	if _bubble.finish_if_typing():
+		return
+	_signal_advance()
 
 
 func _handle_choice_input(key_event: InputEventKey) -> void:
@@ -412,7 +423,7 @@ func _handle_choice_input(key_event: InputEventKey) -> void:
 		KEY_DOWN, KEY_S:
 			_move_choice_focus(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
-			if _advance_armed:
+			if _advance_armed and _choice_guard_left <= 0.0:
 				_advance_armed = false
 				_confirm_choice()
 		_:
@@ -434,7 +445,7 @@ func _move_choice_focus(delta: int) -> void:
 	if _choice_options.is_empty():
 		return
 	_choice_focus = wrapi(_choice_focus + delta, 0, _choice_options.size())
-	_render_choice()
+	_bubble.select_reply(_choice_focus)
 
 
 func _confirm_choice() -> void:
@@ -467,16 +478,12 @@ func _wait_for_choice() -> void:
 
 
 func _render_choice() -> void:
-	choice_list.clear()
-	choice_list.visible = true
-	prompt_label.visible = true
-	prompt_label.text = "Up/Down focus • Enter confirms"
-	for index in range(_choice_options.size()):
-		var option: Dictionary = _choice_options[index]
-		var prefix := ">" if index == _choice_focus else " "
-		choice_list.add_item("%s %s" % [prefix, str(option.get("label", ""))])
-	if _choice_options.size() > 0:
-		choice_list.select(_choice_focus)
+	var labels: Array = []
+	for option in _choice_options:
+		labels.append(str((option as Dictionary).get("label", "")))
+	_bubble.show_replies(labels)
+	_bubble.select_reply(_choice_focus)
+	_place_bubble()
 
 
 func _actor(actor_name: String) -> Node:
@@ -500,14 +507,24 @@ func _player() -> Node:
 	return _town.get_node_or_null("Player") if _town != null else null
 
 
-func _speaker_label(who: String) -> String:
-	match who.to_lower():
-		"neighbour", "neighbor":
-			return "Neighbour"
-		"jonah", "player":
-			return "Jonah"
-		_:
-			return who.capitalize()
+## The node a speaker's bubble points at. Story names (neighbour, jonah) resolve like any actor.
+func _speaker_node(who: String) -> Node:
+	if who.strip_edges().is_empty():
+		return null
+	return _actor(who)
+
+
+func _place_bubble() -> void:
+	if _bubble == null or not _bubble.visible:
+		return
+	_bubble.place(_anchor_for(_line_speaker), get_viewport().get_visible_rect())
+
+
+func _anchor_for(speaker: Node) -> Vector2:
+	var speaker_2d := speaker as Node2D
+	if speaker_2d == null or not speaker_2d.is_inside_tree():
+		return get_viewport().get_visible_rect().get_center()
+	return speaker_2d.get_global_transform_with_canvas().origin + HEAD_OFFSET
 
 
 func _lock_player(locked: bool) -> void:
@@ -545,10 +562,18 @@ func _clear_emotes() -> void:
 
 
 func _reset_ui() -> void:
-	panel.visible = false
-	choice_list.visible = false
+	if _bubble != null:
+		_bubble.hide_bubble()
+	_line_speaker = null
+	_choice_guard_left = 0.0
 	if heaven != null and heaven.has_method("abort"):
 		heaven.abort()
+
+
+func _process(delta: float) -> void:
+	if _choice_guard_left > 0.0 and not get_tree().paused:
+		_choice_guard_left = maxf(0.0, _choice_guard_left - delta)
+	_place_bubble()
 
 
 # Compatibility helpers used by earlier tests.

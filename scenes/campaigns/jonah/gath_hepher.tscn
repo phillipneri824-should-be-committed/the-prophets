@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaigns/jonah/gath_hepher_hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/presentation/town_ground.gd" id="12"]
 [ext_resource type="Texture2D" path="res://art/props/tent.png" id="13"]
 [ext_resource type="Texture2D" path="res://art/props/gate.png" id="14"]
+[ext_resource type="Script" path="res://scripts/presentation/brambles.gd" id="15"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sheep"]
 size = Vector2(14, 10)
@@ -187,6 +188,10 @@ text = "GATH-HEPHER  •  THE CALL"
 map_allowed = true
 
 [node name="StorySceneRunner" parent="." instance=ExtResource("5")]
+
+[node name="Brambles" type="Node2D" parent="."]
+position = Vector2(168, 316)
+script = ExtResource("15")
 
 [node name="StuckSheep" type="CharacterBody2D" parent="."]
 position = Vector2(168, 316)

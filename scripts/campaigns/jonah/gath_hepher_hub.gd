@@ -68,7 +68,7 @@ func trigger_west_gate_departure() -> Dictionary:
 		cleared_now = true
 	var moved: bool = TransitionService.request(
 		"overworld",
-		GrayboxConfig.SAFE_SPAWNS["overworld"],
+		WorldMap.return_spawn("gath_hepher"),
 		true,
 	)
 	if not moved:
