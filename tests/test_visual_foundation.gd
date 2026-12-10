@@ -227,6 +227,27 @@ func test_gath_hepher_ground_is_painted_16px_tiles() -> Dictionary:
 	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
 
 
+func test_blank_site_ground_is_16px_open_grass_without_street() -> Dictionary:
+	var failures: Array[String] = []
+	var site := (load("res://scenes/graybox/blank_site.tscn") as PackedScene).instantiate()
+	Engine.get_main_loop().root.add_child(site)
+	await Engine.get_main_loop().process_frame
+	var ground := site.get_node_or_null("Ground") as TileMapLayer
+	if ground == null or ground.tile_set == null or ground.tile_set.tile_size != Vector2i(16, 16):
+		failures.append("blank site ground must be a 16 px TileMapLayer")
+	else:
+		if ground.collision_enabled:
+			failures.append("blank site ground must not collide")
+		if ground.get_used_cells().size() != 40 * 23:
+			failures.append("blank site ground painted %d cells, expected 920" % ground.get_used_cells().size())
+		# Cell (3, 15) is on the street row in the Gath-hepher town; open ground must stay grass there.
+		if ground.get_cell_source_id(Vector2i(3, 15)) != 0 or ground.get_cell_atlas_coords(Vector2i(3, 15)).y != 0:
+			failures.append("blank site must not paint the street at cell (3, 15)")
+	site.queue_free()
+	await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
 func test_joppa_place_is_16px_coastal_and_returns_to_its_spawn() -> Dictionary:
 	var failures: Array[String] = []
 	if SiteRegistry.scene_id("joppa") != "joppa":
