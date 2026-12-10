@@ -18,6 +18,7 @@ script = ExtResource("5")
 
 [node name="Player" parent="." instance=ExtResource("2")]
 position = Vector2(3312, 7418)
+camera_zoom = 1.0
 
 [node name="GateArrowHud" type="CanvasLayer" parent="."]
 script = ExtResource("6")

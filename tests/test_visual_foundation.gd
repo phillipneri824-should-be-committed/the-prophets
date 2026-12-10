@@ -172,6 +172,58 @@ func test_side_scroll_boundary_and_floor_contact_are_stable() -> Dictionary:
 	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
 
 
+func test_camera_zoom_rule_is_1x_overworld_and_1_5x_elsewhere() -> Dictionary:
+	var failures: Array[String] = []
+	for scene_path in [
+		"res://scenes/graybox/top_down_player.tscn",
+		"res://scenes/graybox/side_scroll_player.tscn",
+	]:
+		var packed := load(scene_path) as PackedScene
+		var instance := packed.instantiate()
+		Engine.get_main_loop().root.add_child(instance)
+		await Engine.get_main_loop().process_frame
+		var cam := instance.get_node("Camera2D") as Camera2D
+		if not cam.zoom.is_equal_approx(Vector2(1.5, 1.5)):
+			failures.append("%s camera zoom is %s, expected 1.5" % [scene_path, cam.zoom])
+		instance.queue_free()
+		await Engine.get_main_loop().process_frame
+	# The overworld instance overrides the default to 1.0x; checked on the exported value so the
+	# overworld hub's own _ready (which needs a live run) does not have to run here.
+	var overworld := (load("res://scenes/campaigns/jonah/overworld.tscn") as PackedScene).instantiate()
+	var overworld_player := overworld.get_node("Player")
+	if float(overworld_player.get("camera_zoom")) != 1.0:
+		failures.append("overworld camera_zoom is %s, expected 1.0" % str(overworld_player.get("camera_zoom")))
+	overworld.free()
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_gath_hepher_ground_is_painted_16px_tiles() -> Dictionary:
+	var failures: Array[String] = []
+	var hub := (load("res://scenes/campaigns/jonah/gath_hepher.tscn") as PackedScene).instantiate()
+	Engine.get_main_loop().root.add_child(hub)
+	await Engine.get_main_loop().process_frame
+	var ground := hub.get_node_or_null("Ground") as TileMapLayer
+	if ground == null:
+		failures.append("Gath-hepher has no TileMapLayer Ground")
+	else:
+		if ground.tile_set == null or ground.tile_set.tile_size != Vector2i(16, 16):
+			failures.append("Gath-hepher ground TileSet is not 16 px")
+		if ground.get_used_cells().size() != 40 * 23:
+			failures.append("Gath-hepher ground painted %d cells, expected 920" % ground.get_used_cells().size())
+		if ground.collision_enabled:
+			failures.append("Gath-hepher ground layer must not add collision")
+		# The dirt street runs x 48..592 at y 240..272, so cell (3, 15) is road and (2, 15) is grass.
+		if ground.get_cell_source_id(Vector2i(3, 15)) != 0 or ground.get_cell_atlas_coords(Vector2i(3, 15)) != Vector2i(0, 1):
+			failures.append("street west end must be the road's left cap at cell (3, 15)")
+		if ground.get_cell_atlas_coords(Vector2i(2, 15)) == Vector2i(0, 1):
+			failures.append("cell (2, 15) must be grass, not street")
+	if hub.has_node("Path"):
+		failures.append("the 32 px-era ColorRect Path must be gone; the street is painted into Ground")
+	hub.queue_free()
+	await Engine.get_main_loop().process_frame
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
 func test_player_animations_match_movement_state() -> Dictionary:
 	var failures: Array[String] = []
 	var top_down_packed := load("res://scenes/graybox/top_down_player.tscn") as PackedScene

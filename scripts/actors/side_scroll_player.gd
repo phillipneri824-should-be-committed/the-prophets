@@ -5,6 +5,9 @@ const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_stat
 @onready var attack_area: Area2D = $AttackArea
 @onready var visual: AnimatedSprite2D = $Visual
 
+## Camera zoom (decision 2026-12-10, camera rule): 1.5x in side-scroll chapters, as in towns.
+@export var camera_zoom := 1.5
+
 var facing := 1.0
 var _attack_timer := 0.0
 var _combat: RefCounted
@@ -14,6 +17,9 @@ var _hit_tween: Tween
 func _ready() -> void:
 	global_position = RunState.consume_spawn("arena")
 	attack_area.monitoring = false
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam != null:
+		cam.zoom = Vector2.ONE * camera_zoom
 	_sync_combat_from_run_state()
 	RunState.state_changed.connect(_sync_combat_from_run_state)
 	_update_animation()

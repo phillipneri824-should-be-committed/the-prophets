@@ -1,5 +1,9 @@
 extends CharacterBody2D
 
+## Camera zoom for this view (decision 2026-12-10, camera rule): 1.5x in towns and side-scroll
+## chapters; the overworld instance overrides it to 1.0x so the Near East reads as a larger map.
+@export var camera_zoom := 1.5
+
 @onready var attack_area: Area2D = $AttackArea
 @onready var interaction_area: Area2D = $InteractionArea
 @onready var visual: AnimatedSprite2D = $Visual
@@ -13,6 +17,9 @@ var _walk_tween: Tween
 func _ready() -> void:
 	global_position = RunState.consume_spawn(RunState.current_scene_id)
 	attack_area.monitoring = false
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam != null:
+		cam.zoom = Vector2.ONE * camera_zoom
 	_update_animation()
 
 

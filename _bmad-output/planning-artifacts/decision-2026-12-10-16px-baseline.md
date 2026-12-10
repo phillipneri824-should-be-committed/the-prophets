@@ -45,7 +45,11 @@ The v6 implementation returns to the prototype's 16px baseline. The 32px track i
 - **Known gap:** `tools/map/build_near_east_map.py` still generates the 32px Brown Rock map. Do not rerun it on this branch until it's ported to 16px, or it will overwrite the 16px map.
 - **Step 2, feel values: done.** `GrayboxConfig` now uses the prototype's playtested values: walk 110, side-scroll 110, jump −210, gravity 490, attack 0.2 s. Still 142 passing. The side-scroll wall-contact test allows one frame of travel (110 / 60 px), since contact resolves within a frame at the new speed.
 - **Step 2, sprites and animation: done.** Imported the prototype's 16px `SpriteFrames` (`player.tres`, `harbor_friend.tres`, `sheep.tres`, `imp.tres`) into `art/characters/`, switched all 5 actor scripts and scenes from static `Sprite2D` to `AnimatedSprite2D` with prototype animation state machines and colliders, removed the unused 32px actor PNGs (`assets/golden/` and `assets/visual_foundation/actors/`), and updated `test_visual_foundation.gd` (143 passing).
-- **Step 3, towns and camera: not started.** Gath-hepher and Joppa layouts need rebuilding around the 16px tiles. The `camera_zoom` rule (1.0× overworld, 1.5× elsewhere) still needs porting to v6's Camera2D setup.
+- **Step 3, towns and camera: partly done.**
+  - Done: the `camera_zoom` rule. `top_down_player.gd` and `side_scroll_player.gd` export `camera_zoom` (1.5 default) and apply it to their Camera2D in `_ready`. The overworld Player instance sets it to 1.0.
+  - Done: Gath-hepher ground. The 32 px ColorRect `Ground` and `Path` are replaced by a 16 px TileMapLayer painted from `art/tiles/terrain/terrain.tres` by `scripts/presentation/town_ground.gd` (grass with variants, a two-row dirt street at y 240..272 as in the prototype's hub). Collision is off.
+  - Open, needs a decision: (a) Joppa has no layout in v6; it is a map site that opens `blank_site`. (b) Gath-hepher's buildings, signs and gate are still graybox ColorRects. (c) `top_down_town.tscn` and `side_scroll_arena.tscn` still paint from the 32 px `terrain_patch` and `assets/visual_foundation/terrain/`, so that folder cannot be removed yet. (d) `blank_site.tscn` still has a ColorRect ground.
+  - Tests: 145 passing (adds the camera-zoom rule and the Gath-hepher ground checks).
 
 ## Next steps
 
