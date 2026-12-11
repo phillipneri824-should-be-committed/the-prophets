@@ -45,8 +45,8 @@ development_status:
   2-4-town-fallback-reward-boundary: done
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-boarding-and-storm-staging: backlog
+  epic-3: in-progress
+  3-1-boarding-and-storm-staging: review
   3-2-three-wave-encounter: backlog
   3-3-overboard-transition: backlog
   3-4-combat-cadence-bounded-variation: backlog

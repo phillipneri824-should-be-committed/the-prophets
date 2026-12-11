@@ -1,12 +1,13 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
-[ext_resource type="Script" path="res://scripts/map/blank_site.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/campaigns/jonah/joppa.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/scene_portal.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="4"]
 [ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/presentation/town_ground.gd" id="6"]
 [ext_resource type="Texture2D" path="res://art/props/tent.png" id="7"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/harbor_friend.tres" id="8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(672, 16)
@@ -20,6 +21,9 @@ size = Vector2(24, 96)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tent"]
 size = Vector2(48, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gangplank"]
+size = Vector2(64, 24)
+
 [node name="Joppa" type="Node2D"]
 script = ExtResource("1")
 
@@ -27,6 +31,53 @@ script = ExtResource("1")
 tile_set = ExtResource("5")
 script = ExtResource("6")
 coastal = true
+
+[node name="SouthDock" type="Node2D" parent="."]
+
+[node name="HarborWater" type="ColorRect" parent="SouthDock"]
+offset_left = 0.0
+offset_top = 312.0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.114, 0.231, 0.325, 1)
+
+[node name="PierPlanks" type="ColorRect" parent="SouthDock"]
+offset_left = 224.0
+offset_top = 296.0
+offset_right = 416.0
+offset_bottom = 340.0
+color = Color(0.878, 0.769, 0.635, 1)
+
+[node name="GangplankVisual" type="ColorRect" parent="SouthDock"]
+offset_left = 288.0
+offset_top = 332.0
+offset_right = 352.0
+offset_bottom = 356.0
+color = Color(0.604, 0.455, 0.31, 1)
+
+[node name="ShipSilhouette" type="Node2D" parent="SouthDock"]
+position = Vector2(448, 344)
+
+[node name="Hull" type="ColorRect" parent="SouthDock/ShipSilhouette"]
+offset_left = -96.0
+offset_top = -12.0
+offset_right = 96.0
+offset_bottom = 14.0
+color = Color(0.247, 0.149, 0.192, 1)
+
+[node name="Mast" type="ColorRect" parent="SouthDock/ShipSilhouette"]
+offset_left = -4.0
+offset_top = -68.0
+offset_right = 4.0
+offset_bottom = -12.0
+color = Color(0.392, 0.275, 0.204, 1)
+
+[node name="Sail" type="ColorRect" parent="SouthDock/ShipSilhouette"]
+offset_left = -36.0
+offset_top = -60.0
+offset_right = 36.0
+offset_bottom = -20.0
+color = Color(0.922, 0.878, 0.788, 1)
 
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 1
@@ -78,6 +129,87 @@ region_rect = Rect2(48, 0, 48, 32)
 position = Vector2(0, -16)
 shape = SubResource("RectangleShape2D_tent")
 
+[node name="Crew" type="Node2D" parent="."]
+
+[node name="Captain" type="Node2D" parent="Crew" groups=["protected_sailors"]]
+position = Vector2(368, 316)
+
+[node name="InkOutline" type="ColorRect" parent="Crew/Captain"]
+offset_left = -7.0
+offset_top = -17.0
+offset_right = 7.0
+offset_bottom = 1.0
+color = Color(0.247, 0.149, 0.192, 1)
+
+[node name="Visual" type="AnimatedSprite2D" parent="Crew/Captain"]
+sprite_frames = ExtResource("8")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Hat" type="ColorRect" parent="Crew/Captain"]
+offset_left = -6.0
+offset_top = -18.0
+offset_right = 6.0
+offset_bottom = -14.0
+color = Color(0.247, 0.149, 0.192, 1)
+
+[node name="Sailor1" type="Node2D" parent="Crew" groups=["protected_sailors"]]
+position = Vector2(248, 316)
+
+[node name="InkOutline" type="ColorRect" parent="Crew/Sailor1"]
+offset_left = -7.0
+offset_top = -17.0
+offset_right = 7.0
+offset_bottom = 1.0
+color = Color(0.247, 0.149, 0.192, 1)
+
+[node name="Visual" type="AnimatedSprite2D" parent="Crew/Sailor1"]
+sprite_frames = ExtResource("8")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Sailor2" type="Node2D" parent="Crew" groups=["protected_sailors"]]
+position = Vector2(276, 320)
+
+[node name="InkOutline" type="ColorRect" parent="Crew/Sailor2"]
+offset_left = -7.0
+offset_top = -17.0
+offset_right = 7.0
+offset_bottom = 1.0
+color = Color(0.247, 0.149, 0.192, 1)
+
+[node name="Visual" type="AnimatedSprite2D" parent="Crew/Sailor2"]
+sprite_frames = ExtResource("8")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Sailor3" type="Node2D" parent="Crew" groups=["protected_sailors"]]
+position = Vector2(396, 318)
+
+[node name="InkOutline" type="ColorRect" parent="Crew/Sailor3"]
+offset_left = -7.0
+offset_top = -17.0
+offset_right = 7.0
+offset_bottom = 1.0
+color = Color(0.247, 0.149, 0.192, 1)
+
+[node name="Visual" type="AnimatedSprite2D" parent="Crew/Sailor3"]
+sprite_frames = ExtResource("8")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="GangplankTrigger" type="Area2D" parent="."]
+position = Vector2(320, 344)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="GangplankTrigger"]
+shape = SubResource("RectangleShape2D_gangplank")
+
 [node name="ExitPortal" type="Area2D" parent="."]
 position = Vector2(12, 300)
 collision_layer = 0
@@ -97,7 +229,36 @@ text = "JOPPA"
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(320, 300)
+position = Vector2(320, 268)
+
+[node name="BoardingDialogueLayer" type="CanvasLayer" parent="."]
+layer = 1
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="BoardingDialogueLayer"]
+offset_left = 88.0
+offset_top = 232.0
+offset_right = 552.0
+offset_bottom = 336.0
+
+[node name="VBox" type="VBoxContainer" parent="BoardingDialogueLayer/Panel"]
+layout_mode = 2
+
+[node name="Speaker" type="Label" parent="BoardingDialogueLayer/Panel/VBox"]
+layout_mode = 2
+text = "Captain"
+
+[node name="Text" type="Label" parent="BoardingDialogueLayer/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="Prompt" type="Label" parent="BoardingDialogueLayer/Panel/VBox"]
+layout_mode = 2
+text = "[E / Space] Board ship"
+horizontal_alignment = 2
 
 [node name="HUD" parent="." instance=ExtResource("4")]
 map_allowed = true
+
+[connection signal="body_entered" from="GangplankTrigger" to="." method="_on_gangplank_body_entered"]

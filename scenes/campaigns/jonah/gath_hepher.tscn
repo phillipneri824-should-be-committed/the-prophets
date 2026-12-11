@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaigns/jonah/gath_hepher_hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
@@ -10,21 +10,36 @@
 [ext_resource type="SpriteFrames" path="res://art/characters/innocents/sheep.tres" id="10"]
 [ext_resource type="TileSet" path="res://art/tiles/terrain/terrain.tres" id="11"]
 [ext_resource type="Script" path="res://scripts/presentation/town_ground.gd" id="12"]
-[ext_resource type="Texture2D" path="res://art/props/tent.png" id="13"]
 [ext_resource type="Texture2D" path="res://art/props/gate.png" id="14"]
 [ext_resource type="Script" path="res://scripts/presentation/brambles.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/campaigns/jonah/village_sheep.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/campaigns/jonah/village_villager.gd" id="17"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/harbor_friend.tres" id="18"]
+[ext_resource type="Texture2D" path="res://art/props/galilean_house_a.png" id="19"]
+[ext_resource type="Texture2D" path="res://art/props/galilean_house_b.png" id="20"]
+[ext_resource type="Texture2D" path="res://art/props/galilean_house_jonah.png" id="21"]
+[ext_resource type="Texture2D" path="res://art/props/galilean_shop_a.png" id="22"]
+[ext_resource type="Texture2D" path="res://art/props/galilean_shop_b.png" id="23"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_olive.tres" id="24"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_terracotta.tres" id="25"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_ochre.tres" id="26"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_woman_rose.tres" id="27"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_woman_teal.tres" id="28"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sheep"]
 size = Vector2(14, 10)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_tent"]
-size = Vector2(48, 32)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
+size = Vector2(40, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_villager"]
+size = Vector2(10, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
-size = Vector2(640, 16)
+size = Vector2(960, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_border_v"]
-size = Vector2(16, 360)
+size = Vector2(16, 544)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
 size = Vector2(32, 64)
@@ -33,62 +48,202 @@ size = Vector2(32, 64)
 size = Vector2(48, 48)
 
 [node name="GathHepher" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1")
 
 [node name="Ground" type="TileMapLayer" parent="."]
+z_index = -10
 tile_set = ExtResource("11")
 script = ExtResource("12")
+columns = 60
+rows = 34
+road_last_column = 56
+side_paths = Array[Rect2i]([Rect2i(14, 7, 2, 8), Rect2i(10, 6, 12, 4), Rect2i(42, 7, 2, 18), Rect2i(26, 17, 2, 11), Rect2i(6, 9, 4, 1), Rect2i(8, 13, 1, 2), Rect2i(32, 8, 1, 7), Rect2i(40, 12, 2, 1), Rect2i(44, 8, 5, 1), Rect2i(52, 13, 1, 2), Rect2i(21, 22, 5, 1), Rect2i(28, 25, 2, 1), Rect2i(36, 21, 6, 1), Rect2i(44, 22, 4, 1)])
 
-[node name="BuildingNorth" type="StaticBody2D" parent="."]
-position = Vector2(176, 112)
+[node name="Shop01" type="StaticBody2D" parent="." groups=["village_shop"]]
+position = Vector2(184, 108)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Visual" type="Sprite2D" parent="BuildingNorth"]
-position = Vector2(0, -16)
-texture = ExtResource("13")
-region_enabled = true
-region_rect = Rect2(0, 0, 48, 32)
+[node name="Visual" type="Sprite2D" parent="Shop01"]
+texture = ExtResource("22")
+offset = Vector2(0, -20)
 
-[node name="Collision" type="CollisionShape2D" parent="BuildingNorth"]
-position = Vector2(0, -16)
-shape = SubResource("RectangleShape2D_tent")
+[node name="Collision" type="CollisionShape2D" parent="Shop01"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
 
-[node name="BuildingEast" type="StaticBody2D" parent="."]
-position = Vector2(464, 120)
+[node name="House01" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(96, 148)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Visual" type="Sprite2D" parent="BuildingEast"]
-position = Vector2(0, -16)
-texture = ExtResource("13")
-region_enabled = true
-region_rect = Rect2(48, 0, 48, 32)
+[node name="Visual" type="Sprite2D" parent="House01"]
+texture = ExtResource("19")
+offset = Vector2(0, -20)
 
-[node name="Collision" type="CollisionShape2D" parent="BuildingEast"]
-position = Vector2(0, -16)
-shape = SubResource("RectangleShape2D_tent")
+[node name="Collision" type="CollisionShape2D" parent="House01"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House02" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(312, 116)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House02"]
+texture = ExtResource("20")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House02"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House03" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(128, 218)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House03"]
+texture = ExtResource("19")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House03"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House04" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(520, 124)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House04"]
+texture = ExtResource("20")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House04"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="Shop02" type="StaticBody2D" parent="." groups=["village_shop"]]
+position = Vector2(640, 188)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="Shop02"]
+texture = ExtResource("23")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="Shop02"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House05" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(776, 120)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House05"]
+texture = ExtResource("19")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House05"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House06" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(840, 208)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House06"]
+texture = ExtResource("20")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House06"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House07" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(340, 356)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House07"]
+texture = ExtResource("19")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House07"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="JonahsHouse" type="StaticBody2D" parent="." groups=["village_house", "jonahs_house"]]
+position = Vector2(468, 396)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="JonahsHouse"]
+texture = ExtResource("21")
+offset = Vector2(0, -20)
+
+[node name="Nameplate" type="Label" parent="JonahsHouse"]
+offset_left = -56.0
+offset_top = -58.0
+offset_right = 56.0
+offset_bottom = -34.0
+text = "Jonah's house"
+horizontal_alignment = 1
+
+[node name="Collision" type="CollisionShape2D" parent="JonahsHouse"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House08" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(584, 344)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House08"]
+texture = ExtResource("20")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House08"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House09" type="StaticBody2D" parent="." groups=["village_house"]]
+position = Vector2(760, 348)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="House09"]
+texture = ExtResource("19")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="House09"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_house")
 
 [node name="NorthBorder" type="StaticBody2D" parent="."]
-position = Vector2(320, 8)
+position = Vector2(480, 8)
 
 [node name="Collision" type="CollisionShape2D" parent="NorthBorder"]
 shape = SubResource("RectangleShape2D_border_h")
 
 [node name="SouthBorder" type="StaticBody2D" parent="."]
-position = Vector2(320, 352)
+position = Vector2(480, 536)
 
 [node name="Collision" type="CollisionShape2D" parent="SouthBorder"]
 shape = SubResource("RectangleShape2D_border_h")
 
 [node name="WestBorder" type="StaticBody2D" parent="."]
-position = Vector2(8, 180)
+position = Vector2(8, 272)
 
 [node name="Collision" type="CollisionShape2D" parent="WestBorder"]
 shape = SubResource("RectangleShape2D_border_v")
 
 [node name="EastBorder" type="StaticBody2D" parent="."]
-position = Vector2(632, 180)
+position = Vector2(952, 272)
 
 [node name="Collision" type="CollisionShape2D" parent="EastBorder"]
 shape = SubResource("RectangleShape2D_border_v")
@@ -101,6 +256,471 @@ position = Vector2(320, 256)
 dialogue_id = ""
 display_name = "Neighbour"
 once_flag = ""
+
+[node name="VillagerMarket" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(216, 152)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House02")
+waypoints = Array[Vector2]([Vector2(184, 120), Vector2(328, 152)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillagerMarket"]
+sprite_frames = ExtResource("27")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="VillagerMarket"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="VillagerMarket"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerMarket"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="VillagerEastShop" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(696, 216)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House06")
+waypoints = Array[Vector2]([Vector2(648, 200), Vector2(584, 248)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillagerEastShop"]
+sprite_frames = ExtResource("25")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="VillagerEastShop"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="VillagerEastShop"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerEastShop"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="VillagerSouthLane" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(424, 376)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House07")
+waypoints = Array[Vector2]([Vector2(424, 280), Vector2(648, 200), Vector2(456, 248)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillagerSouthLane"]
+sprite_frames = ExtResource("26")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="VillagerSouthLane"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="VillagerSouthLane"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerSouthLane"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="VillagerEastCottage" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(712, 360)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House09")
+waypoints = Array[Vector2]([Vector2(680, 296), Vector2(648, 200), Vector2(744, 360)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillagerEastCottage"]
+sprite_frames = ExtResource("28")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="VillagerEastCottage"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="VillagerEastCottage"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerEastCottage"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Villager05" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(136, 152)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House01")
+waypoints = Array[Vector2]([Vector2(184, 120), Vector2(232, 136), Vector2(328, 152)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="Villager05"]
+sprite_frames = ExtResource("24")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="Villager05"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager05"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager05"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Villager06" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(136, 232)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House03")
+waypoints = Array[Vector2]([Vector2(232, 168), Vector2(184, 120), Vector2(264, 136)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="Villager06"]
+sprite_frames = ExtResource("25")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="Villager06"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager06"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager06"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Villager07" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(520, 200)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House04")
+waypoints = Array[Vector2]([Vector2(616, 248), Vector2(648, 200), Vector2(712, 248)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="Villager07"]
+sprite_frames = ExtResource("27")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="Villager07"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager07"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager07"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Villager08" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(744, 136)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House05")
+waypoints = Array[Vector2]([Vector2(840, 248), Vector2(648, 200), Vector2(680, 168)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="Villager08"]
+sprite_frames = ExtResource("28")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="Villager08"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager08"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager08"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Villager09" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(648, 344)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House08")
+waypoints = Array[Vector2]([Vector2(616, 344), Vector2(648, 200), Vector2(680, 264)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="Villager09"]
+sprite_frames = ExtResource("25")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="Villager09"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager09"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager09"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Villager10" type="CharacterBody2D" parent="." groups=["village_villager"]]
+position = Vector2(376, 360)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("17")
+home = NodePath("../House07")
+waypoints = Array[Vector2]([Vector2(408, 360), Vector2(648, 200), Vector2(424, 296)])
+
+[node name="Visual" type="AnimatedSprite2D" parent="Villager10"]
+sprite_frames = ExtResource("26")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -8)
+
+[node name="Collision" type="CollisionShape2D" parent="Villager10"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager10"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager10"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="VillageSheep01" type="CharacterBody2D" parent="." groups=["village_sheep"]]
+position = Vector2(730, 440)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("16")
+pasture = Rect2(680, 415, 230, 95)
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillageSheep01"]
+sprite_frames = ExtResource("10")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageSheep01"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_sheep")
+
+[node name="VillageSheep02" type="CharacterBody2D" parent="." groups=["village_sheep"]]
+position = Vector2(815, 470)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("16")
+pasture = Rect2(680, 415, 230, 95)
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillageSheep02"]
+sprite_frames = ExtResource("10")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageSheep02"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_sheep")
+
+[node name="VillageSheep03" type="CharacterBody2D" parent="." groups=["village_sheep"]]
+position = Vector2(880, 435)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("16")
+pasture = Rect2(680, 415, 230, 95)
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillageSheep03"]
+sprite_frames = ExtResource("10")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageSheep03"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_sheep")
+
+[node name="VillageSheep04" type="CharacterBody2D" parent="." groups=["village_sheep"]]
+position = Vector2(88, 435)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("16")
+pasture = Rect2(44, 410, 170, 96)
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillageSheep04"]
+sprite_frames = ExtResource("10")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageSheep04"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_sheep")
+
+[node name="VillageSheep05" type="CharacterBody2D" parent="." groups=["village_sheep"]]
+position = Vector2(164, 476)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("16")
+pasture = Rect2(44, 410, 170, 96)
+
+[node name="Visual" type="AnimatedSprite2D" parent="VillageSheep05"]
+sprite_frames = ExtResource("10")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageSheep05"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_sheep")
 
 [node name="CallMarker" type="CharacterBody2D" parent="."]
 position = Vector2(400, 240)

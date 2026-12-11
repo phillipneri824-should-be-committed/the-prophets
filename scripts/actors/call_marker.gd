@@ -22,6 +22,11 @@ func interact() -> void:
 	pass
 
 
+## A landmark never acts, so it never takes E away from a villager in reach.
+func can_interact() -> bool:
+	return false
+
+
 func refresh() -> void:
 	var flags: Dictionary = RunState.durable.get("story_flags", {})
 	var done := bool(flags.get("heard_call", false))

@@ -319,6 +319,15 @@ static func _registered_checkpoint(
 	checkpoint_scene: String,
 	checkpoint_position: Vector2,
 ) -> Dictionary:
+	if GrayboxConfig.SAFE_CHECKPOINTS.has(checkpoint_id):
+		var approved_position: Vector2 = GrayboxConfig.SAFE_CHECKPOINTS[checkpoint_id] as Vector2
+		if (
+			checkpoint_id.begins_with("%s-" % checkpoint_scene)
+			and checkpoint_position.is_equal_approx(approved_position)
+			and GrayboxConfig.is_safe_save_position(checkpoint_scene, checkpoint_position)
+		):
+			return {"ok": true, "error": ""}
+		return _failure("Save checkpoint does not match its registered safe point.")
 	if not LEGACY_REHOME_ANCHORS.has(checkpoint_id):
 		# Arrival checkpoints (story 2.3): "<scene>-arrival" at the scene's approved spawn, e.g. the
 		# overworld (any site's return spawn) or the blank place.

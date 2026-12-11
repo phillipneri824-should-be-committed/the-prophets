@@ -6,20 +6,21 @@ extends Control
 ## active gate ringed. It lives inside the HUD's map panel (graybox_hud.gd) so the existing M / Esc
 ## behaviour and MapSafety still decide when it opens. It only shows: no fast travel.
 
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+
 const BACKDROP := Color(0.06, 0.07, 0.12, 0.92)
-const FRAME := Color(0.25, 0.15, 0.19, 1)
-const OUTLINE := Color(0.25, 0.15, 0.19, 1)
+const FRAME := UiTheme.INK
+const OUTLINE := UiTheme.INK
 const CREAM := Color(1.0, 0.96, 0.84, 1)
 const GOLD := Color(1.0, 0.91, 0.38, 1)
 const HERE := Color(0.91, 0.27, 0.22, 1)
-const HINT_GREY := Color(0.62, 0.64, 0.7, 1)
 const WATER_TEXT := Color(0.86, 0.95, 1.0, 1)
 const SITE_FONT := 8
 const REGION_FONT := 8
 ## Region labels at least this big on the map (map.json "size") also show here.
 const REGION_MIN_SIZE := 10
 ## Strip kept free at the bottom for the legend line.
-const LEGEND_HEIGHT := 26.0
+const LEGEND_HEIGHT := 22.0
 
 var _picture: TextureRect = null
 var _sites: Control = null
@@ -78,6 +79,7 @@ func _build() -> void:
 	_picture.name = "Picture"
 	_picture.texture = ImageTexture.create_from_image(WorldMap.overview_image())
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_SCALE
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_picture)
@@ -110,10 +112,7 @@ func _build() -> void:
 	_legend = Label.new()
 	_legend.name = "Legend"
 	_legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_legend.add_theme_font_size_override("font_size", 8)
-	_legend.add_theme_color_override("font_color", HINT_GREY)
-	_legend.add_theme_color_override("font_outline_color", OUTLINE)
-	_legend.add_theme_constant_override("outline_size", 3)
+	UiTheme.style_text(_legend, UiTheme.SIZE_WORLD, UiTheme.INK)
 	_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_legend.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_legend)
@@ -123,17 +122,21 @@ func _layout() -> void:
 	if _picture == null:
 		return
 	var tex_size := Vector2(WorldMap.overview_image().get_size())
-	var area := Vector2(size.x, maxf(size.y - LEGEND_HEIGHT, 1.0))
+	const FRAME_PAD := 2.0
+	var area := Vector2(maxf(size.x - FRAME_PAD * 2.0, 1.0), maxf(size.y - LEGEND_HEIGHT - FRAME_PAD * 2.0, 1.0))
 	_scale = minf(area.x / tex_size.x, area.y / tex_size.y)
 	var picture_size := tex_size * _scale
-	_origin = Vector2(floorf((area.x - picture_size.x) * 0.5), floorf((area.y - picture_size.y) * 0.5))
+	_origin = Vector2(
+		floorf(FRAME_PAD + (area.x - picture_size.x) * 0.5),
+		floorf(FRAME_PAD + (area.y - picture_size.y) * 0.5),
+	)
 	_picture.position = _origin
 	_picture.size = picture_size
 	var frame := get_node_or_null("Frame") as ColorRect
 	if frame != null:
-		frame.position = _origin - Vector2(2, 2)
-		frame.size = picture_size + Vector2(4, 4)
-	_legend.position = Vector2(0, area.y)
+		frame.position = _origin - Vector2(FRAME_PAD, FRAME_PAD)
+		frame.size = picture_size + Vector2(FRAME_PAD * 2.0, FRAME_PAD * 2.0)
+	_legend.position = Vector2(0, size.y - LEGEND_HEIGHT)
 	_legend.size = Vector2(size.x, LEGEND_HEIGHT)
 	_rebuild()
 

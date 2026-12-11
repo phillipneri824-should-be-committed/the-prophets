@@ -15,11 +15,19 @@ var _hit_tween: Tween
 
 
 func _ready() -> void:
-	global_position = RunState.consume_spawn("arena")
+	var scene_id := RunState.current_scene_id
+	if scene_id.is_empty():
+		scene_id = "arena"
+	global_position = RunState.consume_spawn(scene_id)
 	attack_area.monitoring = false
 	var cam := get_node_or_null("Camera2D") as Camera2D
 	if cam != null:
 		cam.zoom = Vector2.ONE * camera_zoom
+		var bounds := GrayboxConfig.world_bounds(scene_id)
+		cam.limit_left = int(bounds.position.x)
+		cam.limit_top = int(bounds.position.y)
+		cam.limit_right = int(bounds.end.x)
+		cam.limit_bottom = int(bounds.end.y)
 	_sync_combat_from_run_state()
 	RunState.state_changed.connect(_sync_combat_from_run_state)
 	_update_animation()
@@ -30,8 +38,15 @@ func _exit_tree() -> void:
 		RunState.state_changed.disconnect(_sync_combat_from_run_state)
 
 
+func _is_control_blocked() -> bool:
+	return (
+		RunState.blocks_player_control()
+		or bool(RunState.transient.get("dialogue_active", false))
+	)
+
+
 func _physics_process(delta: float) -> void:
-	if RunState.blocks_player_control():
+	if _is_control_blocked():
 		velocity = Vector2.ZERO
 		_update_animation()
 		return
@@ -113,7 +128,7 @@ func _update_animation() -> void:
 	var anim: String
 	if _attack_timer > 0.0:
 		anim = "attack"
-	elif RunState.blocks_player_control():
+	elif _is_control_blocked():
 		anim = "idle"
 	elif not is_on_floor():
 		anim = "jump" if velocity.y < 0.0 else "fall"

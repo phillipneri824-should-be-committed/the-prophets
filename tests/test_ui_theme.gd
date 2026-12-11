@@ -93,3 +93,53 @@ func test_title_screen_wears_the_storybook_skin() -> Dictionary:
 	title.queue_free()
 	await Engine.get_main_loop().process_frame
 	return {"ok": failures.is_empty(), "message": "; ".join(failures)}
+
+
+func test_whole_map_panel_wears_the_storybook_skin() -> Dictionary:
+	RunState.clear_unsafe_states()
+	RunState.reset_new_run(1, "Map Skin", "jonah")
+	var scene := load(GrayboxConfig.OVERWORLD_SCENE) as PackedScene
+	var overworld := scene.instantiate()
+	Engine.get_main_loop().root.add_child(overworld)
+	await Engine.get_main_loop().process_frame
+	RunState.current_scene_id = "overworld"
+
+	var failures: Array[String] = []
+	var hud: Node = overworld.get_node("HUD")
+	var map_panel := hud.get_node("MapPanel") as Panel
+	var panel_box := map_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if (
+		panel_box == null
+		or not panel_box.bg_color.is_equal_approx(UiTheme.PAPER)
+		or not panel_box.border_color.is_equal_approx(UiTheme.INK)
+		or panel_box.corner_radius_top_left != UiTheme.RADIUS
+		or panel_box.border_width_bottom != 2
+	):
+		failures.append("MapPanel does not wear the storybook paper-card StyleBox")
+
+	var opened: Dictionary = hud.call("_set_map", true)
+	await Engine.get_main_loop().process_frame
+	if not bool(opened.get("allowed", false)):
+		failures.append("MapPanel failed to open on the overworld")
+	var dimmer := hud.get_node("PauseDimmer") as ColorRect
+	if dimmer == null or not dimmer.visible:
+		failures.append("PauseDimmer is not visible while the whole map is open")
+	var whole_map := map_panel.get_node("WholeMap") as WholeMapView
+	if whole_map == null or not whole_map.visible:
+		failures.append("WholeMap is not visible inside MapPanel")
+	else:
+		var legend := whole_map.get_node("Legend") as Label
+		if legend == null or not legend.get_theme_color("font_color").is_equal_approx(UiTheme.INK):
+			failures.append("WholeMap legend is not ink on paper")
+		if whole_map.placement_misses() != 0:
+			failures.append("WholeMap had %d label placement misses" % whole_map.placement_misses())
+
+	hud.call("_set_map", false)
+	if dimmer != null and dimmer.visible:
+		failures.append("PauseDimmer stayed visible after closing the whole map")
+
+	Engine.get_main_loop().paused = false
+	overworld.queue_free()
+	await Engine.get_main_loop().process_frame
+	RunState.reset_new_run()
+	return {"ok": failures.is_empty(), "message": "; ".join(failures)}

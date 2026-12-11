@@ -40,20 +40,18 @@ The grid is **384 × 340 tiles** of 16 px, so 6144 × 5440 px (`GrayboxConfig.OV
 
 The axes are warped separately, so Mesopotamia comes out tall and narrow. The relative positions stay right, which is all the story asks for. The warp knots are stored in `map.json` under `warp`.
 
-The tile size changed from the prototype's 16 px to 32 px to match the rest of the repo (`WorldMap.TILE = 32`, the player's 24 × 12 body). The grid itself is the same as the prototype's, so the walking times below are longer than the prototype's in pixels, not in tiles.
-
 ## Walking times (R4)
 
 Times are at normal walking speed (112 px/s, `GrayboxConfig.TOP_DOWN_SPEED`), as measured by the generator and stored in `map.json` under `travel_seconds_at_walk_speed`.
 
 | Route | Time | Smoke target |
 |-------|------|--------------|
-| Joppa → Jerusalem | **10.0 s** | ≤ 30 s |
-| Joppa → Nineveh | **90.7 s** | ≤ 180 s |
-| Joppa → Memphis | 36.6 s | none |
-| Nineveh → Babylon | 49.3 s | none |
+| Joppa → Jerusalem | **5.1 s** | ≤ 30 s |
+| Joppa → Nineveh | **46.4 s** | ≤ 180 s |
+| Joppa → Memphis | 18.8 s | none |
+| Nineveh → Babylon | 25.1 s | none |
 
-These are shortest open-ground times. Following the roads takes longer. The route to Nineveh has to bend north round the open desert, past Damascus. The 32 px build measures longer than the prototype's 16 px build (5.1 s and 46 s), but both routes are inside the smoke targets.
+These are shortest open-ground times. Following the roads takes longer. The route to Nineveh has to bend north round the open desert, past Damascus.
 
 `test_travel_smoke_targets` in `tests/test_near_east_map.gd` checks the two smoke routes against the targets above.
 
@@ -79,12 +77,12 @@ Every site is one row of the registry, **`scripts/data/sites.json`** (story 5.2)
 | `lon`, `lat` | real position; the generator snaps it to open ground |
 | `group` | `jonah` (gold label) or `major` |
 | `marker` | `town`, `city` or `port`, which picks the square, ring or diamond dot in `SiteDot` |
-| `scene` | its own place. Only Gath-hepher has one. Without one the site opens the shared blank place |
+| `scene` | its own place (`gath_hepher`, `joppa`). Without one the site opens the shared blank place |
 
 Each site has two tiles:
 
 - a **marker tile**: the open cell nearest its real position, where the marker and portal sit
-- a **return-spawn tile**: open ground beside the site, so leaving a town never drops the player into the portal. Joppa's return spawn is cell (103, 231), feet at (3312, 7418). It is `GrayboxConfig.SAFE_SPAWNS["overworld"]`.
+- a **return-spawn tile**: open ground beside the site, so leaving a town never drops the player into the portal. Joppa's return spawn is cell (103, 231), feet at (1664, 3724), which is `GrayboxConfig.SAFE_SPAWNS["overworld"]`. Leaving Gath-hepher spawns at Gath-hepher's return spawn (`WorldMap.return_spawn("gath_hepher")`).
 
 The blank place is `scenes/graybox/blank_site.tscn`, one scene for every site without a `scene`. `scripts/map/blank_site.gd` reads the site from `RunState.durable.site`, shows its name, and points its exit (`ExitPortal`) back to that site's return spawn. If the player has no site on record, it reads "Open ground" and returns to Joppa.
 
@@ -118,17 +116,10 @@ The overworld is a registered scene (`GrayboxConfig.scene_path("overworld")`, `c
 
 - **Re-homing** (`SaveSchema._rehome_overworld`): an overworld save whose spawn is not a site spawn (for example, one from the old greybox overworld) moves to Joppa's return spawn. Its checkpoint is rewritten to `overworld-arrival` at Joppa, because a save's scene must match its checkpoint's scene.
 - **Arrival checkpoints**: `_registered_checkpoint` accepts `<scene>-arrival` when the position is a safe save position. The overworld's safe save positions are the site spawns (`WorldMap.is_site_spawn`), so an arrival save at a site always validates.
-- **Bounds**: `_validate_position` checks each scene's own bounds (`GrayboxConfig.world_bounds(scene_id)`), so the 12288 × 10880 overworld is valid.
+- **Bounds**: `_validate_position` checks each scene's own bounds (`GrayboxConfig.world_bounds(scene_id)`), so the 6144 × 5440 overworld is valid.
 
 ## Known gaps
 
-- **No snow tile in the production set.** Snow maps to the `mountain_1..3` tiles, so the peaks read as rock, not snow.
-- **Dunes use dirt tiles, which are blocked.** The desert reads as a blocked dirt plain. Open dune tiles would make the Arabian and Syrian deserts walkable.
-- **Unused transitions.** Grass/sand, grass/dirt, grass/hill and stone/hill edges are not used, so those boundaries are hard edges.
-- **Derived tiles.** 31 roles are mirrored or rotated from existing Brown Rock tiles, and flagged in `terrain_atlas.json`. Check them when the art is revised.
-- **Manifest gap.** The `terrain_*` families in the terrain manifest predate this atlas and are stale. The atlas JSON is the source for the map, so the manifest does not drive the overworld.
-- **Caps.** The coast ends (caps) are not used; coasts use the edge pieces.
 - **Site markers are drawn shapes** (`SiteDot`: square, ring or diamond). The prototype's `site_markers.png` and `draw_map_markers.py` were not ported.
-- **Roads** use the Brown Rock road pieces (straight, bend, tee, cross). Dead ends use straight pieces.
 - **Visited sites** look the same as active ones on the map and in the whole-map view.
 - **Tarshish** is a label at the west sea edge, not a site.

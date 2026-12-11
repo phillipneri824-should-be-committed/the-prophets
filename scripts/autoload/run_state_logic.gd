@@ -16,6 +16,10 @@ const FRESH_TRANSIENT := {
 		"no_progress_elapsed": 0.0,
 		"completed": false,
 	},
+	"storm": {
+		"wave": 0,
+		"demons": [],
+	},
 }
 
 
