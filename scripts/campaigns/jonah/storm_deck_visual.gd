@@ -25,9 +25,48 @@ const ROPE_COLOR := Color("#B8986E")
 
 func _draw() -> void:
 	_draw_rigging_and_mast()
+	_draw_ratlines()
+	_draw_crows_nest()
+	_draw_quarterdeck()
 	_draw_deck_rail()
 	_draw_deck_props()
 	_draw_deck_boards()
+
+
+## Ratlines up the mast. These match the MastLadder zone (x 420..444, y 70..288) in ship_deck.tscn.
+func _draw_ratlines() -> void:
+	var left := 420.0
+	var right := 444.0
+	draw_line(Vector2(left, 70.0), Vector2(left, DECK_FLOOR_Y), ROPE_COLOR, 1.0)
+	draw_line(Vector2(right, 70.0), Vector2(right, DECK_FLOOR_Y), ROPE_COLOR, 1.0)
+	var y := 82.0
+	while y < DECK_FLOOR_Y - 4.0:
+		draw_line(Vector2(left, y), Vector2(right, y), INK, 1.0)
+		y += 12.0
+
+
+## Crow's nest on the mast top. Matches the CrowsNest platform (x 408..456, top y 70).
+func _draw_crows_nest() -> void:
+	draw_line(Vector2(410.0, 70.0), Vector2(410.0, 56.0), INK, 1.0)
+	draw_line(Vector2(454.0, 70.0), Vector2(454.0, 56.0), INK, 1.0)
+	draw_rect(Rect2(408.0, 55.0, 48.0, 2.0), INK)
+	draw_rect(Rect2(407.0, 69.0, 50.0, 8.0), INK)
+	draw_rect(Rect2(408.0, 70.0, 48.0, 6.0), RAIL_WOOD)
+	draw_rect(Rect2(408.0, 70.0, 48.0, 2.0), DECK_TIMBER)
+
+
+## Raised stern on the left. Matches the Quarterdeck platform (x 16..64, top y 252).
+func _draw_quarterdeck() -> void:
+	var x := 16.0
+	var w := 48.0
+	var top := 252.0
+	for post_x in [x + 4.0, x + w - 8.0]:
+		draw_rect(Rect2(post_x - 1.0, top + 12.0, 6.0, DECK_FLOOR_Y - top - 12.0), INK)
+		draw_rect(Rect2(post_x, top + 12.0, 4.0, DECK_FLOOR_Y - top - 12.0), RAIL_WOOD)
+	draw_rect(Rect2(x - 1.0, top - 1.0, w + 2.0, 14.0), INK)
+	draw_rect(Rect2(x, top, w, 12.0), DECK_TIMBER)
+	draw_rect(Rect2(x, top, w, 2.0), DECK_MAIN)
+	draw_rect(Rect2(x, top + 6.0, w, 1.0), DECK_SEAM)
 
 
 func _draw_rigging_and_mast() -> void:

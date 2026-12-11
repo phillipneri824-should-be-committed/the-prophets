@@ -2,6 +2,7 @@ extends Node2D
 
 const DialogueCatalogScript = preload("res://scripts/dialogue/dialogue_catalog.gd")
 const StormDeckVariationScript = preload("res://scripts/campaigns/jonah/storm_deck_variation.gd")
+const StormShipMotion = preload("res://scripts/campaigns/jonah/storm_ship_motion.gd")
 const HARBOR_FRAMES := preload("res://art/characters/npcs/harbor_friend.tres")
 const TARGET_SCENE := preload("res://scenes/graybox/target_actor.tscn")
 
@@ -24,6 +25,14 @@ const SKY_BRIGHTEN_ALPHA := 0.18
 const RAIL_EXIT_X := 896.0
 const RAIL_EXIT_Y := 348.0
 
+## Pivot for the sea and sky counter-roll: the middle of the deck, at the waterline.
+const BACKDROP_PIVOT := Vector2(432.0, 180.0)
+const STORM_INTENSITY_EASE_PER_SEC := 0.5
+const STORM_LEVEL_OUT_DEG_PER_SEC := 12.0
+## Backdrop nodes that counter-roll. Sea nodes also take the 1 px sea bob; sky nodes do not.
+const BACKDROP_SKY_NODES := ["StormSky", "SkyFlash", "StormBackdrop"]
+const BACKDROP_SEA_NODES := ["FarSea", "SeaSilhouettes"]
+
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
 ## Combat band at actors' feet (3 tiles = 48 art px above floor y=288) kept clear of rain/spray.
@@ -35,7 +44,6 @@ const AMBIENT_LIGHTNING_ALPHA := 0.14
 const RAIN_FALL_SPEED := 52.0
 
 @onready var deck_visual: Node2D = $DeckVisual
-@onready var far_sea: ColorRect = $FarSea
 @onready var sky_flash: ColorRect = $SkyFlash
 @onready var water_fade: ColorRect = $WaterFadeLayer/WaterFade
 @onready var player: CharacterBody2D = $Player
@@ -47,12 +55,15 @@ const RAIN_FALL_SPEED := 52.0
 @onready var demons_root: Node2D = $Demons
 
 var _bob_time := 0.0
+var _swell_time := 0.0
+var _intensity := 0.25
+var _roll_deg := 0.0
+var _camera: Camera2D
 ## True while any locked storm page (framing, escalation, rescue, overboard) is open.
 var _framing_active := false
 var _page_id := ""
 var _page_on_complete := Callable()
 var _deck_base_y := 0.0
-var _sea_base_y := 0.0
 var _wave_active := false
 var _current_wave := 0
 var _climax_phase: int = ClimaxPhase.NONE
@@ -65,7 +76,7 @@ var _lightning_remaining := 0.0
 
 func _ready() -> void:
 	_deck_base_y = deck_visual.position.y
-	_sea_base_y = far_sea.position.y
+	_camera = player.get_node_or_null("Camera2D") as Camera2D
 	storm_dialogue_layer.visible = false
 	_configure_hud()
 	_configure_protected_crew()
@@ -90,14 +101,62 @@ func _process(delta: float) -> void:
 	# Pixel-safe 1 px vertical bob (never rotate pixel art, no screen shake, no strobing).
 	var bob_px := roundf(sin(_bob_time * 2.2))
 	deck_visual.position.y = _deck_base_y + bob_px
-	far_sea.position.y = _sea_base_y - bob_px
 	_update_rain(delta)
+	_update_storm_motion(delta, bob_px)
 	if _climax_phase != ClimaxPhase.NONE:
 		advance_overboard_climax(delta)
 		return
 	_update_ambient_lightning(delta)
 	if _wave_active and _living_demon_count() == 0:
 		_on_wave_cleared(_current_wave)
+
+
+## Rocking ship (setpiece spike): the camera rolls on a slow swell, the sea and sky counter-roll,
+## and steep leans push the crew's footing sideways. Physics and collision stay flat.
+func _update_storm_motion(delta: float, bob_px: float) -> void:
+	var climaxing := _climax_phase != ClimaxPhase.NONE
+	var levelling := (
+		_climax_phase == ClimaxPhase.THROW
+		or _climax_phase == ClimaxPhase.WATER_FADE
+		or _climax_phase == ClimaxPhase.DONE
+	)
+	if levelling:
+		_roll_deg = move_toward(_roll_deg, 0.0, STORM_LEVEL_OUT_DEG_PER_SEC * delta)
+	elif not climaxing:
+		_swell_time += delta
+		var target := StormShipMotion.intensity_for(_wave_active, _current_wave)
+		_intensity = move_toward(_intensity, target, STORM_INTENSITY_EASE_PER_SEC * delta)
+		_roll_deg = StormShipMotion.roll_degrees(_swell_time, _intensity)
+	# HOLD, DIALOGUE, and STORM_PEAK keep the current tilt (UX §8).
+	var roll_rad := deg_to_rad(_roll_deg)
+	if _camera != null:
+		_camera.rotation = roll_rad
+	_apply_backdrop_roll(roll_rad, bob_px)
+	var push := 0.0 if climaxing else StormShipMotion.list_push(_roll_deg, _intensity)
+	if player != null:
+		player.set("list_push", push)
+
+
+## Places the sky and sea so they rotate about `BACKDROP_PIVOT`. The world turns by
+## (1 + ratio) x camera roll, so on screen the horizon tilts opposite the deck.
+func _apply_backdrop_roll(camera_roll_rad: float, bob_px: float) -> void:
+	var world_rot := camera_roll_rad * (1.0 + StormShipMotion.HORIZON_COUNTER_RATIO)
+	for node_name in BACKDROP_SKY_NODES:
+		_place_backdrop(get_node_or_null(node_name), world_rot, Vector2.ZERO)
+	for node_name in BACKDROP_SEA_NODES:
+		_place_backdrop(get_node_or_null(node_name), world_rot, Vector2(0.0, -bob_px))
+
+
+## Rotates one backdrop node about the pivot. Controls keep their top-left at their offsets.
+func _place_backdrop(node: Node, world_rot: float, nudge: Vector2) -> void:
+	if node == null:
+		return
+	var base := Vector2.ZERO
+	if node is Control:
+		var control := node as Control
+		base = Vector2(control.offset_left, control.offset_top)
+	node.set("rotation", world_rot)
+	node.set("position", BACKDROP_PIVOT + (base - BACKDROP_PIVOT).rotated(world_rot) + nudge)
 
 
 func _update_rain(delta: float) -> void:

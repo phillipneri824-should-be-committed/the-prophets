@@ -4,6 +4,8 @@ extends Node2D
 ## Draws strictly behind the deck and combat band; sea motion runs at ~0.6 cycles per 2 s.
 
 const DECK_WIDTH := 864.0
+## Sky and sea extend past the deck so a rolled camera never shows the edge of the backdrop.
+const BLEED := 200.0
 const SKY_BOTTOM_Y := 196.0
 const SEA_BOTTOM_Y := 360.0
 
@@ -37,9 +39,10 @@ func _draw() -> void:
 
 func _draw_sky() -> void:
 	# Stepped 3-band storm-navy gradient (no smooth banding artifacts at integer scale).
-	draw_rect(Rect2(0, 0, DECK_WIDTH, 136), SKY_TOP)
-	draw_rect(Rect2(0, 136, DECK_WIDTH, 36), SKY_MID)
-	draw_rect(Rect2(0, 172, DECK_WIDTH, 24), SKY_HORIZON)
+	var width := DECK_WIDTH + 2.0 * BLEED
+	draw_rect(Rect2(-BLEED, 0, width, 136), SKY_TOP)
+	draw_rect(Rect2(-BLEED, 136, width, 36), SKY_MID)
+	draw_rect(Rect2(-BLEED, 172, width, 24), SKY_HORIZON)
 
 
 func _draw_clouds() -> void:
@@ -64,10 +67,11 @@ func _draw_clouds() -> void:
 
 func _draw_far_sea() -> void:
 	# Base deep trough below the horizon.
-	draw_rect(Rect2(0, SKY_BOTTOM_Y, DECK_WIDTH, SEA_BOTTOM_Y - SKY_BOTTOM_Y), SEA_TROUGH)
+	var width := DECK_WIDTH + 2.0 * BLEED
+	draw_rect(Rect2(-BLEED, SKY_BOTTOM_Y, width, SEA_BOTTOM_Y - SKY_BOTTOM_Y), SEA_TROUGH)
 
 	# Horizon swell band.
-	draw_rect(Rect2(0, 196, DECK_WIDTH, 18), SEA_MID)
+	draw_rect(Rect2(-BLEED, 196, width, 18), SEA_MID)
 
 	# Three slow-scrolling pixel wave rows (strictly background; deck covers y >= 268).
 	_draw_wave_row(200.0, 36.0, 2.0, 1.0, SEA_CREST, true)
@@ -84,8 +88,8 @@ func _draw_wave_row(
 	with_foam: bool
 ) -> void:
 	var step := 8.0
-	var x := 0.0
-	while x < DECK_WIDTH:
+	var x := -BLEED
+	while x < DECK_WIDTH + BLEED:
 		var angle := (x / wavelength) * TAU + _sea_phase * speed_dir
 		var dy := roundf(sin(angle) * amplitude)
 		var y := base_y + dy
