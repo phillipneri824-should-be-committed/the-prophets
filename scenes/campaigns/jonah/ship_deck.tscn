@@ -178,6 +178,8 @@ offset_right = 7.0
 offset_bottom = 1.0
 color = Color(0.247, 0.149, 0.192, 1)
 
+[node name="Demons" type="Node2D" parent="."]
+
 [node name="Player" parent="." instance=ExtResource("2")]
 position = Vector2(224, 288)
 camera_zoom = 1.5

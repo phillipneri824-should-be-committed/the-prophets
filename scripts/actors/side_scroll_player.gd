@@ -49,6 +49,7 @@ func _is_control_blocked() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_tick_restore_grace(delta)
 	if _is_control_blocked():
 		_attack_state.cancel()
 		attack_area.monitoring = false
@@ -73,7 +74,23 @@ func _physics_process(delta: float) -> void:
 	_update_animation()
 
 
+## Storm restore grace (E3-S02, §6.7): no damage while it runs. It is game time, so it does not tick
+## while paused (physics does not run when the tree is paused).
+func is_restore_grace_active() -> bool:
+	return float(RunState.transient.get("restore_grace_remaining", 0.0)) > 0.0
+
+
+func _tick_restore_grace(delta: float) -> void:
+	if not is_restore_grace_active():
+		return
+	RunState.transient["restore_grace_remaining"] = maxf(
+		0.0, float(RunState.transient["restore_grace_remaining"]) - delta
+	)
+
+
 func take_damage(amount: int) -> void:
+	if is_restore_grace_active():
+		return
 	_combat.hp = int(RunState.transient.get("player_hp", _combat.hp))
 	_combat.protection_remaining = float(
 		RunState.transient.get("protection_remaining", _combat.protection_remaining)

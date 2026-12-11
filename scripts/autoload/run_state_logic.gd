@@ -19,7 +19,9 @@ const FRESH_TRANSIENT := {
 	"storm": {
 		"wave": 0,
 		"demons": [],
+		"rescued": false,
 	},
+	"restore_grace_remaining": 0.0,
 }
 
 
@@ -182,6 +184,34 @@ static func has_item(durable: Dictionary, item_id: String, kind: String = "") ->
 		else "optional_items"
 	)
 	return (inventory.get(field, []) as Array).has(item_id)
+
+
+## Storm waves cleared so far. The durable CP3 flag wins over local transient state, so a restore
+## from disk at CP3 never replays waves 1-3.
+static func storm_waves_completed(durable: Dictionary, transient: Dictionary) -> int:
+	var flags: Dictionary = durable.get("story_flags", {})
+	if bool(flags.get("ship.cp3_reached", false)):
+		return GrayboxConfig.STORM_WAVES.size()
+	var storm: Dictionary = transient.get("storm", {})
+	return clampi(int(storm.get("wave", 0)), 0, GrayboxConfig.STORM_WAVES.size())
+
+
+## Where and how a local (in-session) Checkpoint restores: full HP, no protection, and the storm
+## restore grace on the deck.
+static func local_recovery(local: Dictionary) -> Dictionary:
+	var transient: Dictionary = (local.get("transient", {}) as Dictionary).duplicate(true)
+	var scene_id := str(local.get("scene_id", ""))
+	transient["protection_remaining"] = 0.0
+	transient["restore_grace_remaining"] = restore_grace_for(scene_id)
+	return {
+		"scene_id": scene_id,
+		"spawn": local.get("spawn", Vector2.ZERO),
+		"transient": transient,
+	}
+
+
+static func restore_grace_for(scene_id: String) -> float:
+	return GrayboxConfig.STORM_RESTORE_GRACE_SECONDS if scene_id == "ship_deck" else 0.0
 
 
 static func recover(

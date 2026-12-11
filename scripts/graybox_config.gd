@@ -28,6 +28,20 @@ const DEMON_WARNING_SECONDS := 0.70
 const DEMON_ACTIVE_SECONDS := 0.18
 const DEMON_COOLDOWN_SECONDS := 0.80
 
+## Storm waves (E3-S02): wave 1 Demons have 1 HP, waves 2 and 3 have 2 HP (D3). Spawns sit on the
+## sea-side (right) rail, never behind Jonah's start.
+const STORM_WAVES := [
+	{"hp": 1, "spawn_x": [640.0, 736.0]},
+	{"hp": 2, "spawn_x": [600.0, 688.0, 776.0]},
+	{"hp": 2, "spawn_x": [576.0, 656.0, 736.0, 816.0]},
+]
+const STORM_RESTORE_GRACE_SECONDS := 2.0
+const STORM_CHECKPOINT_IDS := {
+	1: "ship_deck-cp1",
+	2: "ship_deck-cp2",
+	3: "ship_deck-cp3",
+}
+
 const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
 const COMPLETION_SCENE := "res://scenes/graybox/campaign_complete.tscn"

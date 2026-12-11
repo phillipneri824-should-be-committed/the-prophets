@@ -18,6 +18,9 @@ var selected_campaign_id: String = ""
 var selected_campaign_name: String = ""
 var show_graybox_overlays: bool = true
 var _checkpoint_transient: Dictionary = {}
+## In-session storm checkpoints (CP1, CP2). Never written to disk (D13): a quit before CP3 resumes
+## at the disk Safe Resume Point. Cleared whenever a disk boundary is adopted or a save is applied.
+var _local_checkpoint: Dictionary = {}
 var _unsafe_states: Array[String] = []
 var _registered_safe_save: Dictionary = {}
 
@@ -44,6 +47,7 @@ func reset_new_run(
 	durable = _initial_durable(campaign_id)
 	transient = RunStateLogic.fresh_transient()
 	_checkpoint_transient = transient.duplicate(true)
+	_local_checkpoint = {}
 	_unsafe_states.clear()
 	current_scene_id = str(campaign.start_scene) if slot_id > 0 else "town"
 	pending_spawn = GrayboxConfig.SAFE_SPAWNS.get(current_scene_id, Vector2(96, 272))
@@ -102,6 +106,36 @@ func clear_selected_slot() -> void:
 	selected_campaign_name = ""
 	_unsafe_states.clear()
 	_registered_safe_save = {}
+	_local_checkpoint = {}
+
+
+## Records an in-session storm checkpoint (CP1/CP2). The disk Safe Resume Point is untouched.
+func set_local_checkpoint(
+	checkpoint_id: String,
+	scene_id: String,
+	spawn: Vector2,
+	local_transient: Dictionary,
+) -> bool:
+	if not GrayboxConfig.SAFE_CHECKPOINTS.has(checkpoint_id):
+		return false
+	if not (GrayboxConfig.SAFE_CHECKPOINTS[checkpoint_id] as Vector2).is_equal_approx(spawn):
+		return false
+	if not checkpoint_id.begins_with("%s-" % scene_id):
+		return false
+	if not GrayboxConfig.is_safe_save_position(scene_id, spawn):
+		return false
+	_local_checkpoint = {
+		"checkpoint_id": checkpoint_id,
+		"scene_id": scene_id,
+		"spawn": spawn,
+		"transient": local_transient.duplicate(true),
+	}
+	state_changed.emit()
+	return true
+
+
+func local_checkpoint_id() -> String:
+	return str(_local_checkpoint.get("checkpoint_id", ""))
 
 
 func set_safe_boundary(
@@ -264,6 +298,7 @@ func _adopt_safe_boundary(candidate: Dictionary) -> void:
 	_checkpoint_transient = (
 		data["checkpoint_transient"] as Dictionary
 	).duplicate(true)
+	_local_checkpoint = {}
 	_unsafe_states.erase("transient-only")
 	_registered_safe_save = (data["save"] as Dictionary).duplicate(true)
 	state_changed.emit()
@@ -280,7 +315,9 @@ func apply_save(save: Dictionary) -> bool:
 	safe_resume_position = save["spawn_position"]
 	durable = save["durable"].duplicate(true)
 	transient = RunStateLogic.fresh_transient()
+	transient["restore_grace_remaining"] = RunStateLogic.restore_grace_for(current_scene_id)
 	_checkpoint_transient = transient.duplicate(true)
+	_local_checkpoint = {}
 	clear_unsafe_states()
 	_register_safe_save()
 	last_error = ""
@@ -484,14 +521,24 @@ func rollback_durable(previous: Dictionary) -> void:
 
 
 func recover_at_checkpoint() -> void:
-	var recovery := RunStateLogic.recover(durable, _checkpoint_transient, transient)
-	durable = recovery.durable
-	transient = recovery.transient
+	if not _local_checkpoint.is_empty():
+		var local := RunStateLogic.local_recovery(_local_checkpoint)
+		transient = local.transient
+		current_scene_id = str(local.scene_id)
+		pending_spawn = local.spawn
+		safe_resume_position = pending_spawn
+	else:
+		var recovery := RunStateLogic.recover(durable, _checkpoint_transient, transient)
+		durable = recovery.durable
+		transient = recovery.transient
+		transient["restore_grace_remaining"] = RunStateLogic.restore_grace_for(
+			str(durable["checkpoint_scene"])
+		)
+		current_scene_id = str(durable["checkpoint_scene"])
+		var checkpoint: Array = durable["checkpoint_position"]
+		pending_spawn = Vector2(float(checkpoint[0]), float(checkpoint[1]))
+		safe_resume_position = pending_spawn
 	_unsafe_states.erase("transient-only")
-	current_scene_id = str(durable["checkpoint_scene"])
-	var checkpoint: Array = durable["checkpoint_position"]
-	pending_spawn = Vector2(float(checkpoint[0]), float(checkpoint[1]))
-	safe_resume_position = pending_spawn
 	state_changed.emit()
 	recovery_started.emit()
 	TransitionService.request_checkpoint_recovery(current_scene_id, pending_spawn)
