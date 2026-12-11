@@ -32,6 +32,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_story_presentation.gd",
 	"res://tests/test_boarding_and_storm_staging.gd",
 	"res://tests/test_player_attack_state.gd",
+	"res://tests/test_demon_attack_state.gd",
 ]
 
 var _failures: int = 0

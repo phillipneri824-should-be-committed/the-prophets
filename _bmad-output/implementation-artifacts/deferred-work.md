@@ -22,6 +22,7 @@
   evidence: Split at the spec-village-npc-routines checkpoint. Routines ship first; the layout spec's "no interact(), no [E] prompt" rule for villagers stays in force until this follow-up renegotiates it.
 
 - source_spec: _bmad-output/implementation-artifacts/spec-3-4-combat-cadence-bounded-variation.md (split at checkpoint, 2026-12-11)
+  status: resolved (3-4b Demon attack telegraph and HP pips)
   summary: 3-4b Demon attack telegraph and HP pips. Headless DemonAttackState (WARNING 0.6-0.8 s with steady GOLD_BORDER ring, 0.18 s ACTIVE contact window, COOLDOWN). Replace the Demon DEMON HP n label with 3x3 px pips (GOLD_GLOW filled, INK empty, count = starting_hp). attacks_enabled export stays false on the Epic 1 arena Demon. Turns on for storm waves in 3-2.
   evidence: E3-S04-AC01 (warning/attack cadence). UX spec section 6.2, 6.3, and decision D4 notes.
 

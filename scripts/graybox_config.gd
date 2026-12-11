@@ -22,6 +22,11 @@ const ATTACK_STARTUP_SECONDS := 0.20
 const ATTACK_ACTIVE_SECONDS := 0.18
 const ATTACK_RECOVERY_SECONDS := 0.22
 const ATTACK_REACH_PX := 24.0
+const DEMON_WARNING_MIN_SECONDS := 0.60
+const DEMON_WARNING_MAX_SECONDS := 0.80
+const DEMON_WARNING_SECONDS := 0.70
+const DEMON_ACTIVE_SECONDS := 0.18
+const DEMON_COOLDOWN_SECONDS := 0.80
 
 const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
