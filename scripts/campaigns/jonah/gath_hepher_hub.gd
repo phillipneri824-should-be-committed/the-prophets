@@ -3,6 +3,7 @@ extends Node2D
 const START_DELAY := 0.8
 const CALL_SCENE_ID := "jonah_call"
 const AID_SCENE_ID := "gath_hepher_sheep_aid"
+const VILLAGE_BOUNDS := GrayboxConfig.GATH_HEPHER_BOUNDS
 const BOARDING_GATE := {
 	"from_site": "overworld",
 	"to_site": "joppa",
@@ -21,6 +22,7 @@ var _departing := false
 
 
 func _ready() -> void:
+	_apply_camera_bounds()
 	_refresh_departure_gate()
 	if not RunState.state_changed.is_connected(_refresh_departure_gate):
 		RunState.state_changed.connect(_refresh_departure_gate)
@@ -38,6 +40,18 @@ func _ready() -> void:
 			stuck_sheep.aid_requested.connect(_on_aid_requested)
 	_boot_token += 1
 	_maybe_auto_start_call(_boot_token)
+
+
+## Village footprint (spec-gath-hepher-village-layout): 60 x 34 cells, 960 x 544 px. The player's
+## camera defaults to the 640 x 360 graybox box, so the hub widens its limits to match the ground.
+func _apply_camera_bounds() -> void:
+	var camera := get_node_or_null("Player/Camera2D") as Camera2D
+	if camera == null:
+		return
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = VILLAGE_BOUNDS.x
+	camera.limit_bottom = VILLAGE_BOUNDS.y
 
 
 func _exit_tree() -> void:

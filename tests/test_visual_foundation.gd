@@ -211,11 +211,12 @@ func test_gath_hepher_ground_is_painted_16px_tiles() -> Dictionary:
 	else:
 		if ground.tile_set == null or ground.tile_set.tile_size != Vector2i(16, 16):
 			failures.append("Gath-hepher ground TileSet is not 16 px")
-		if ground.get_used_cells().size() != 40 * 23:
-			failures.append("Gath-hepher ground painted %d cells, expected 920" % ground.get_used_cells().size())
+		# Village footprint 60 x 34 cells (spec-gath-hepher-village-layout).
+		if ground.get_used_cells().size() != 60 * 34:
+			failures.append("Gath-hepher ground painted %d cells, expected 2040" % ground.get_used_cells().size())
 		if ground.collision_enabled:
 			failures.append("Gath-hepher ground layer must not add collision")
-		# The dirt street runs x 48..592 at y 240..272, so cell (3, 15) is road and (2, 15) is grass.
+		# The dirt street runs x 48..912 at y 240..272, so cell (3, 15) is road and (2, 15) is grass.
 		if ground.get_cell_source_id(Vector2i(3, 15)) != 0 or ground.get_cell_atlas_coords(Vector2i(3, 15)) != Vector2i(0, 1):
 			failures.append("street west end must be the road's left cap at cell (3, 15)")
 		if ground.get_cell_atlas_coords(Vector2i(2, 15)) == Vector2i(0, 1):
