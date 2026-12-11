@@ -23,6 +23,8 @@
 [ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_olive.tres" id="24"]
 [ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_terracotta.tres" id="25"]
 [ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_ochre.tres" id="26"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_woman_rose.tres" id="27"]
+[ext_resource type="SpriteFrames" path="res://art/characters/npcs/villager_woman_teal.tres" id="28"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sheep"]
 size = Vector2(14, 10)
@@ -53,7 +55,7 @@ script = ExtResource("12")
 columns = 60
 rows = 34
 road_last_column = 56
-side_paths = Array[Rect2i]([Rect2i(14, 7, 2, 8), Rect2i(10, 6, 12, 4), Rect2i(42, 7, 2, 18), Rect2i(26, 17, 2, 11)])
+side_paths = Array[Rect2i]([Rect2i(14, 7, 2, 8), Rect2i(10, 6, 12, 4), Rect2i(42, 7, 2, 18), Rect2i(26, 17, 2, 11), Rect2i(6, 9, 4, 1), Rect2i(8, 13, 1, 2), Rect2i(32, 8, 1, 7), Rect2i(40, 12, 2, 1), Rect2i(44, 8, 5, 1), Rect2i(52, 13, 1, 2), Rect2i(21, 22, 5, 1), Rect2i(28, 25, 2, 1), Rect2i(36, 21, 6, 1), Rect2i(44, 22, 4, 1)])
 
 [node name="Shop01" type="StaticBody2D" parent="." groups=["village_shop"]]
 position = Vector2(184, 108)
@@ -257,7 +259,7 @@ position = Vector2(216, 146)
 script = ExtResource("17")
 
 [node name="Visual" type="AnimatedSprite2D" parent="VillagerMarket"]
-sprite_frames = ExtResource("24")
+sprite_frames = ExtResource("27")
 animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
@@ -287,7 +289,7 @@ position = Vector2(724, 372)
 script = ExtResource("17")
 
 [node name="Visual" type="AnimatedSprite2D" parent="VillagerEastCottage"]
-sprite_frames = ExtResource("18")
+sprite_frames = ExtResource("28")
 animation = &"idle_down"
 autoplay = "idle_down"
 offset = Vector2(0, -8)
