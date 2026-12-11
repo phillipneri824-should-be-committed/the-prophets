@@ -49,17 +49,18 @@ func test_village_bounds_match_ground_and_camera() -> Dictionary:
 	var ground: Node = hub.get_node("Ground")
 	var columns := int(ground.get("columns"))
 	var rows := int(ground.get("rows"))
+	var y_sorted := bool((hub as Node2D).y_sort_enabled)
 	var camera := hub.get_node("Player/Camera2D") as Camera2D
 	# Capture before cleanup: the hub is freed at the end of the frame.
 	var limit_right := camera.limit_right
 	var limit_bottom := camera.limit_bottom
 	_cleanup(hub)
 	await Engine.get_main_loop().process_frame
-	var ok := columns * 16 == 960 and rows * 16 == 544 and limit_right == 960 and limit_bottom == 544
+	var ok := y_sorted and columns * 16 == 960 and rows * 16 == 544 and limit_right == 960 and limit_bottom == 544
 	return _expect(
 		ok,
-		"ground %dx%d cells and camera limits (%d, %d) must match 960 x 544"
-		% [columns, rows, limit_right, limit_bottom],
+		"y_sort=%s ground %dx%d cells and camera limits (%d, %d) must match 960 x 544"
+		% [y_sorted, columns, rows, limit_right, limit_bottom],
 	)
 
 
@@ -122,12 +123,14 @@ func test_village_free_sheep_roam_only_pasture() -> Dictionary:
 		var start := node.position
 		if node.get_node_or_null("Status") != null:
 			problems.append("%s has a status label" % node.name)
+		if not (node is CharacterBody2D) or node.get_node_or_null("CollisionShape2D") == null:
+			problems.append("%s lacks solid collision" % node.name)
 		if LANE.intersects(pasture):
 			problems.append("%s pasture overlaps the lane" % node.name)
 		# Drive the wander for simulated seconds and check it never leaves the pasture.
 		var escaped := false
 		for _step in SIM_STEPS:
-			node.call("_process", SIM_STEP)
+			node.call("_step_wander", SIM_STEP)
 			if not pasture.grow(0.5).has_point(node.position):
 				escaped = true
 				break

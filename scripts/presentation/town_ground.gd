@@ -12,6 +12,7 @@ const GRASS := Vector2i(0, 0)
 const GRASS_VARIANTS := [Vector2i(1, 0), Vector2i(2, 0)]
 const ROAD_TOP := [Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)]
 const ROAD_BOTTOM := [Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3)]
+const DIRT_CENTER := Vector2i(1, 2)  # kenney_tiny_town solid dirt fill for side paths/squares
 const SAND := Vector2i(2, 0)  # prophets_terrain
 const SAND_TUFTS := [Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3)]  # kenney_tiny_town
 const COBBLES := Vector2i(6, 1)  # prophets_terrain
@@ -29,6 +30,8 @@ const ROAD_FIRST_COLUMN := 3
 @export var coastal := false
 ## Whether the town gets its two-row street. Plain open ground (the blank site) turns it off.
 @export var street := true
+## Optional dirt side-paths and village squares (in 16 px cell coordinates). Empty by default.
+@export var side_paths: Array[Rect2i] = []
 
 
 func _ready() -> void:
@@ -43,6 +46,8 @@ func paint() -> void:
 			var cell := Vector2i(x, y)
 			if street and y in ROAD_ROWS and x >= ROAD_FIRST_COLUMN and x <= road_last_column:
 				_paint_street(cell)
+			elif _in_side_path(cell):
+				set_cell(cell, TOWN, DIRT_CENTER)
 			elif coastal:
 				var h := _hash(x, y) % 24
 				if h < SAND_TUFTS.size():
@@ -66,6 +71,13 @@ func _paint_street(cell: Vector2i) -> void:
 	elif cell.x == road_last_column:
 		index = 2
 	set_cell(cell, TOWN, row[index])
+
+
+func _in_side_path(cell: Vector2i) -> bool:
+	for rect in side_paths:
+		if rect.has_point(cell):
+			return true
+	return false
 
 
 ## Well-mixed per-cell hash, so scattered detail doesn't line up in diagonals.
