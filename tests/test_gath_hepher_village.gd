@@ -149,8 +149,9 @@ func test_village_villagers_are_inert() -> Dictionary:
 	await Engine.get_main_loop().process_frame
 	var villagers := _group_in(hub, "village_villager")
 	var problems: Array[String] = []
-	if villagers.size() < 4 or villagers.size() > 5:
-		problems.append("count %d not in 4..5" % villagers.size())
+	# Count is 10 per spec-village-npc-routines (supersedes the layout spec's 4..5 bound).
+	if villagers.size() != 10:
+		problems.append("count %d is not 10" % villagers.size())
 	for villager in villagers:
 		if villager.has_method("interact"):
 			problems.append("%s exposes interact()" % villager.name)
