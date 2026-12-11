@@ -28,6 +28,9 @@ const GATH_HEPHER_BOUNDS := Vector2i(960, 544)
 const OVERWORLD_SCENE := "res://scenes/campaigns/jonah/overworld.tscn"
 const BLANK_SITE_SCENE := "res://scenes/graybox/blank_site.tscn"
 const JOPPA_SCENE := "res://scenes/campaigns/jonah/joppa.tscn"
+const SHIP_DECK_SCENE := "res://scenes/campaigns/jonah/ship_deck.tscn"
+const GREAT_FISH_SCENE := "res://scenes/campaigns/jonah/great_fish.tscn"
+const SHIP_DECK_BOUNDS := Vector2i(864, 360)
 ## The Near East map in pixels (384 x 340 tiles of 16 px; assets/terrain/near_east/map.json).
 const OVERWORLD_BOUNDS := Vector2(6144, 5440)
 
@@ -40,6 +43,8 @@ const SAFE_SPAWNS := {
 	"overworld": Vector2(1664, 3724),
 	"blank_site": Vector2(320, 300),
 	"joppa": Vector2(320, 300),
+	"ship_deck": Vector2(224, 288),
+	"great_fish": Vector2(320, 300),
 }
 
 const SAFE_SAVE_POSITIONS := {
@@ -51,10 +56,21 @@ const SAFE_SAVE_POSITIONS := {
 	"overworld": [],
 	"blank_site": [Vector2(320, 300)],
 	"joppa": [Vector2(320, 300)],
+	"ship_deck": [
+		Vector2(224, 288),
+		Vector2(384, 288),
+		Vector2(544, 288),
+		Vector2(688, 288),
+	],
+	"great_fish": [Vector2(320, 300)],
 }
 
 const SAFE_CHECKPOINTS := {
 	"arena-checkpoint": Vector2(272, 288),
+	"ship_deck-cp0": Vector2(224, 288),
+	"ship_deck-cp1": Vector2(384, 288),
+	"ship_deck-cp2": Vector2(544, 288),
+	"ship_deck-cp3": Vector2(688, 288),
 }
 
 
@@ -74,6 +90,10 @@ static func scene_path(scene_id: String) -> String:
 			return BLANK_SITE_SCENE
 		"joppa":
 			return JOPPA_SCENE
+		"ship_deck":
+			return SHIP_DECK_SCENE
+		"great_fish":
+			return GREAT_FISH_SCENE
 		_:
 			return ""
 
@@ -94,6 +114,10 @@ static func scene_id_from_path(path: String) -> String:
 			return "blank_site"
 		JOPPA_SCENE:
 			return "joppa"
+		SHIP_DECK_SCENE:
+			return "ship_deck"
+		GREAT_FISH_SCENE:
+			return "great_fish"
 		_:
 			return ""
 
@@ -104,6 +128,8 @@ static func world_bounds(scene_id: String) -> Rect2:
 		return Rect2(Vector2.ZERO, OVERWORLD_BOUNDS)
 	if scene_id == "gath_hepher":
 		return Rect2(Vector2.ZERO, Vector2(GATH_HEPHER_BOUNDS))
+	if scene_id == "ship_deck":
+		return Rect2(Vector2.ZERO, Vector2(SHIP_DECK_BOUNDS))
 	return Rect2(Vector2.ZERO, Vector2(VIEWPORT_SIZE))
 
 

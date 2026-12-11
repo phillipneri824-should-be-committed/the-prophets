@@ -7,6 +7,7 @@ signal reacted(is_innocent: bool)
 
 @export_enum("innocent", "demon") var target_kind: String = "innocent"
 @export var starting_hp: int = 2
+@export var hit_inert: bool = false
 @onready var visual: AnimatedSprite2D = $Visual
 @onready var status_label: Label = $Status
 
@@ -37,6 +38,8 @@ func _exit_tree() -> void:
 
 
 func receive_attack(damage: int) -> Dictionary:
+	if hit_inert:
+		return {"damaged": false, "reacted": false, "defeated": false}
 	var result := _state.receive_attack(damage)
 	if not result.reacted:
 		return result

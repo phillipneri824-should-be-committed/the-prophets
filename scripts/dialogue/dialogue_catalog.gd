@@ -3,6 +3,7 @@ extends RefCounted
 
 const CATALOG_PATHS := [
 	"res://scripts/data/dialogue/gath_hepher.json",
+	"res://scripts/data/dialogue/ship_storm.json",
 ]
 
 static var _entries: Dictionary = {}
