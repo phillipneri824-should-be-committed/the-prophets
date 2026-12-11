@@ -16,14 +16,14 @@ const SAND := Vector2i(2, 0)  # prophets_terrain
 const SAND_TUFTS := [Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3)]  # kenney_tiny_town
 const COBBLES := Vector2i(6, 1)  # prophets_terrain
 
-## Town area in 16 px cells: 40 x 23 covers the 640 x 360 viewport (the last row runs under the
-## south border).
-const COLUMNS := 40
-const ROWS := 23
-## The street: two cell rows (y 240..272) from x 48 to x 592, as the prototype's hub street.
+## Town area in 16 px cells. The defaults, 40 x 23, cover the 640 x 360 viewport (the last row runs
+## under the south border). Larger towns override them in their scene (Gath-hepher: 60 x 34).
+@export var columns := 40
+@export var rows := 23
+## The street: two cell rows (y 240..272) from x 48 to road_last_column, as the prototype's hub street.
 const ROAD_ROWS := [15, 16]
 const ROAD_FIRST_COLUMN := 3
-const ROAD_LAST_COLUMN := 36
+@export var road_last_column := 36
 
 ## Coastal look (Joppa): sand with tufts and a cobbled street instead of grass and dirt.
 @export var coastal := false
@@ -38,10 +38,10 @@ func _ready() -> void:
 
 func paint() -> void:
 	clear()
-	for y in ROWS:
-		for x in COLUMNS:
+	for y in rows:
+		for x in columns:
 			var cell := Vector2i(x, y)
-			if street and y in ROAD_ROWS and x >= ROAD_FIRST_COLUMN and x <= ROAD_LAST_COLUMN:
+			if street and y in ROAD_ROWS and x >= ROAD_FIRST_COLUMN and x <= road_last_column:
 				_paint_street(cell)
 			elif coastal:
 				var h := _hash(x, y) % 24
@@ -63,7 +63,7 @@ func _paint_street(cell: Vector2i) -> void:
 	var index := 1
 	if cell.x == ROAD_FIRST_COLUMN:
 		index = 0
-	elif cell.x == ROAD_LAST_COLUMN:
+	elif cell.x == road_last_column:
 		index = 2
 	set_cell(cell, TOWN, row[index])
 

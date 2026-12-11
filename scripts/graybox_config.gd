@@ -23,6 +23,8 @@ const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
 const COMPLETION_SCENE := "res://scenes/graybox/campaign_complete.tscn"
 const GATH_HEPHER_SCENE := "res://scenes/campaigns/jonah/gath_hepher.tscn"
+## Gath-hepher village footprint in px (spec-gath-hepher-village-layout): 60 x 34 cells.
+const GATH_HEPHER_BOUNDS := Vector2i(960, 544)
 const OVERWORLD_SCENE := "res://scenes/campaigns/jonah/overworld.tscn"
 const BLANK_SITE_SCENE := "res://scenes/graybox/blank_site.tscn"
 const JOPPA_SCENE := "res://scenes/campaigns/jonah/joppa.tscn"
@@ -100,6 +102,8 @@ static func scene_id_from_path(path: String) -> String:
 static func world_bounds(scene_id: String) -> Rect2:
 	if scene_id == "overworld":
 		return Rect2(Vector2.ZERO, OVERWORLD_BOUNDS)
+	if scene_id == "gath_hepher":
+		return Rect2(Vector2.ZERO, Vector2(GATH_HEPHER_BOUNDS))
 	return Rect2(Vector2.ZERO, Vector2(VIEWPORT_SIZE))
 
 
