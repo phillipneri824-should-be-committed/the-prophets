@@ -1,6 +1,6 @@
 extends Area2D
 
-@export_enum("town", "arena") var target_scene: String = "arena"
+@export var target_scene: String = "arena"
 @export var label_text := "ARENA"
 
 

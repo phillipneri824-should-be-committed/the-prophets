@@ -1,0 +1,20 @@
+{
+  "dlg.ship.boarding": {
+    "id": "dlg.ship.boarding",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "Bound for Tarshish? Fare is paid—step aboard before the tide turns. Stay clear of the lines, friend; the crew will see us out of Joppa."
+      }
+    ]
+  },
+  "dlg.ship.storm_escalation.1": {
+    "id": "dlg.ship.storm_escalation.1",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "The Lord has hurled a great wind upon the sea! The crew is holding the near deck—watch the sea rail, something dark is climbing out of the squall!"
+      }
+    ]
+  }
+}
