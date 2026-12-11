@@ -46,10 +46,10 @@ development_status:
   epic-2-retrospective: optional
 
   epic-3: in-progress
-  3-1-boarding-and-storm-staging: review
+  3-1-boarding-and-storm-staging: done
   3-2-three-wave-encounter: backlog
   3-3-overboard-transition: backlog
-  3-4-combat-cadence-bounded-variation: backlog
+  3-4-combat-cadence-bounded-variation: in-progress
   epic-3-retrospective: optional
 
   epic-4: backlog

@@ -20,3 +20,11 @@
   status: resolved (spec-village-greetings, branch feat/village-greetings)
   summary: Trivial [E] greetings for village villagers. After heard_call, a walking or pausing villager shows "[E] Talk" in reach; E stops it, faces Jonah, shows one line from a shared pool (no repeat for the same villager), then resumes. Needs a Prompt and Speech label on each villager and a conflict decision with the layout spec's no-interact rule.
   evidence: Split at the spec-village-npc-routines checkpoint. Routines ship first; the layout spec's "no interact(), no [E] prompt" rule for villagers stays in force until this follow-up renegotiates it.
+
+- source_spec: _bmad-output/implementation-artifacts/spec-3-4-combat-cadence-bounded-variation.md (split at checkpoint, 2026-12-11)
+  summary: 3-4b Demon attack telegraph and HP pips. Headless DemonAttackState (WARNING 0.6-0.8 s with steady GOLD_BORDER ring, 0.18 s ACTIVE contact window, COOLDOWN). Replace the Demon DEMON HP n label with 3x3 px pips (GOLD_GLOW filled, INK empty, count = starting_hp). attacks_enabled export stays false on the Epic 1 arena Demon. Turns on for storm waves in 3-2.
+  evidence: E3-S04-AC01 (warning/attack cadence). UX spec section 6.2, 6.3, and decision D4 notes.
+
+- source_spec: _bmad-output/implementation-artifacts/spec-3-4-combat-cadence-bounded-variation.md (split at checkpoint, 2026-12-11)
+  summary: 3-4c bounded storm deck variation. Seeded choice of 3 presets that change far-sea silhouettes and rain placement outside the 3-tile combat band only. Test that wave counts (2/3/4), Demon HP tiers, Checkpoint positions, and sailor positions are identical across all presets and seeds.
+  evidence: E3-S04-AC02. Depends on 3-2 wave data existing for the invariant test to be meaningful.

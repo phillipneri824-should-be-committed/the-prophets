@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_state.gd")
+const PlayerAttackStateScript = preload("res://scripts/actors/player_attack_state.gd")
 
 @onready var attack_area: Area2D = $AttackArea
 @onready var visual: AnimatedSprite2D = $Visual
@@ -9,7 +10,8 @@ const PlayerCombatStateScript = preload("res://scripts/actors/player_combat_stat
 @export var camera_zoom := 1.5
 
 var facing := 1.0
-var _attack_timer := 0.0
+var _attack_state := PlayerAttackStateScript.new()
+var _hit_targets: Dictionary = {}  # instance_id -> true, one hit per target per swing
 var _combat: RefCounted
 var _hit_tween: Tween
 
@@ -20,6 +22,7 @@ func _ready() -> void:
 		scene_id = "arena"
 	global_position = RunState.consume_spawn(scene_id)
 	attack_area.monitoring = false
+	attack_area.position.x = facing * GrayboxConfig.ATTACK_REACH_PX * 0.5
 	var cam := get_node_or_null("Camera2D") as Camera2D
 	if cam != null:
 		cam.zoom = Vector2.ONE * camera_zoom
@@ -47,21 +50,23 @@ func _is_control_blocked() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if _is_control_blocked():
+		_attack_state.cancel()
+		attack_area.monitoring = false
 		velocity = Vector2.ZERO
 		_update_animation()
 		return
 	_apply_gravity(delta)
 	var direction := Input.get_axis("move_left", "move_right")
 	velocity.x = direction * GrayboxConfig.SIDE_SCROLL_SPEED
-	if direction != 0.0:
+	if direction != 0.0 and _attack_state.can_turn():
 		facing = signf(direction)
-		attack_area.position.x = facing * 24.0
+		attack_area.position.x = facing * GrayboxConfig.ATTACK_REACH_PX * 0.5
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = GrayboxConfig.SIDE_SCROLL_JUMP_VELOCITY
-	if Input.is_action_just_pressed("attack"):
-		attack_area.monitoring = true
-		_attack_timer = GrayboxConfig.ATTACK_DURATION_SECONDS
-	_update_attack(delta)
+	if Input.is_action_just_pressed("attack") and _attack_state.request_attack():
+		_hit_targets.clear()
+	_attack_state.advance(delta)
+	attack_area.monitoring = _attack_state.hitbox_active()
 	_combat.advance(delta)
 	RunState.transient["protection_remaining"] = _combat.protection_remaining
 	move_and_slide()
@@ -91,17 +96,14 @@ func _apply_gravity(delta: float) -> void:
 		velocity.y = maxf(velocity.y, 0.0)
 
 
-func _update_attack(delta: float) -> void:
-	if _attack_timer <= 0.0:
-		return
-	_attack_timer -= delta
-	if _attack_timer <= 0.0:
-		attack_area.monitoring = false
-
-
 func _on_attack_area_body_entered(body: Node) -> void:
-	if body != self and body.has_method("receive_attack"):
-		body.receive_attack(GrayboxConfig.ATTACK_DAMAGE)
+	if body == self or not body.has_method("receive_attack"):
+		return
+	var key := body.get_instance_id()
+	if _hit_targets.has(key):
+		return
+	_hit_targets[key] = true
+	body.receive_attack(GrayboxConfig.ATTACK_DAMAGE)
 
 
 func _sync_combat_from_run_state() -> void:
@@ -126,7 +128,7 @@ func _update_animation() -> void:
 	if visual == null or visual.sprite_frames == null:
 		return
 	var anim: String
-	if _attack_timer > 0.0:
+	if _attack_state.phase != PlayerAttackStateScript.Phase.IDLE:
 		anim = "attack"
 	elif _is_control_blocked():
 		anim = "idle"
