@@ -38,6 +38,12 @@ func is_helped() -> bool:
 	return bool(flags.get(aid_flag, false))
 
 
+## Acts only once the call is heard and the aid is not yet done (the hub's own gate).
+func can_interact() -> bool:
+	var flags: Dictionary = RunState.durable.get("story_flags", {})
+	return bool(flags.get("heard_call", false)) and not is_helped()
+
+
 func face(direction: Vector2) -> void:
 	if direction == Vector2.ZERO or visual == null:
 		return

@@ -275,6 +275,26 @@ offset = Vector2(0, -8)
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
 
+[node name="Prompt" type="Label" parent="VillagerMarket"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerMarket"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="VillagerEastShop" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(696, 216)
 collision_layer = 1
@@ -292,6 +312,26 @@ offset = Vector2(0, -8)
 [node name="Collision" type="CollisionShape2D" parent="VillagerEastShop"]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="VillagerEastShop"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerEastShop"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="VillagerSouthLane" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(424, 376)
@@ -311,6 +351,26 @@ offset = Vector2(0, -8)
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
 
+[node name="Prompt" type="Label" parent="VillagerSouthLane"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerSouthLane"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="VillagerEastCottage" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(712, 360)
 collision_layer = 1
@@ -328,6 +388,26 @@ offset = Vector2(0, -8)
 [node name="Collision" type="CollisionShape2D" parent="VillagerEastCottage"]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="VillagerEastCottage"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="VillagerEastCottage"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="Villager05" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(136, 152)
@@ -347,6 +427,26 @@ offset = Vector2(0, -8)
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
 
+[node name="Prompt" type="Label" parent="Villager05"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager05"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="Villager06" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(136, 232)
 collision_layer = 1
@@ -364,6 +464,26 @@ offset = Vector2(0, -8)
 [node name="Collision" type="CollisionShape2D" parent="Villager06"]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager06"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager06"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="Villager07" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(520, 200)
@@ -383,6 +503,26 @@ offset = Vector2(0, -8)
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
 
+[node name="Prompt" type="Label" parent="Villager07"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager07"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="Villager08" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(744, 136)
 collision_layer = 1
@@ -400,6 +540,26 @@ offset = Vector2(0, -8)
 [node name="Collision" type="CollisionShape2D" parent="Villager08"]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager08"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager08"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="Villager09" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(648, 344)
@@ -419,6 +579,26 @@ offset = Vector2(0, -8)
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
 
+[node name="Prompt" type="Label" parent="Villager09"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager09"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="Villager10" type="CharacterBody2D" parent="." groups=["village_villager"]]
 position = Vector2(376, 360)
 collision_layer = 1
@@ -436,6 +616,26 @@ offset = Vector2(0, -8)
 [node name="Collision" type="CollisionShape2D" parent="Villager10"]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_villager")
+
+[node name="Prompt" type="Label" parent="Villager10"]
+visible = false
+offset_left = -40.0
+offset_top = -46.0
+offset_right = 40.0
+offset_bottom = -36.0
+text = "[E] Talk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speech" type="Label" parent="Villager10"]
+visible = false
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -18.0
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="VillageSheep01" type="CharacterBody2D" parent="." groups=["village_sheep"]]
 position = Vector2(730, 440)
