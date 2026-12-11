@@ -34,6 +34,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_player_attack_state.gd",
 	"res://tests/test_demon_attack_state.gd",
 	"res://tests/test_storm_encounter.gd",
+	"res://tests/test_overboard_transition.gd",
 ]
 
 var _failures: int = 0
