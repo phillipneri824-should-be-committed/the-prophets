@@ -27,5 +27,6 @@
   evidence: E3-S04-AC01 (warning/attack cadence). UX spec section 6.2, 6.3, and decision D4 notes.
 
 - source_spec: _bmad-output/implementation-artifacts/spec-3-4-combat-cadence-bounded-variation.md (split at checkpoint, 2026-12-11)
+  status: resolved (3-4c bounded storm deck variation)
   summary: 3-4c bounded storm deck variation. Seeded choice of 3 presets that change far-sea silhouettes and rain placement outside the 3-tile combat band only. Test that wave counts (2/3/4), Demon HP tiers, Checkpoint positions, and sailor positions are identical across all presets and seeds.
   evidence: E3-S04-AC02. Depends on 3-2 wave data existing for the invariant test to be meaningful.

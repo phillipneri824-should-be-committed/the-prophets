@@ -1,6 +1,7 @@
 extends Node2D
 
 const DialogueCatalogScript = preload("res://scripts/dialogue/dialogue_catalog.gd")
+const StormDeckVariationScript = preload("res://scripts/campaigns/jonah/storm_deck_variation.gd")
 const HARBOR_FRAMES := preload("res://art/characters/npcs/harbor_friend.tres")
 const TARGET_SCENE := preload("res://scenes/graybox/target_actor.tscn")
 
@@ -62,6 +63,7 @@ func _ready() -> void:
 	_configure_hud()
 	_configure_protected_crew()
 	_configure_actor_outlines()
+	_apply_storm_deck_variation()
 	_begin_storm_flow()
 
 
@@ -156,6 +158,12 @@ func _configure_actor_outlines() -> void:
 		var outline := actor.get_node_or_null("InkOutline")
 		if outline != null:
 			actor.move_child(outline, 0)
+
+
+## Bounded deck dressing (E3-S04-AC02): one seeded preset per deck entry. Dressing only.
+func _apply_storm_deck_variation() -> void:
+	var variation_seed := randi()
+	StormDeckVariationScript.apply(self, StormDeckVariationScript.preset_for_seed(variation_seed))
 
 
 ## Opening beat: framing page first (once), then the storm waves.
