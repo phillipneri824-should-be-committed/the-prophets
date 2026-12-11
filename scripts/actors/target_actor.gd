@@ -15,6 +15,8 @@ signal reacted(is_innocent: bool)
 @export var hit_inert: bool = false
 @export var attacks_enabled: bool = false
 @export var warning_duration: float = GrayboxConfig.DEMON_WARNING_SECONDS
+## The Epic 1 arena Demon shares `RunState.transient["demon_hp"]`. Storm Demons keep their own HP.
+@export var persists_hp_to_run_state: bool = true
 @onready var visual: AnimatedSprite2D = $Visual
 @onready var status_label: Label = $Status
 @onready var warning_ring: Node2D = $WarningRing
@@ -59,7 +61,10 @@ func _physics_process(delta: float) -> void:
 		contact_area.monitoring = false
 		warning_ring.set_warning(false, 0.0)
 		return
-	if RunState.blocks_player_control() or bool(RunState.transient.get("dialogue_active", false)):
+	# No new warning during the storm restore grace (§6.7). A pending warning is cancelled and
+	# starts again after the grace.
+	var grace := float(RunState.transient.get("restore_grace_remaining", 0.0))
+	if RunState.blocks_player_control() or bool(RunState.transient.get("dialogue_active", false)) or grace > 0.0:
 		_attack_state.cancel()
 		contact_area.monitoring = false
 		warning_ring.set_warning(false, 0.0)
@@ -84,7 +89,7 @@ func receive_attack(damage: int) -> Dictionary:
 		return result
 	reacted.emit(target_kind == "innocent")
 	_play_reaction()
-	if target_kind == "demon":
+	if target_kind == "demon" and persists_hp_to_run_state:
 		RunState.transient["demon_hp"] = _state.hp
 		RunState.state_changed.emit()
 	_update_status()
@@ -187,8 +192,13 @@ func _update_status() -> void:
 	hp_pips.visible = children.size() > 0
 
 
+## True once the Demon has been banished (or is playing its banish animation).
+func is_banished() -> bool:
+	return _defeat_started
+
+
 func _sync_from_run_state() -> void:
-	if target_kind != "demon" or _state == null:
+	if target_kind != "demon" or _state == null or not persists_hp_to_run_state:
 		return
 	_state.hp = maxi(0, int(RunState.transient.get("demon_hp", starting_hp)))
 	_state.is_defeated = _state.hp == 0

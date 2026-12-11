@@ -2,6 +2,15 @@ extends Node2D
 
 const DialogueCatalogScript = preload("res://scripts/dialogue/dialogue_catalog.gd")
 const HARBOR_FRAMES := preload("res://art/characters/npcs/harbor_friend.tres")
+const TARGET_SCENE := preload("res://scenes/graybox/target_actor.tscn")
+
+const FRAMING_ENTRY_ID := "dlg.ship.storm_escalation.1"
+const RESCUE_ENTRY_ID := "dlg.ship.rescue"
+const FRAMED_FLAG := "ship.storm_framed"
+const RESCUE_FLAG := "ship.rescue_done"
+const CP3_FLAG := "ship.cp3_reached"
+const DECK_SCENE_ID := "ship_deck"
+const DECK_FLOOR_Y := 288.0
 
 ## Combat band at actors' feet (3 tiles = 48 art px above floor y=288) kept clear of rain/spray.
 const COMBAT_BAND_TOP_Y := 240.0
@@ -13,11 +22,17 @@ const COMBAT_BAND_TOP_Y := 240.0
 @onready var storm_dialogue_layer: CanvasLayer = $StormDialogueLayer
 @onready var storm_speaker: Label = $StormDialogueLayer/Panel/VBox/Speaker
 @onready var storm_text: Label = $StormDialogueLayer/Panel/VBox/Text
+@onready var demons_root: Node2D = $Demons
 
 var _bob_time := 0.0
+## True while any locked storm page (framing, escalation, rescue) is open.
 var _framing_active := false
+var _page_id := ""
+var _page_on_complete := Callable()
 var _deck_base_y := 0.0
 var _sea_base_y := 0.0
+var _wave_active := false
+var _current_wave := 0
 
 
 func _ready() -> void:
@@ -27,7 +42,7 @@ func _ready() -> void:
 	_configure_hud()
 	_configure_protected_crew()
 	_configure_actor_outlines()
-	_trigger_storm_framing_if_needed()
+	_begin_storm_flow()
 
 
 func _exit_tree() -> void:
@@ -46,6 +61,8 @@ func _process(delta: float) -> void:
 	var bob_px := roundf(sin(_bob_time * 2.2))
 	deck_visual.position.y = _deck_base_y + bob_px
 	far_sea.position.y = _sea_base_y - bob_px
+	if _wave_active and _living_demon_count() == 0:
+		_on_wave_cleared(_current_wave)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,18 +74,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			complete_storm_framing_page()
 
 
+## Closes the open locked storm page (framing, escalation, or rescue) and runs its follow-up.
 func complete_storm_framing_page() -> void:
 	if not _framing_active:
 		return
+	var completed_id := _page_id
+	var on_complete := _page_on_complete
 	_framing_active = false
+	_page_id = ""
+	_page_on_complete = Callable()
 	storm_dialogue_layer.visible = false
 	RunState.transient["dialogue_active"] = false
 	RunState.leave_unsafe_state("dialogue")
-	if RunState.selected_slot_id > 0 and SaveService.has_save(RunState.selected_slot_id):
-		SaveService.record_story_flag("ship.storm_framed", true)
-	else:
-		RunState.record_story_flag("ship.storm_framed", true)
+	if completed_id == FRAMING_ENTRY_ID:
+		if RunState.selected_slot_id > 0 and SaveService.has_save(RunState.selected_slot_id):
+			SaveService.record_story_flag(FRAMED_FLAG, true)
+		else:
+			RunState.record_story_flag(FRAMED_FLAG, true)
 	RunState.state_changed.emit()
+	if on_complete.is_valid():
+		on_complete.call()
 
 
 func _configure_hud() -> void:
@@ -108,20 +133,129 @@ func _configure_actor_outlines() -> void:
 			actor.move_child(outline, 0)
 
 
-func _trigger_storm_framing_if_needed() -> void:
+## Opening beat: framing page first (once), then the storm waves.
+func _begin_storm_flow() -> void:
+	if _is_framed():
+		_start_next_wave()
+		return
+	if not _show_page(FRAMING_ENTRY_ID, _start_next_wave):
+		_start_next_wave()
+
+
+func _is_framed() -> bool:
 	var flags: Dictionary = RunState.durable.get("story_flags", {})
-	if bool(flags.get("ship.storm_framed", false)):
-		return
-	var entry := DialogueCatalogScript.require_entry("dlg.ship.storm_escalation.1")
+	return bool(flags.get(FRAMED_FLAG, false))
+
+
+## Opens a locked page (dialogue layer) for one dialogue entry. Returns false if the entry is missing.
+func _show_page(dialogue_id: String, on_complete: Callable) -> bool:
+	var entry := DialogueCatalogScript.require_entry(dialogue_id)
 	if entry.is_empty():
-		return
+		return false
 	var pages: Array = entry.get("pages", [])
 	if pages.is_empty():
-		return
+		return false
 	var page: Dictionary = pages[0]
 	_framing_active = true
+	_page_id = dialogue_id
+	_page_on_complete = on_complete
 	storm_speaker.text = str(page.get("speaker", "Captain"))
 	storm_text.text = str(page.get("text", ""))
 	storm_dialogue_layer.visible = true
 	RunState.transient["dialogue_active"] = true
 	RunState.enter_unsafe_state("dialogue")
+	return true
+
+
+func _start_next_wave() -> void:
+	if _wave_active or _framing_active:
+		return
+	var done := RunStateLogic.storm_waves_completed(RunState.durable, RunState.transient)
+	if done >= GrayboxConfig.STORM_WAVES.size():
+		return
+	var next := done + 1
+	if next == 1:
+		_spawn_wave(1)
+		return
+	if _show_page("dlg.ship.storm_escalation.%d" % next, _spawn_wave.bind(next)):
+		return
+	_spawn_wave(next)
+
+
+func _spawn_wave(wave_number: int) -> void:
+	var spec: Dictionary = GrayboxConfig.STORM_WAVES[wave_number - 1]
+	for x in spec["spawn_x"]:
+		var demon := TARGET_SCENE.instantiate() as Node2D
+		demon.set("target_kind", "demon")
+		demon.set("starting_hp", int(spec["hp"]))
+		demon.set("attacks_enabled", true)
+		demon.set("persists_hp_to_run_state", false)
+		demon.position = Vector2(float(x), DECK_FLOOR_Y)
+		demons_root.add_child(demon)
+	_current_wave = wave_number
+	_wave_active = true
+
+
+func _living_demon_count() -> int:
+	var count := 0
+	for demon in demons_root.get_children():
+		if is_instance_valid(demon) and not demon.is_queued_for_deletion() and not demon.is_banished():
+			count += 1
+	return count
+
+
+func _on_wave_cleared(wave_number: int) -> void:
+	_wave_active = false
+	_set_storm_state(wave_number, _storm_rescued())
+	if wave_number == 1:
+		# Rescue interlude (one action). Its checkpoint (CP1) is recorded after the action, so a
+		# later failure never replays the rescue.
+		if not _show_page(RESCUE_ENTRY_ID, _on_rescue_complete):
+			_on_rescue_complete()
+		return
+	if wave_number == GrayboxConfig.STORM_WAVES.size():
+		_commit_final_checkpoint()
+		return
+	_record_local_checkpoint(wave_number)
+	_start_next_wave()
+
+
+func _on_rescue_complete() -> void:
+	_set_storm_state(1, true)
+	_record_local_checkpoint(1)
+	_start_next_wave()
+
+
+## CP1 and CP2: in-session local snapshots, full HP (D2). Not written to disk (D13).
+func _record_local_checkpoint(wave_number: int) -> void:
+	var local := RunStateLogic.fresh_transient()
+	local["player_hp"] = GrayboxConfig.STARTING_HP
+	local["storm"] = {"wave": wave_number, "demons": [], "rescued": _storm_rescued()}
+	var cp_id := str(GrayboxConfig.STORM_CHECKPOINT_IDS[wave_number])
+	var spawn: Vector2 = GrayboxConfig.SAFE_CHECKPOINTS[cp_id]
+	RunState.set_local_checkpoint(cp_id, DECK_SCENE_ID, spawn, local)
+
+
+## CP3: atomic Safe Resume Point on disk (D9), with the durable rescue and CP3 flags.
+func _commit_final_checkpoint() -> void:
+	RunState.record_story_flag(RESCUE_FLAG, true)
+	RunState.record_story_flag(CP3_FLAG, true)
+	var spawn: Vector2 = GrayboxConfig.SAFE_CHECKPOINTS["ship_deck-cp3"]
+	var candidate := RunState.build_safe_boundary_candidate(
+		DECK_SCENE_ID,
+		"ship_deck-cp3",
+		spawn,
+		true,
+	)
+	SaveService.commit_safe_boundary(candidate)
+	RunState.state_changed.emit()
+
+
+func _storm_rescued() -> bool:
+	var storm: Dictionary = RunState.transient.get("storm", {})
+	return bool(storm.get("rescued", false))
+
+
+func _set_storm_state(wave_number: int, rescued: bool) -> void:
+	RunState.transient["storm"] = {"wave": wave_number, "demons": [], "rescued": rescued}
+	RunState.state_changed.emit()
