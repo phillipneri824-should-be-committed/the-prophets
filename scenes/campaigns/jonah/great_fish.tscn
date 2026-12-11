@@ -1,0 +1,67 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaigns/jonah/great_fish.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/top_down_player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/graybox/hud.tscn" id="3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(672, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(16, 384)
+
+[node name="GreatFish" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.114, 0.231, 0.325, 1)
+
+[node name="InteriorRibs" type="ColorRect" parent="."]
+offset_left = 24.0
+offset_top = 48.0
+offset_right = 616.0
+offset_bottom = 336.0
+color = Color(0.157, 0.278, 0.369, 1)
+
+[node name="ChamberFloor" type="ColorRect" parent="."]
+offset_left = 40.0
+offset_top = 64.0
+offset_right = 600.0
+offset_bottom = 320.0
+color = Color(0.2, 0.325, 0.412, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(320, -8)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="South" type="CollisionShape2D" parent="Walls"]
+position = Vector2(320, 368)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-8, 180)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(648, 180)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = 120.0
+offset_top = 16.0
+offset_right = 520.0
+offset_bottom = 40.0
+text = "THE GREAT FISH"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(320, 300)
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+map_allowed = false

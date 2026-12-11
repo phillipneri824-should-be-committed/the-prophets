@@ -6,17 +6,33 @@ const TARGET_SCENE := preload("res://scenes/graybox/target_actor.tscn")
 
 const FRAMING_ENTRY_ID := "dlg.ship.storm_escalation.1"
 const RESCUE_ENTRY_ID := "dlg.ship.rescue"
+const OVERBOARD_ENTRY_ID := "dlg.ship.overboard"
 const FRAMED_FLAG := "ship.storm_framed"
 const RESCUE_FLAG := "ship.rescue_done"
 const CP3_FLAG := "ship.cp3_reached"
 const DECK_SCENE_ID := "ship_deck"
+const FISH_SCENE_ID := "great_fish"
 const DECK_FLOOR_Y := 288.0
+
+## Overboard climax timings (UX §8, E3-S03): forced sequence, non-gory, no player choice.
+const OVERBOARD_HOLD_SECONDS := 1.0
+const OVERBOARD_PEAK_SECONDS := 1.0
+const OVERBOARD_THROW_SECONDS := 0.8
+const OVERBOARD_FADE_SECONDS := 1.0
+const SKY_BRIGHTEN_ALPHA := 0.18
+const RAIL_EXIT_X := 896.0
+const RAIL_EXIT_Y := 348.0
+
+enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
 ## Combat band at actors' feet (3 tiles = 48 art px above floor y=288) kept clear of rain/spray.
 const COMBAT_BAND_TOP_Y := 240.0
 
 @onready var deck_visual: Node2D = $DeckVisual
 @onready var far_sea: ColorRect = $FarSea
+@onready var sky_flash: ColorRect = $SkyFlash
+@onready var water_fade: ColorRect = $WaterFadeLayer/WaterFade
+@onready var player: CharacterBody2D = $Player
 @onready var rain_layer: Node2D = $RainLayer
 @onready var hud: CanvasLayer = $HUD
 @onready var storm_dialogue_layer: CanvasLayer = $StormDialogueLayer
@@ -25,7 +41,7 @@ const COMBAT_BAND_TOP_Y := 240.0
 @onready var demons_root: Node2D = $Demons
 
 var _bob_time := 0.0
-## True while any locked storm page (framing, escalation, rescue) is open.
+## True while any locked storm page (framing, escalation, rescue, overboard) is open.
 var _framing_active := false
 var _page_id := ""
 var _page_on_complete := Callable()
@@ -33,6 +49,10 @@ var _deck_base_y := 0.0
 var _sea_base_y := 0.0
 var _wave_active := false
 var _current_wave := 0
+var _climax_phase: int = ClimaxPhase.NONE
+var _climax_timer := 0.0
+var _throw_start_pos := Vector2.ZERO
+var _climax_locked := false
 
 
 func _ready() -> void:
@@ -46,8 +66,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if _framing_active:
+	if _framing_active or _climax_locked:
 		_framing_active = false
+		_climax_locked = false
 		if bool(RunState.transient.get("dialogue_active", false)):
 			RunState.transient["dialogue_active"] = false
 		RunState.leave_unsafe_state("dialogue")
@@ -61,6 +82,9 @@ func _process(delta: float) -> void:
 	var bob_px := roundf(sin(_bob_time * 2.2))
 	deck_visual.position.y = _deck_base_y + bob_px
 	far_sea.position.y = _sea_base_y - bob_px
+	if _climax_phase != ClimaxPhase.NONE:
+		advance_overboard_climax(delta)
+		return
 	if _wave_active and _living_demon_count() == 0:
 		_on_wave_cleared(_current_wave)
 
@@ -84,8 +108,9 @@ func complete_storm_framing_page() -> void:
 	_page_id = ""
 	_page_on_complete = Callable()
 	storm_dialogue_layer.visible = false
-	RunState.transient["dialogue_active"] = false
-	RunState.leave_unsafe_state("dialogue")
+	if not _climax_locked:
+		RunState.transient["dialogue_active"] = false
+		RunState.leave_unsafe_state("dialogue")
 	if completed_id == FRAMING_ENTRY_ID:
 		if RunState.selected_slot_id > 0 and SaveService.has_save(RunState.selected_slot_id):
 			SaveService.record_story_flag(FRAMED_FLAG, true)
@@ -168,10 +193,11 @@ func _show_page(dialogue_id: String, on_complete: Callable) -> bool:
 
 
 func _start_next_wave() -> void:
-	if _wave_active or _framing_active:
+	if _wave_active or _framing_active or _climax_phase != ClimaxPhase.NONE:
 		return
 	var done := RunStateLogic.storm_waves_completed(RunState.durable, RunState.transient)
 	if done >= GrayboxConfig.STORM_WAVES.size():
+		_start_overboard_climax()
 		return
 	var next := done + 1
 	if next == 1:
@@ -215,6 +241,7 @@ func _on_wave_cleared(wave_number: int) -> void:
 		return
 	if wave_number == GrayboxConfig.STORM_WAVES.size():
 		_commit_final_checkpoint()
+		_start_overboard_climax()
 		return
 	_record_local_checkpoint(wave_number)
 	_start_next_wave()
@@ -259,3 +286,95 @@ func _storm_rescued() -> bool:
 func _set_storm_state(wave_number: int, rescued: bool) -> void:
 	RunState.transient["storm"] = {"wave": wave_number, "demons": [], "rescued": rescued}
 	RunState.state_changed.emit()
+
+
+## Step 1 of the forced overboard climax (E3-S03 / UX §8): hold 1.0 s with controls locked.
+func _start_overboard_climax() -> void:
+	if _climax_phase != ClimaxPhase.NONE:
+		return
+	_climax_phase = ClimaxPhase.HOLD
+	_climax_timer = 0.0
+	_climax_locked = true
+	RunState.transient["dialogue_active"] = true
+	RunState.enter_unsafe_state("dialogue")
+
+
+## Steps the forced overboard climax forward by `delta` seconds (game time; paused when tree paused).
+func advance_overboard_climax(delta: float) -> void:
+	if _climax_phase == ClimaxPhase.NONE or _climax_phase == ClimaxPhase.DONE:
+		return
+	match _climax_phase:
+		ClimaxPhase.HOLD:
+			_climax_timer += delta
+			if _climax_timer >= OVERBOARD_HOLD_SECONDS:
+				_climax_phase = ClimaxPhase.DIALOGUE
+				_climax_timer = 0.0
+				if not _show_page(OVERBOARD_ENTRY_ID, _on_overboard_page_complete):
+					_on_overboard_page_complete()
+		ClimaxPhase.DIALOGUE:
+			pass
+		ClimaxPhase.STORM_PEAK:
+			_climax_timer += delta
+			if sky_flash != null:
+				var peak_ratio := clampf(1.0 - (_climax_timer / OVERBOARD_PEAK_SECONDS), 0.0, 1.0)
+				sky_flash.color = Color(1.0, 1.0, 1.0, SKY_BRIGHTEN_ALPHA * peak_ratio)
+			if _climax_timer >= OVERBOARD_PEAK_SECONDS:
+				if sky_flash != null:
+					sky_flash.color = Color(1.0, 1.0, 1.0, 0.0)
+				_begin_throw()
+		ClimaxPhase.THROW:
+			_climax_timer += delta
+			var t := clampf(_climax_timer / OVERBOARD_THROW_SECONDS, 0.0, 1.0)
+			if player != null:
+				player.position = _throw_start_pos.lerp(Vector2(RAIL_EXIT_X, RAIL_EXIT_Y), t)
+			if _climax_timer >= OVERBOARD_THROW_SECONDS:
+				_climax_phase = ClimaxPhase.WATER_FADE
+				_climax_timer = 0.0
+		ClimaxPhase.WATER_FADE:
+			_climax_timer += delta
+			var fade_alpha := clampf(_climax_timer / OVERBOARD_FADE_SECONDS, 0.0, 1.0)
+			if water_fade != null:
+				water_fade.color = Color(0.114, 0.231, 0.325, fade_alpha)
+			if _climax_timer >= OVERBOARD_FADE_SECONDS:
+				_climax_phase = ClimaxPhase.DONE
+				_commit_fish_entry_boundary()
+
+
+func _on_overboard_page_complete() -> void:
+	_climax_phase = ClimaxPhase.STORM_PEAK
+	_climax_timer = 0.0
+	if sky_flash != null:
+		sky_flash.color = Color(1.0, 1.0, 1.0, SKY_BRIGHTEN_ALPHA)
+
+
+func _begin_throw() -> void:
+	_climax_phase = ClimaxPhase.THROW
+	_climax_timer = 0.0
+	if player != null:
+		player.set_physics_process(false)
+		_throw_start_pos = player.position
+		var visual := player.get_node_or_null("Visual") as AnimatedSprite2D
+		if visual != null and visual.sprite_frames != null and visual.sprite_frames.has_animation(&"fall"):
+			visual.play(&"fall")
+
+
+## Step 6: atomic fish-entry save boundary (`chapter=great_fish`) and transition to `great_fish`.
+func _commit_fish_entry_boundary() -> void:
+	_climax_locked = false
+	RunState.transient["dialogue_active"] = false
+	RunState.leave_unsafe_state("dialogue")
+	var prev_durable := RunState.durable.duplicate(true)
+	RunState.set_chapter(FISH_SCENE_ID)
+	RunState.set_site(FISH_SCENE_ID)
+	var fish_spawn: Vector2 = GrayboxConfig.SAFE_SPAWNS[FISH_SCENE_ID]
+	var candidate := RunState.build_safe_boundary_candidate(
+		FISH_SCENE_ID,
+		"%s-arrival" % FISH_SCENE_ID,
+		fish_spawn,
+		true,
+	)
+	var commit_result: Dictionary = SaveService.commit_safe_boundary(candidate)
+	if not bool(commit_result.get("ok", false)):
+		RunState.rollback_durable(prev_durable)
+		return
+	TransitionService.request(FISH_SCENE_ID, fish_spawn, false)

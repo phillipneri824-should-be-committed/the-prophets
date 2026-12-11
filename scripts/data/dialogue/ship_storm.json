@@ -43,5 +43,14 @@
         "text": "The deck is pitching! Four more are at the rail. Hold them off—every man aboard is counting on you."
       }
     ]
+  },
+  "dlg.ship.overboard": {
+    "id": "dlg.ship.overboard",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "The storm will not quiet—the sea demands what you spoke, Jonah! Forgive us, Lord, for what we must do! Over the rail!"
+      }
+    ]
   }
 }
