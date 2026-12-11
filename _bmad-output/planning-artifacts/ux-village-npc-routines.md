@@ -47,7 +47,7 @@ When a design question has a well-established answer in RPG conventions, use tha
 
 | Knob | Starting value | Notes |
 | --- | --- | --- |
-| Ambient villagers | 6 | Current count is 4 plus 2 new routine-driven villagers |
+| Ambient villagers | 10 | Current count is 4 plus 6 routine-driven villagers (approved at routines checkpoint) |
 | Waypoint pause | 3–8 s | Per waypoint |
 | Indoor stay | 4–12 s | Randomized per visit |
 | Max outdoor villagers in one area | 2 | Soft cap, enforced by routing |

@@ -80,6 +80,14 @@ func _in_side_path(cell: Vector2i) -> bool:
 	return false
 
 
+## True for cells a villager may walk: the street rows and the side-paths. The single walkable
+## source for village routing (spec-village-npc-routines).
+func is_path_cell(cell: Vector2i) -> bool:
+	if street and cell.y in ROAD_ROWS and cell.x >= ROAD_FIRST_COLUMN and cell.x <= road_last_column:
+		return true
+	return _in_side_path(cell)
+
+
 ## Well-mixed per-cell hash, so scattered detail doesn't line up in diagonals.
 static func _hash(x: int, y: int) -> int:
 	var h := (x * 374761393 + y * 668265263) & 0xffffffff
