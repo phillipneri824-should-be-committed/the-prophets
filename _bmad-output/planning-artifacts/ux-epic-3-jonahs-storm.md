@@ -1,10 +1,10 @@
 ---
 title: "UX & Visual Spec: Epic 3 — Jonah's Storm (Joppa boarding, shifting deck, three waves, overboard)"
 status: 'approved-for-story-creation'
-version: '1.2'
+version: '1.3'
 owner: 'UX (Sally)'
 approver: 'johnh'
-date: '2026-12-10'
+date: '2026-12-11'
 stories: 'E3-S01, E3-S02, E3-S03, E3-S04 (epics.md)'
 baseline: '_bmad-output/planning-artifacts/decision-2026-12-10-16px-baseline.md'
 art_inputs:
@@ -118,11 +118,11 @@ Rules:
 
 | Layer | Content | Rule |
 | --- | --- | --- |
-| 0. Sky | Storm-navy gradient (`#1D3B53` family) | Far background. Never behind the combat band at full value. |
-| 1. Far sea | Wave silhouettes, `#88B5C3` crest highlights (sampled), dark trough `#1D3B53` (proposed) | Low detail, desaturated, **no sprite overlap with combat band**. |
-| 2. Deck | Warm wood: `#E0C4A2` boards, `#C77857` timbers, `#83553E` seams | Main floor. Carries the outline. |
+| 0. Sky | Stepped 3-band storm-navy gradient (`#132638` → `#1D3B53` → `#264B66`), low storm cloud silhouettes, upper sky-band lightning brighten (`SkyFlash`) | Far background. Never behind the combat band at full value. Ambient lightning ≤ 14% white alpha, ≥ 4.5 s interval, 0.35 s decay. |
+| 1. Far sea | Deep trough (`#1D3B53`), horizon swell (`#2B536E`), 3 slow-scrolling pixel wave rows (`#88B5C3` crests, `#E0F9FE` foam highlights), plus seeded `SeaSilhouettes` | Low detail, desaturated, **no sprite overlap with combat band** (strictly above `y = 240`). |
+| 2. Deck | Warm wood (`#E0C4A2` main boards, `#C77857` timber highlights, `#83553E` staggered plank seams & lower hull trim), rail & spaced balusters (`#9A744F` with `#3F2631` INK outlines), central mast with yardarm, furled storm sail, rope lashings & diagonal shrouds, and stern/bow crates, barrels, and coiled rope | Main floor. Preserves 3.18:1 Demon contrast (D6). Props stay at deck edges (`x < 56`, `x > 804`) or mast base so actors remain unobstructed. |
 | 3. Actors | Jonah, sailors, Captain, Demons | Outlined (§5.4). |
-| 4. Foreground | Rain streaks, spray | Sparse. **Never drawn over the 3-tile band** at Jonah's feet and the Demons' feet. |
+| 4. Foreground | Sparse animated rain streaks (falling & wrapping strictly within `y = 168..238`) | Sparse. **Never drawn over the 3-tile band** (`y >= 240`) at Jonah's feet and the Demons' feet. |
 | 5. HUD | Hearts, wave label, pips, prompts | Above everything. Never obscured by rain. |
 
 ### 5.3 Measured contrast (WCAG 2.x, measured from the repo sprites and palette)
@@ -376,3 +376,4 @@ Non-blocking items found in the Phase B review (see `shortlist.md`):
 - **v1.0 (2026-12-10):** approved by johnh. Decisions D1–D8.
 - **v1.1 (2026-12-10):** Adds D9–D13. D9 (CP3 disk save) and D11 (fish-entry stub) were answered by johnh. D12 and D13 are Sally's defaults, for johnh to confirm. Adds §4.1 save and restore rules and §6.7 restore grace. Corrects §13.1: no schema bump is needed. Adds §13.8 architect review items.
 - **v1.2 (2026-12-10):** johnh confirmed D12 (grace on every storm restore) and D13 (CP1 and CP2 stay local). No other changes.
+- **v1.3 (2026-12-11):** Fleshed out §5.2 storm deck & environment layering (stepped storm sky + clouds + ambient lightning cadence, animated 3-row far-sea waves, planked deck boards + balusters + mast/yardarm/furled sail/rigging + edge cargo props, and animated rain bounded above `y = 240`). Implemented in `storm_deck_backdrop.gd`, `storm_deck_visual.gd`, `ship_deck.tscn`, and `ship_deck.gd`.

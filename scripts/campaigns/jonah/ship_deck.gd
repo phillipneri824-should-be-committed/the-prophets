@@ -28,6 +28,11 @@ enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
 ## Combat band at actors' feet (3 tiles = 48 art px above floor y=288) kept clear of rain/spray.
 const COMBAT_BAND_TOP_Y := 240.0
+## Ambient storm lightning (UX §5.4: never faster than 1 event per 4 s, never above 20% alpha).
+const AMBIENT_LIGHTNING_INTERVAL := 5.0
+const AMBIENT_LIGHTNING_DURATION := 0.35
+const AMBIENT_LIGHTNING_ALPHA := 0.14
+const RAIN_FALL_SPEED := 52.0
 
 @onready var deck_visual: Node2D = $DeckVisual
 @onready var far_sea: ColorRect = $FarSea
@@ -54,6 +59,8 @@ var _climax_phase: int = ClimaxPhase.NONE
 var _climax_timer := 0.0
 var _throw_start_pos := Vector2.ZERO
 var _climax_locked := false
+var _lightning_cooldown := 2.8
+var _lightning_remaining := 0.0
 
 
 func _ready() -> void:
@@ -84,11 +91,45 @@ func _process(delta: float) -> void:
 	var bob_px := roundf(sin(_bob_time * 2.2))
 	deck_visual.position.y = _deck_base_y + bob_px
 	far_sea.position.y = _sea_base_y - bob_px
+	_update_rain(delta)
 	if _climax_phase != ClimaxPhase.NONE:
 		advance_overboard_climax(delta)
 		return
+	_update_ambient_lightning(delta)
 	if _wave_active and _living_demon_count() == 0:
 		_on_wave_cleared(_current_wave)
+
+
+func _update_rain(delta: float) -> void:
+	if rain_layer == null:
+		return
+	var min_y: float = StormDeckVariationScript.VISIBLE_TOP_Y
+	var max_top_y: float = COMBAT_BAND_TOP_Y - StormDeckVariationScript.RAIN_DROP_SIZE.y - 2.0
+	var span := maxf(1.0, max_top_y - min_y)
+	for child in rain_layer.get_children():
+		var drop := child as ColorRect
+		if drop == null or not drop.visible:
+			continue
+		var next_top := drop.offset_top + RAIN_FALL_SPEED * delta
+		if next_top > max_top_y:
+			next_top = min_y + fmod(next_top - min_y, span)
+		drop.offset_top = next_top
+		drop.offset_bottom = next_top + StormDeckVariationScript.RAIN_DROP_SIZE.y
+
+
+func _update_ambient_lightning(delta: float) -> void:
+	if sky_flash == null:
+		return
+	if _lightning_remaining > 0.0:
+		_lightning_remaining = maxf(0.0, _lightning_remaining - delta)
+		var ratio := _lightning_remaining / AMBIENT_LIGHTNING_DURATION
+		sky_flash.color = Color(1.0, 1.0, 1.0, AMBIENT_LIGHTNING_ALPHA * ratio)
+		return
+	_lightning_cooldown -= delta
+	if _lightning_cooldown <= 0.0:
+		_lightning_cooldown = AMBIENT_LIGHTNING_INTERVAL
+		_lightning_remaining = AMBIENT_LIGHTNING_DURATION
+		sky_flash.color = Color(1.0, 1.0, 1.0, AMBIENT_LIGHTNING_ALPHA)
 
 
 func _unhandled_input(event: InputEvent) -> void:
