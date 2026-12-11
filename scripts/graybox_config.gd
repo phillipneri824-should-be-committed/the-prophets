@@ -18,6 +18,10 @@ const SIDE_SCROLL_GRAVITY := 490.0
 const ATTACK_DAMAGE := 1
 const ATTACK_COOLDOWN_SECONDS := 0.16
 const ATTACK_DURATION_SECONDS := 0.2
+const ATTACK_STARTUP_SECONDS := 0.20
+const ATTACK_ACTIVE_SECONDS := 0.18
+const ATTACK_RECOVERY_SECONDS := 0.22
+const ATTACK_REACH_PX := 24.0
 
 const TOWN_SCENE := "res://scenes/graybox/top_down_town.tscn"
 const ARENA_SCENE := "res://scenes/graybox/side_scroll_arena.tscn"
