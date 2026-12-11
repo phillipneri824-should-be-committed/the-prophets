@@ -11,3 +11,7 @@
 - source_spec: _bmad-output/planning-artifacts/ux-towns-and-overworld.md (Gath-hepher enterable buildings, deferred from spec-gath-hepher-village-layout.md)
   summary: Enterable buildings and interiors. Build the universal [E] Enter prompt and fade-cut into one-room interiors for Jonah's house and the 2 shops. Add open doorway cues for the shops, and a personal porch detail on Jonah's house, once those interiors exist. Exit is frictionless by default.
   evidence: The village spec ships closed shop fronts and a non-enterable Jonah's house. No interior scene pattern exists yet. StoryInteractable's [E] Talk prompt is NPC-only.
+
+- source_spec: _bmad-output/implementation-artifacts/spec-gath-hepher-village-layout.md (playtest feedback)
+  summary: Gath-hepher village polish & UX/art pass. (1) Priority UX/art replacement for house and shop sprites (current 2-tile kenney_tiny_town strips have a vertical seam and look unsuitable). (2) Enable Y-sort roof occlusion so walking behind a building hides the player behind the roof. (3) Break up the rote two-row building grid into organic clusters with wider spacing, dirt paths, and side-streets. (4) Add NPC model/palette variation so villagers do not all share harbor_friend.tres. (5) Add collision to free-roaming village sheep so the player cannot walk through them.
+  evidence: Playtest review of feat/gath-hepher-village-layout (commit 93e191e).
