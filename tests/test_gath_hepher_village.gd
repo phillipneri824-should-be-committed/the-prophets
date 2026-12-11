@@ -153,10 +153,13 @@ func test_village_villagers_are_inert() -> Dictionary:
 	if villagers.size() != 10:
 		problems.append("count %d is not 10" % villagers.size())
 	for villager in villagers:
-		if villager.has_method("interact"):
-			problems.append("%s exposes interact()" % villager.name)
+		# interact() is allowed since spec-village-greetings; it is gated there (see test_gath_hepher_greetings).
 		if villager.get_node_or_null("Status") != null:
 			problems.append("%s has a nameplate" % villager.name)
+		var prompt := villager.get_node_or_null("Prompt") as Label
+		var speech := villager.get_node_or_null("Speech") as Label
+		if prompt == null or speech == null or prompt.visible or speech.visible:
+			problems.append("%s greeting labels missing or visible at start" % villager.name)
 	_cleanup(hub)
 	await Engine.get_main_loop().process_frame
 	return _expect(problems.is_empty(), "villager rules broken: %s" % [problems])

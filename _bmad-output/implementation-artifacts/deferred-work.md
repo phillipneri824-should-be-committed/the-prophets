@@ -17,5 +17,6 @@
   evidence: Playtest review of feat/gath-hepher-village-layout (commit 93e191e).
 
 - source_spec: _bmad-output/planning-artifacts/ux-village-npc-routines.md (split from spec-village-npc-routines.md)
+  status: resolved (spec-village-greetings, branch feat/village-greetings)
   summary: Trivial [E] greetings for village villagers. After heard_call, a walking or pausing villager shows "[E] Talk" in reach; E stops it, faces Jonah, shows one line from a shared pool (no repeat for the same villager), then resumes. Needs a Prompt and Speech label on each villager and a conflict decision with the layout spec's no-interact rule.
   evidence: Split at the spec-village-npc-routines checkpoint. Routines ship first; the layout spec's "no interact(), no [E] prompt" rule for villagers stays in force until this follow-up renegotiates it.

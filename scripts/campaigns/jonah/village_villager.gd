@@ -3,12 +3,14 @@ extends CharacterBody2D
 ## Ambient villager (spec-village-npc-routines). Loops through its waypoints, then home, over the
 ## village path network. A stop on a building door is a visit: the villager takes the door, goes
 ## inside (hidden, no collider) for a few seconds, and walks back out. It yields to the player and
-## never pushes. It moves by position, so it does not use move_and_slide. No interact(), no [E]
-## prompt, no nameplate: greetings are deferred.
+## never pushes. It moves by position, so it does not use move_and_slide. After the Call, a walking
+## or pausing villager can greet Jonah with one line (spec-village-greetings). No nameplate.
 
 const VillageRoutes := preload("res://scripts/campaigns/jonah/village_routes.gd")
 
-enum State { IDLE, WALK, PAUSE, DOOR_WAIT, INSIDE }
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+
+enum State { IDLE, WALK, PAUSE, DOOR_WAIT, INSIDE, GREET }
 
 const SPEED := 20.0
 const ARRIVE_DISTANCE := 1.5
@@ -25,11 +27,32 @@ const CROWD_RETRY := 2.0
 const DOOR_WAIT_LIMIT := 15.0
 const PAUSE_RANGE := Vector2(3.0, 8.0)
 const VISIT_RANGE := Vector2(4.0, 12.0)
+## Greeting: one line, then the villager resumes its route to the same stop.
+const GREET_SECONDS := 2.5
+## The gate approach: street cells west of x = 320 px on these rows never hold a stop.
+const GATE_CELL_X := 20
+const GATE_ROWS := [15, 16]
+## Shared everyday pool (UX doc section 3). Nothing here is quest or story content.
+const GREET_LINES: PackedStringArray = [
+	"Morning, Jonah.",
+	"Dry road today.",
+	"Mind the ruts by the well.",
+	"Bread's still warm, if you're passing the house.",
+	"The olives are coming in early this year.",
+	"Those sheep are getting out again.",
+	"Hot one. Take some water.",
+	"Good to see you up and about.",
+	"Heard the wind off the hills last night?",
+	"Keep to the path, the fields are soft.",
+]
 
 @export var home: NodePath
 @export var waypoints: Array[Vector2] = []
 
 @onready var visual: AnimatedSprite2D = $Visual
+## "[E] Talk" above the head, and the one-line greeting in the same slot.
+@onready var prompt_label: Label = $Prompt
+@onready var speech_label: Label = $Speech
 
 var _routes: VillageRoutes
 var _stops: Array[Vector2] = []
@@ -44,12 +67,24 @@ var _rerouted := false
 var _holding := false
 var _door := Vector2i.ZERO
 var _rng := RandomNumberGenerator.new()
+var _greet_resume := 0
+var _last_line := -1
 
 
 func _ready() -> void:
 	if visual.sprite_frames != null and visual.sprite_frames.has_animation(&"idle_down"):
 		visual.play(&"idle_down")
+	UiTheme.style_world_label(prompt_label, UiTheme.PROMPT_TEXT)
+	UiTheme.style_world_label(speech_label, UiTheme.NAMETAG_TEXT)
+	prompt_label.visible = false
+	speech_label.visible = false
 	_rng.randomize()
+
+
+func _process(_delta: float) -> void:
+	var chat_open := bool(RunState.transient.get("dialogue_active", false))
+	speech_label.visible = _state == State.GREET and not chat_open
+	prompt_label.visible = not chat_open and _state != State.GREET and _is_prompt_target()
 
 
 func _exit_tree() -> void:
@@ -86,6 +121,10 @@ func _physics_process(delta: float) -> void:
 				_go_to(_resume)
 		State.DOOR_WAIT:
 			_wait_for_door(delta)
+		State.GREET:
+			_timer -= delta
+			if _timer <= 0.0:
+				_go_to(_greet_resume)
 		State.INSIDE:
 			_timer -= delta
 			if _timer <= 0.0:
@@ -103,7 +142,9 @@ func _go_to(index: int) -> void:
 		# Unreachable stop: skip it rather than stall.
 		_pause_for(PAUSE_RANGE.x, _following(index))
 		return
-	_next = 0
+	# Already past the first point (e.g. resuming after a greeting): starting there would step backward.
+	var past_first := _path.size() > 1 and (global_position - _path[0]).dot(_path[1] - _path[0]) > 0.0
+	_next = 1 if past_first else 0
 	_blocked = 0.0
 	_rerouted = false
 	_state = State.WALK
@@ -199,6 +240,60 @@ func _pause_for(seconds: float, next_stop: int) -> void:
 
 func _following(index: int) -> int:
 	return (index + 1) % _stops.size()
+
+
+## Talkable after the Call. Outdoors, walking or pausing, not holding a door, not in the gate approach.
+func can_greet() -> bool:
+	if _routes == null or not visible or _holding:
+		return false
+	if _state != State.WALK and _state != State.PAUSE:
+		return false
+	if bool(RunState.transient.get("dialogue_active", false)) or not _talkable():
+		return false
+	var cell := _routes.cell_of(global_position)
+	return not (cell.x < GATE_CELL_X and GATE_ROWS.has(cell.y))
+
+
+## Player's E press. The player decides who answers (see top_down_player.greet_target).
+func interact() -> void:
+	if not can_greet():
+		return
+	prompt_label.visible = false
+	var player := _player()
+	if player != null:
+		visual.flip_h = player.global_position.x < global_position.x
+	# Resume the stop it was heading for. A pause already holds its next stop in _resume.
+	_greet_resume = _stop if _state == State.WALK else _resume
+	_state = State.GREET
+	_timer = GREET_SECONDS
+	speech_label.text = _pick_line()
+
+
+func _talkable() -> bool:
+	var flags: Dictionary = RunState.durable.get("story_flags", {})
+	return bool(flags.get("heard_call", false))
+
+
+func _is_prompt_target() -> bool:
+	var player := _player()
+	return player != null and player.has_method("greet_target") and player.call("greet_target") == self
+
+
+## Jonah is a sibling in the hub scene. Looked up from the parent, not the tree's current scene.
+func _player() -> Node2D:
+	var hub := get_parent()
+	if hub == null:
+		return null
+	return hub.get_node_or_null("Player") as Node2D
+
+
+## A random line from the pool, never the line this villager said last time.
+func _pick_line() -> String:
+	var index := _rng.randi() % GREET_LINES.size()
+	if index == _last_line:
+		index = (index + 1) % GREET_LINES.size()
+	_last_line = index
+	return GREET_LINES[index]
 
 
 ## Yield to the player: wait while this body would overlap the player's body on the next step.

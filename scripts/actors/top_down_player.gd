@@ -135,10 +135,42 @@ func _begin_attack() -> void:
 
 
 func _interact_nearby() -> void:
+	# Story interactables in reach take E first. Ambient villagers only answer when none does.
 	for body in interaction_area.get_overlapping_bodies():
-		if body.has_method("interact"):
+		if _takes_e(body):
 			body.interact()
 			return
+	var greeter := greet_target()
+	if greeter != null:
+		greeter.interact()
+
+
+## A story interactable that would act on E. Villagers are not story interactables, and an
+## interactable that reports it cannot act (can_interact() false) does not take E from them.
+func _takes_e(body: Node) -> bool:
+	if not body.has_method("interact") or body.is_in_group("village_villager"):
+		return false
+	return not body.has_method("can_interact") or bool(body.call("can_interact"))
+
+
+## The nearest villager that can greet Jonah right now. Null when a story interactable is in reach,
+## because that one takes E. Villagers call this too, so the prompt and the E press always agree.
+func greet_target() -> Node:
+	# Same gates as _physics_process: no E while controls are locked or a chat is open.
+	if _controls_locked or RunState.blocks_player_control() or bool(RunState.transient.get("dialogue_active", false)):
+		return null
+	var best: Node = null
+	var best_distance := INF
+	for body in interaction_area.get_overlapping_bodies():
+		if _takes_e(body):
+			return null
+		if not body.is_in_group("village_villager") or not body.has_method("can_greet") or not bool(body.call("can_greet")):
+			continue
+		var distance := (body as Node2D).global_position.distance_squared_to(global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = body
+	return best
 
 
 func _on_attack_area_body_entered(body: Node) -> void:

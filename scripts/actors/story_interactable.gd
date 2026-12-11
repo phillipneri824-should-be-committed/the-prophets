@@ -60,6 +60,11 @@ func interact() -> void:
 
 
 ## Talkable once the call has been heard. Before that the call scene owns the greeting.
+## Acts only when it would answer. Before the call, or mid-line, it does not take E from a villager.
+func can_interact() -> bool:
+	return _talkable() and not _busy
+
+
 func _talkable() -> bool:
 	var flags: Dictionary = RunState.durable.get("story_flags", {})
 	return bool(flags.get("heard_call", false))
