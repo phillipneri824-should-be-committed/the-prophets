@@ -147,6 +147,13 @@ func test_ship_geometry_is_climbable_and_on_one_way_layer() -> Dictionary:
 
 func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 	var tree := Engine.get_main_loop() as SceneTree
+	var paths := SaveService.configure_slot_paths_for_tests("storm_mast_climb")
+	_remove_paths(paths)
+	for action in ["move_up", "move_down", "move_left", "move_right", "jump"]:
+		if InputMap.has_action(action):
+			Input.action_release(action)
+	RunState.clear_unsafe_states()
+	RunState.transient["dialogue_active"] = false
 	RunState.reset_new_run(1, "Jonah", "jonah")
 	RunState.record_story_flag("ship.storm_framed", true)
 	RunState.current_scene_id = "ship_deck"
@@ -154,9 +161,14 @@ func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 	var deck := (load(GrayboxConfig.SHIP_DECK_SCENE) as PackedScene).instantiate() as Node2D
 	tree.root.add_child(deck)
 	await tree.process_frame
+	# Framing must never lock the climb probe; dismiss if a page somehow opened.
+	if bool(deck.get("_framing_active")):
+		deck.call("complete_storm_framing_page")
+		await tree.process_frame
 	var player := deck.get_node("Player") as CharacterBody2D
 	player.position = Vector2(MAST_X, FLOOR_Y)
-	await tree.physics_frame
+	for _i in range(8):
+		await tree.physics_frame
 
 	Input.action_press("move_up")
 	for _i in range(480):
@@ -177,6 +189,8 @@ func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 
 	deck.queue_free()
 	await tree.process_frame
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
 	RunState.clear_unsafe_states()
 	RunState.reset_new_run()
 	return _expect(
@@ -239,6 +253,19 @@ func test_forecastle_is_a_jumpable_one_way_bow_clear_of_storm_spawns() -> Dictio
 		ok,
 		"forecastle must be a jumpable one-way platform at x 800..848 with no storm Demon spawning under it",
 	)
+
+
+func _remove_paths(paths: Dictionary) -> void:
+	var unique: Array[String] = []
+	for key in paths:
+		var path: String = str(paths[key])
+		if unique.has(path):
+			continue
+		unique.append(path)
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	if paths.has("directory"):
+		DirAccess.remove_absolute(str(paths["directory"]))
 
 
 func _is_one_way(platform: Node2D) -> bool:
