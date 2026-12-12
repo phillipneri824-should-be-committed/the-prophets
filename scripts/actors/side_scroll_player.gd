@@ -226,14 +226,18 @@ func _update_animation() -> void:
 	elif _is_control_blocked():
 		anim = "idle"
 	elif _climbing:
-		anim = "run" if absf(velocity.y) > 1.0 else "idle"
+		# Donkey Kong-style: always face up the ladder (back-view), never left/right.
+		anim = "walk_up" if absf(velocity.y) > 1.0 else "idle_up"
 	elif not is_on_floor():
 		anim = "jump" if velocity.y < 0.0 else "fall"
 	elif absf(velocity.x) > 1.0:
 		anim = "run"
 	else:
 		anim = "idle"
-	visual.flip_h = facing < 0.0
+	if _climbing:
+		visual.flip_h = false
+	else:
+		visual.flip_h = facing < 0.0
 	var looping := visual.sprite_frames.get_animation_loop(anim)
 	if visual.animation != StringName(anim) or (looping and not visual.is_playing()):
 		visual.play(anim)

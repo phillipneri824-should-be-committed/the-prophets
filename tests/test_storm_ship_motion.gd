@@ -170,9 +170,21 @@ func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 	for _i in range(8):
 		await tree.physics_frame
 
+	# Face left before the climb so we can prove climbing clears left/right flip.
+	player.set("facing", -1.0)
+	var visual := player.get_node("Visual") as AnimatedSprite2D
+	visual.flip_h = true
 	Input.action_press("move_up")
+	var saw_climb_up_facing := false
 	for _i in range(480):
 		await tree.physics_frame
+		if bool(player.get("_climbing")) and visual != null:
+			var climb_anim := str(visual.animation)
+			if (
+				not visual.flip_h
+				and (climb_anim == "walk_up" or climb_anim == "idle_up")
+			):
+				saw_climb_up_facing = true
 		if player.position.y <= 70.0:
 			break
 	for _i in range(40):
@@ -194,9 +206,9 @@ func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 	RunState.clear_unsafe_states()
 	RunState.reset_new_run()
 	return _expect(
-		reached_top and on_nest and on_nest_x,
-		"holding up on the mast must climb past the yardarm and land on the crow's nest (y=%.2f, floor=%s)"
-		% [final_y, str(on_floor)],
+		reached_top and on_nest and on_nest_x and saw_climb_up_facing,
+		"holding up on the mast must climb facing up (Donkey Kong), land on the crow's nest (y=%.2f, floor=%s, up_facing=%s)"
+		% [final_y, str(on_floor), str(saw_climb_up_facing)],
 	)
 
 
