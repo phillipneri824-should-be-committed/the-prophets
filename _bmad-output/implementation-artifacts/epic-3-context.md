@@ -12,6 +12,8 @@ Deliver the 6–8 minute Joppa boarding and storm set piece that validates light
 - Story E3-S02: Three-wave encounter
 - Story E3-S03: Overboard transition
 - Story E3-S04: Combat cadence and bounded variation
+- Story E3-S05: Demon acquire and close hunt
+- Story E3-S06: Demon behavior cadence loop
 
 ## Requirements & Constraints
 
@@ -49,5 +51,6 @@ Deliver the 6–8 minute Joppa boarding and storm set piece that validates light
 
 - **From Epic 1:** Baseline 8-HP combat/recovery, 1.5 s post-hit protection, Checkpoint/autosave framework, and dialogue/pause input rules.
 - **From Epic 2:** Completed Gath-hepher call and Joppa departure chapter state (`joppa.tscn` coastal hub and overworld exit).
-- **Recommended internal build order:** E3-S01 (boarding, `ship_deck` registration, hit-inert sailors) → E3-S04 (0.20/0.18/0.22 attack state, Demon telegraph/pips) → E3-S02 (3-wave encounter, rescue interlude, CP0–CP3 & restore grace) → E3-S03 (forced overboard climax and `great_fish` stub handoff).
+- **Recommended internal build order:** E3-S01 (boarding, `ship_deck` registration, hit-inert sailors) → E3-S04 (0.20/0.18/0.22 attack state, Demon telegraph/pips) → E3-S02 (3-wave encounter, rescue interlude, CP0–CP3 & restore grace) → E3-S03 (forced overboard climax and `great_fish` stub handoff) → E3-S05 (Acquire/Close hunt + grounded pathing) → E3-S06 (Acquire → Close → Telegraph → Commit → Recover orchestration on top of `DemonAttackState`).
+- **Demon behavior (2026-12-12 GDD Update):** Demons are hunters, not punching bags. Soft-awareness gates Acquire; Close uses walkable grounded routing around props/short gaps; jump/climb/fly stay type-specific and out of E3-S05/S06. Aggression and soft-awareness distances are tuning dials. Playthrough may change any rule.
 - **To Epic 4:** The `great_fish` stub scene and atomic fish-entry save boundary produced in E3-S03 serve as Epic 4's entry point.

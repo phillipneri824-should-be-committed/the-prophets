@@ -4,7 +4,7 @@ game_type: adventure
 platforms:
   - Windows desktop
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-12
 status: finalized
 needs_narrative: true
 ---
@@ -15,7 +15,7 @@ needs_narrative: true
 **Game Type:** Adventure  
 **Target Platform(s):** Windows desktop, keyboard
 
-**Status:** Finalized on 2026-12-05
+**Status:** Finalized on 2026-12-05; Demon combat-behavior framework updated 2026-12-12
 
 ---
 
@@ -142,6 +142,24 @@ The challenge and reward do not need to repeat mechanically across prophets. The
 - A wave ends when its active Demons are defeated, before dialogue or Story Scene staging resumes.
 - Common Demons attack no more than once every **1.2–1.6 seconds**, warn for 0.6–0.8 seconds, and cover no more than 2 tiles in one lunge.
 - A successful player hit staggers a common Demon for **0.15 seconds**.
+
+#### Demon Combat Behavior (General Rules)
+
+Demons are hunters, not punching bags. A Demon that stands still waiting to be hit is a failed combat beat. These rules are framework-level so many Demon types can share them without freezing the roster to one design.
+
+**Universal cadence.** Every Demon uses this combat cadence. Close, Telegraph, and Commit are type-skinned; Acquire and Recover stay shared:
+
+1. **Acquire** — While active in an encounter, the Demon watches a soft-awareness range. Outside that range it does not hunt. When the player enters the range, the Demon acquires and begins closing. Soft-awareness range is authored per Demon type and encounter; aggression (how quickly and how persistently it closes) is a tuning dial, not a single fixed law. `[ASSUMPTION: common ground Demons start playtest around a 6–10 tile soft-awareness band.]`
+2. **Close** — The Demon moves to reach a valid attack position on the player. Standing idle as a permanent combat stance after Acquire is not allowed.
+3. **Telegraph** — Before Commit, the Demon shows a clear, type-fitting attack tell. The tell must remain readable while the Demon is moving (same family-play readability bar as other combat feedback). Common Demons keep the **0.6–0.8 second** warn window already specified under Light Combat. Current baseline attack animation is acceptable as experimental placeholder only; production Demons need a type-fitting tell that keeps the 0.6–0.8s warn readable in motion.
+4. **Commit** — The Demon performs its type-specific attack. Common Demons use the existing lunge budget: no more than **2 tiles**, within the **1.2–1.6 second** attack cadence. Stronger Demons and bosses may use different Commit shapes, still bound by Innocent safety, non-gory defeat, and readable tells.
+5. **Recover** — After Commit, the Demon Recover-waits until the remaining **1.2–1.6 second** cadence elapses, then returns to Acquire/Close (common Demons). Other types may author different Recover budgets inside the same cadence model. A successful player hit still applies the short readable stagger (**0.15 seconds** for common Demons) without creating combos.
+
+**Grounded pathing baseline.** In most encounters, Demons use walkable, grounded routing around props and across short gaps to reach the player. Jump, climb, fly, perch, or other traversal tricks are **type-specific abilities**, not the default for every Demon. Arenas may author tighter limits when a chase would break the beat.
+
+**Type openness.** Multiple Demon designs are expected. HP tiers (common **5**, stronger **7**, bosses **8–10**) remain balance bands, not a requirement that every type share one attack shape. New types add Close / Telegraph / Commit skins inside this cadence rather than inventing a separate fairness model.
+
+**Explicitly out of this section.** Storm-wave crowding rules, sailor or ship pressure AI, and encounter-specific choreography stay with their encounter or UX specs until promoted here.
 
 ### Controls and Input
 
@@ -493,9 +511,15 @@ Expected 32px Production Package path: `_bmad-output/planning-artifacts/art-prod
 
 - `[NOTE FOR DESIGNER]` Road-to-Nineveh guidance intensity is provisional; playtesting may require stronger or lighter HUD guidance.
 - `[NOTE FOR DESIGNER]` Select the second prophet Campaign only after Jonah passes the expansion gates.
+- `[NOTE FOR DESIGNER]` Soft-awareness range and close-aggression dials are playtest-tuned per Demon type; promote hardened defaults only after child playtesting.
+- `[NOTE FOR DESIGNER]` Storm-wave crowding, sailor/ship pressure, and type roster skins stay deferred until those encounters need general promotion into this GDD.
 
 ### Explicit Author Overrides
 
 - The 5–7 minute coast-to-Nineveh target intentionally supersedes the prototype's shorter travel timing as the current experience goal.
 - The 0.20s startup / 0.18s active / 0.22s recovery attack target intentionally supersedes the prototype's single 0.2s calibration.
 - Visible 8-HP player, tiered enemy HP, and optional capped HP boosts intentionally supersede the prototype's restraint on visible HP UI.
+
+### Assumptions Index (2026-12-12 Demon behavior Update)
+
+- `[ASSUMPTION: common ground Demons start playtest around a 6–10 tile soft-awareness band.]` — replace with hardened type defaults after playtesting.

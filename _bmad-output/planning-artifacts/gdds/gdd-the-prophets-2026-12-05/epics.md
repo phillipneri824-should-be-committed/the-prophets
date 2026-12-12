@@ -246,6 +246,18 @@ Also produce a blocking 32px Production Package before broad asset creation: gol
 - **E3-S04-AC01:** Given the 0.20/0.18/0.22 attack cycle, a 1.5-tile player reach, and a Demon warning/attack cadence, then the unupgraded player can recognize and respond to each threat.
 - **E3-S04-AC02:** Given repeated storm runs, local route dressing and encounter arrangement may vary, but required wave outcomes, Checkpoints, narrative state, and safe boundaries remain stable.
 
+#### E3-S05 — Demon acquire and close hunt
+
+- **E3-S05-AC01:** Given an attacks-enabled Demon outside soft-awareness range, when the player remains outside that range, then the Demon does not hunt or begin a telegraph.
+- **E3-S05-AC02:** Given an attacks-enabled Demon that acquires the player, when the player is beyond Commit range, then the Demon closes using walkable grounded routing around props and short gaps rather than standing still as a punching bag.
+- **E3-S05-AC03:** Given soft-awareness and close-aggression tuning dials, when playtest values change within the authored bands, then hunt behavior updates without rewriting wave counts, Checkpoints, or Innocent safety.
+
+#### E3-S06 — Demon behavior cadence loop
+
+- **E3-S06-AC01:** Given an attacks-enabled Demon, when combat runs, then it follows Acquire → Close → Telegraph → Commit → Recover rather than telegraphing from permanent idle stance.
+- **E3-S06-AC02:** Given Close has reached Commit range, when the Demon attacks, then existing warning (0.6–0.8 s) and common-Demon Commit/Recover cadence still apply, and the gold warning ring remains readable while moving or planted for Commit.
+- **E3-S06-AC03:** Given headless behavior tests, when the suite runs, then cadence phase transitions, soft-awareness gating, and no-hunt-outside-awareness are covered without requiring jump/climb/fly type abilities.
+
 ### Epic 4 Stories
 
 #### E4-S01 — First fish puzzle

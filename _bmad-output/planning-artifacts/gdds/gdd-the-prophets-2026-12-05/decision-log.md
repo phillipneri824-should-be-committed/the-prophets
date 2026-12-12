@@ -225,3 +225,23 @@ Proposed and written to gdd.md/epics.md, pending author confirmation:
 - Seven playable epics and numbered Given/When/Then acceptance criteria are complete.
 - GDD and epics status: finalized.
 - Narrative handoff choice: start `gds-create-narrative` now in a fresh context.
+
+### 2026-12-12 — Demon combat behavior framework (Update)
+
+- Intent: Update existing GDD; Express working mode.
+- Change signal: general rules for enemy behavior in combat scenarios (design intent, not engine AI architecture).
+- Author decisions:
+  1. Demons must move to attack the player; idle punching-bag stance is out.
+  2. Aggression is a tuning dial, not a single fixed law.
+  3. Soft-awareness range gates when hunting begins.
+  4. Basic obstacles = walkable/grounded routing around props and short gaps; jump/climb/fly are type-specific.
+  5. Universal cadence: Acquire → Close → Telegraph → Commit → Recover, with type-specific Close/Telegraph/Commit skins.
+  6. Attack tells must be clearer and type-fitting; current baseline attack animation is experimental placeholder only.
+  7. Rules stay framework-level for a future manifold of Demon types.
+  8. This pass is general combat-behavior only — not storm-wave crowding or sailor/ship pressure AI.
+- Conflicts checked: no pillar or Light Combat number rewrite; extends existing warn/lunge/HP rules. Soft tension with Epic 3 UX rigging/perch fantasy is resolved by keeping climb/fly type-specific rather than universal.
+- Written into `gdd.md` under **Demon Combat Behavior (General Rules)**; deferred notes added for soft-awareness hardening and storm-specific promotion.
+- Author review 2026-12-12: approved as a starting experimental framework. Playthrough is the real test; any rule may change from playtesting.
+- Discipline spot-check: CONCERNS → autofixed Recover cadence wording and Telegraph readability language; no FAIL issues.
+- Update finalized 2026-12-12.
+- Broken into Epic 3 stories for implementation: **E3-S05** acquire/close hunt (`3-5-demon-acquire-close-hunt`), **E3-S06** cadence loop (`3-6-demon-behavior-cadence-loop`). Both ready-for-dev; implement via `gds-dev-story` after merge.
