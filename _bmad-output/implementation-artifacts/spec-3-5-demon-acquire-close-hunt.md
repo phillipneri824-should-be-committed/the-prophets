@@ -15,77 +15,74 @@ context:
 
 ## Intent
 
-**Problem:** Storm Demons with `attacks_enabled` stand still and immediately telegraph from idle (`target_actor.gd` requests attack whenever `DemonAttackState` is IDLE). That fails the 2026-12-12 GDD rule that Demons are hunters, not punching bags.
+**Problem:** Storm Demons with `attacks_enabled` stand still and wind up attacks from wherever they spawned. Kids can walk up and farm them like punching bags. That fails the GDD rule that Demons should hunt.
 
-**Approach:** Add soft-awareness **Acquire** and grounded **Close** for attacks-enabled Demons. Outside soft-awareness they do not hunt or start a telegraph. Inside awareness, they move toward the player using walkable grounded routing around props and short gaps. Soft-awareness distance and close aggression are GrayboxConfig tuning dials (provisional common band 6–10 tiles). Gate far-range auto-telegraphs so Close must happen before Commit range. Full Acquire → Close → Telegraph → Commit → Recover orchestration is story **3-6**.
+**Approach (plain English):** When Jonah gets close enough that a Demon “notices” him (soft-awareness), it walks toward him on the deck. It only starts its gold-ring wind-up when it is within **Commit range** (same ballpark as the 2-tile lunge). Far away and unnoticed = waiting is fine. Noticed but still far = it must walk, not plant and spam rings. Story **3-6** later wraps that into the full attack rhythm machine; **this story owns chase + the “don’t wind up from across the ship” gate.**
 
 ## Boundaries & Constraints
 
 **Always:**
-- Only `target_kind == "demon"` with `attacks_enabled == true` hunts. Epic 1 arena Demon (`attacks_enabled` false) stays a stationary proving target.
-- Soft-awareness gates hunting. Outside range: no chase velocity toward the player and no new telegraph/`request_attack`.
-- After Acquire, while beyond Commit range, the Demon Closes — it must not remain a permanent idle punching bag.
-- Pathing baseline: walkable/grounded routing around props and short gaps only.
-- Preserve list_push storm slide, restore-grace cancel of warnings, dialogue/control locks, Innocent `hit_inert` sailors, wave counts, Checkpoints, and non-gory defeat.
-- Keep existing `DemonAttackState` warn/active/cooldown numbers unless 3-6 renames Recover mapping.
+- Only storm-style Demons with `attacks_enabled == true` hunt. The Epic 1 arena Demon stays a stationary practice dummy.
+- Soft-awareness: outside it → no chase, no new wind-up. Inside it and still beyond Commit range → walk toward Jonah.
+- Provisional dials (playtest can change): soft-awareness **8 tiles** default inside a **6–10 tile** band; **close-aggression** = how fast it closes; Commit range **2 tiles** (center-to-center), matching the common lunge budget. Soft-awareness must stay ≥ Commit range.
+- One movement pass with the storm tilt slide: chase speed + `list_push`, then a single `move_and_slide` (do not let list_push wipe chase).
+- If Jonah leaves soft-awareness while being chased, stop chase and go back to waiting (simple drop is fine; hysteresis can come later if flicker shows up in playtest).
+- If blocked by cargo/props with no walk-around, stop moving but stay Acquired — do not jump or teleport. A short stuck timeout before giving up is fine.
+- Preserve restore-grace / dialogue / control locks (cancel wind-ups; do not shove Jonah while locked), sailors as Innocents, waves, Checkpoints, non-gory defeat.
 
 **Ask First:**
-- Hardening soft-awareness or close-speed outside the provisional 6–10 tile / playtest dial bands into non-tunable constants.
-- Navigation that rebuilds the ship deck collision model or adds a full navmesh dependency without a simpler CharacterBody2D experiment first.
+- Locking soft-awareness / close-aggression / Commit range into non-tunable constants before playtest.
+- Adding a full navmesh or rebuilding ship collision just for this experiment (prefer simple CharacterBody2D first).
 
 **Never:**
-- No jump, climb, fly, perch, or yardarm traversal in this story (type-specific later).
-- No new Demon art types, telegraph redesign, HP tier changes, wave composition changes, or sailor/ship pressure AI.
-- No RPG combat, combos, loot, or farming.
-- Do not enable hunting on Innocents or `attacks_enabled == false` Demons.
+- No jump, climb, fly, perch, or yardarm traversal.
+- No new Demon art types, telegraph redesign, HP/wave changes, or sailor/ship pressure AI.
+- No hunting on Innocents or `attacks_enabled == false` Demons.
+- Do not build the full Acquire→…→Recover state machine here — that is **3-6**.
 
 ## I/O & Edge-Case Matrix
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| Player outside soft-awareness | Attacks-enabled Demon active | No hunt move toward player; no new `request_attack` | N/A |
-| Player enters soft-awareness beyond Commit range | Acquire triggers | Demon Closes toward player on grounded route | Blocked by walls/props → route around or stop at blocker without teleport |
-| Player inside Commit range | Close complete enough to attack | May begin telegraph (interim) or wait for 3-6 orchestration — must not require standing forever out of range | Prefer: only `request_attack` when within Commit/lunge budget range |
-| Arena Demon | `attacks_enabled` false | No hunt; existing interact/HP proving behavior unchanged | N/A |
-| Restore grace / dialogue / control lock | Grace > 0 or controls blocked | Cancel/prevent new warnings; hunt should not shove the player during locks (match attack cancel policy) | Cancel attack state as today |
-| List push | Storm deck `list_push` nonzero | Hunt move combines with list slide without launching Demons through the deck | Keep floor gravity pattern from `_apply_list_push` |
-| Short gap / prop | Prop or short gap between Demon and player | Walkable route around prop / across short gap when possible | If blocked, do not leap; remain grounded |
+| Jonah far away (outside soft-awareness) | Attacks-enabled Demon | Waits; no chase; no new wind-up. Idle-at-distance is OK | N/A |
+| Jonah enters soft-awareness, still beyond Commit range | Acquire | Walks toward Jonah on the deck | Blocked → walk around or stop; never leap |
+| Jonah within Commit range (≤ 2 tiles) | Close done | May `request_attack` / start gold ring only while still in Commit range | Do not wind up outside Commit range |
+| Jonah already in Commit range when noticed | Soft-awareness enter | Skip long Close; may wind up immediately | N/A |
+| Jonah leaves soft-awareness mid-chase | Was Closing | Stop chase; return to waiting | N/A |
+| Arena Demon | `attacks_enabled` false | No hunt; old proving behavior | N/A |
+| Restore grace / dialogue / control lock | Grace or lock on | Cancel wind-up; zero chase shove | Match today’s attack cancel |
+| Storm list slide | `list_push` nonzero | Chase + slide in one `move_and_slide` | Keep floor gravity pattern |
+| Short gap / prop | Obstacle between Demon and Jonah | Walk around / cross short floor gap if possible | If blocked, stay grounded; no leap |
 
 </frozen-after-approval>
 
 ## Code Map
 
-- `scripts/graybox_config.gd` — Add soft-awareness tiles/px, close speed, and Commit-range constants (tunable). `WORLD_TILE` is 16.0. Provisional: soft-awareness **6–10 tiles** `[ASSUMPTION]`.
-- `scripts/actors/target_actor.gd` — Today: `_physics_process` only runs attack + list_push; IDLE always `request_attack()`. Add Acquire/Close hunt when `attacks_enabled`. Gate telegraphs until player is in Commit range (or hand that gate cleanly to 3-6 if split mid-impl — prefer gate here so hunt is playable alone).
-- `scripts/actors/demon_attack_state.gd` — Keep as-is in 3-5 unless a tiny helper is needed; cadence orchestration is 3-6.
-- `scripts/campaigns/jonah/ship_deck.gd` — Spawns Demons with `attacks_enabled` true; verify hunt works with wave spawns and world `collision_mask`.
-- `tests/test_demon_attack_state.gd` — Existing attack-state tests must stay green.
-- `tests/test_demon_acquire_close_hunt.gd` (new) — Headless or scene-backed tests for awareness gate, close motion, no-hunt on `attacks_enabled` false.
+- `scripts/graybox_config.gd` — Soft-awareness (default 8 tiles / 128 px), close-aggression speed, Commit range (2 tiles / 32 px). `WORLD_TILE` is 16.0.
+- `scripts/actors/target_actor.gd` — Own: hunt motion + Commit-range gate on `request_attack`. Do not leave IDLE-always-attack for far Demons. Merge chase with `list_push` in one physics pass.
+- `scripts/actors/demon_attack_state.gd` — Leave timings alone; 3-6 owns orchestration.
+- `scripts/campaigns/jonah/ship_deck.gd` — Confirm wave Demons (`attacks_enabled` true) chase with world collision.
+- `tests/test_demon_acquire_close_hunt.gd` (new) — Awareness gate, chase when far, wind-up only in Commit range, arena Demon unchanged.
+- `tests/test_demon_attack_state.gd` — Stay green.
 - `tests/run_tests.gd` — Register new tests.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `scripts/graybox_config.gd` — Soft-awareness, close-speed, Commit-range dials with documented provisional defaults. — Tuning without code edits each playtest.
-- [ ] `scripts/actors/target_actor.gd` — Acquire/Close hunt for attacks-enabled Demons; no hunt/telegraph outside awareness; Close when beyond Commit range; preserve list_push + attack cancel locks. — Kill the punching-bag stance.
-- [ ] Grounded routing experiment — CharacterBody2D move toward player with collision; walk around props / short gaps; no jump/climb/fly. — Match GDD pathing baseline.
-- [ ] `tests/test_demon_acquire_close_hunt.gd` + `tests/run_tests.gd` — Awareness gate, close occurs, arena Demon unchanged, prior demon attack tests pass. — Regression net.
-- [ ] Playtest seed on storm waves — Confirm Demons close instead of planted telegraphs from spawn. — Feel gate (values may change).
+- [ ] `graybox_config.gd` — Soft-awareness, close-aggression, Commit-range dials with the defaults above.
+- [ ] `target_actor.gd` — Chase when aware + beyond Commit range; wind up only in Commit range; one physics pass with `list_push`; stop chase when awareness drops or controls lock.
+- [ ] Grounded walk experiment — collide with props; no jump/climb/fly.
+- [ ] Tests + `run_tests.gd` — Awareness, chase, Commit-range gate, arena unchanged, prior demon tests green.
+- [ ] Playtest storm seed — Demons walk in instead of planting gold rings from spawn.
 
 **Acceptance Criteria:**
-- Given an attacks-enabled Demon outside soft-awareness, when the player stays outside, then it does not hunt or begin a telegraph.
-- Given Acquire while beyond Commit range, when the frame loop runs, then the Demon Closes with grounded walkable routing rather than standing still.
-- Given soft-awareness / close-speed dials, when values change within the authored bands, then hunt updates without changing waves, Checkpoints, or Innocent safety.
-- Given `attacks_enabled` false, when the arena Demon runs, then prior proving behavior is unchanged.
-- Given the headless suite, when `run_tests.gd` completes, then new and prior tests pass with 0 failed.
-
-## Spec Change Log
+- Given an attacks-enabled Demon outside soft-awareness, when Jonah stays outside, then it does not hunt or begin a telegraph.
+- Given Acquire while beyond Commit range, when the loop runs, then the Demon Closes on the ground rather than standing still.
+- Given Jonah within Commit range, when a wind-up starts, then distance is ≤ Commit range (2 tiles provisional).
+- Given soft-awareness / close-aggression dials, when values change in band, then hunt updates without changing waves, Checkpoints, or Innocent safety.
+- Given `attacks_enabled` false, when the arena Demon runs, then proving behavior is unchanged.
+- Given the headless suite, when `run_tests.gd` completes, then 0 failed.
 
 ## Design Notes
 
-GDD source: `gdd.md` **Demon Combat Behavior (General Rules)** (updated 2026-12-12). Aggression is a dial. Jump/climb/fly are type-specific and out of scope. Storm crowding and sailor/ship pressure stay deferred. Playthrough can change every number.
-
-## Verification
-
-- [ ] Headless: new hunt tests + existing `test_demon_attack_state` / storm tests green
-- [ ] Playtest: wipe/seed storm → Demons close on Jonah instead of planted spam telegraphs from far away
+Waiting far away before Jonah is noticed is intentional — that is not the “punching bag” failure. The failure is: noticed (or in fight) and still planted winding up from across the deck. Numbers are experimental; playthrough wins.

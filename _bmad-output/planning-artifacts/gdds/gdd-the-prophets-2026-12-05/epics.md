@@ -248,15 +248,15 @@ Also produce a blocking 32px Production Package before broad asset creation: gol
 
 #### E3-S05 — Demon acquire and close hunt
 
-- **E3-S05-AC01:** Given an attacks-enabled Demon outside soft-awareness range, when the player remains outside that range, then the Demon does not hunt or begin a telegraph.
-- **E3-S05-AC02:** Given an attacks-enabled Demon that acquires the player, when the player is beyond Commit range, then the Demon closes using walkable grounded routing around props and short gaps rather than standing still as a punching bag.
+- **E3-S05-AC01:** Given an attacks-enabled Demon outside soft-awareness range, when the player remains outside that range, then the Demon does not hunt or begin a telegraph (waiting far away before notice is fine).
+- **E3-S05-AC02:** Given an attacks-enabled Demon that acquires the player, when the player is beyond Commit range (provisional 2 tiles), then the Demon Closes on walkable grounded routing rather than winding up from across the arena.
 - **E3-S05-AC03:** Given soft-awareness and close-aggression tuning dials, when playtest values change within the authored bands, then hunt behavior updates without rewriting wave counts, Checkpoints, or Innocent safety.
 
 #### E3-S06 — Demon behavior cadence loop
 
-- **E3-S06-AC01:** Given an attacks-enabled Demon, when combat runs, then it follows Acquire → Close → Telegraph → Commit → Recover rather than telegraphing from permanent idle stance.
-- **E3-S06-AC02:** Given Close has reached Commit range, when the Demon attacks, then existing warning (0.6–0.8 s) and common-Demon Commit/Recover cadence still apply, and the gold warning ring remains readable while moving or planted for Commit.
-- **E3-S06-AC03:** Given headless behavior tests, when the suite runs, then cadence phase transitions, soft-awareness gating, and no-hunt-outside-awareness are covered without requiring jump/climb/fly type abilities.
+- **E3-S06-AC01:** Given 3-5 is done and an attacks-enabled Demon is in combat, when the loop runs, then it follows Acquire → Close → Telegraph → Commit → Recover rather than planting wind-ups from idle.
+- **E3-S06-AC02:** Given Close has reached Commit range, when the Demon attacks, then existing warning (0.6–0.8 s) and Commit timings apply, and the gold ring stays readable because chase is frozen or capped during Telegraph.
+- **E3-S06-AC03:** Given headless behavior tests, when the suite runs, then cadence phase transitions and awareness/Commit gating are covered without jump/climb/fly.
 
 ### Epic 4 Stories
 

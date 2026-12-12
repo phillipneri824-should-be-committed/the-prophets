@@ -244,4 +244,5 @@ Proposed and written to gdd.md/epics.md, pending author confirmation:
 - Author review 2026-12-12: approved as a starting experimental framework. Playthrough is the real test; any rule may change from playtesting.
 - Discipline spot-check: CONCERNS → autofixed Recover cadence wording and Telegraph readability language; no FAIL issues.
 - Update finalized 2026-12-12.
-- Broken into Epic 3 stories for implementation: **E3-S05** acquire/close hunt (`3-5-demon-acquire-close-hunt`), **E3-S06** cadence loop (`3-6-demon-behavior-cadence-loop`). Both ready-for-dev; implement via `gds-dev-story` after merge.
+- Broken into Epic 3 stories: **E3-S05** hunt (`3-5-demon-acquire-close-hunt`, ready-for-dev), **E3-S06** cadence loop (`3-6-demon-behavior-cadence-loop`, backlog until 3-5 done).
+- Review follow-up 2026-12-12 (plain-language pass): 3-5 owns chase + Commit-range gate; 3-6 owns full loop; Commit range default 2 tiles; soft-awareness default 8 tiles; idle-far-away is OK; live cadence totals may sit outside 1.2–1.6 s until playtest; chase freezes/caps during Telegraph; list_push merges with hunt in one physics pass.
