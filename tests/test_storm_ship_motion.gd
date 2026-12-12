@@ -76,6 +76,107 @@ func test_list_push_follows_the_deck_lean_not_the_camera() -> Dictionary:
 	return _expect(ok, "list push must slide downhill on the painted deck, stay zero when level, and need a steep lean")
 
 
+func test_list_nudge_reaches_crew_demons_and_loose_props() -> Dictionary:
+	var tree := Engine.get_main_loop() as SceneTree
+	var paths := SaveService.configure_slot_paths_for_tests("storm_list_nudge_loose")
+	_remove_paths(paths)
+	RunState.clear_unsafe_states()
+	RunState.transient["dialogue_active"] = false
+	RunState.reset_new_run(1, "Jonah", "jonah")
+	RunState.record_story_flag("ship.storm_framed", true)
+	RunState.current_scene_id = "ship_deck"
+	RunState.transient["restore_grace_remaining"] = 999.0
+	var deck := (load(GrayboxConfig.SHIP_DECK_SCENE) as PackedScene).instantiate() as Node2D
+	tree.root.add_child(deck)
+	await tree.process_frame
+	if bool(deck.get("_framing_active")):
+		deck.call("complete_storm_framing_page")
+		await tree.process_frame
+
+	var player := deck.get_node("Player") as CharacterBody2D
+	var captain := deck.get_node("Captain") as CharacterBody2D
+	var sailor := deck.get_node("Sailor1") as CharacterBody2D
+	deck.call("_spawn_wave", 2)
+	await tree.process_frame
+	var demon: CharacterBody2D = null
+	for child in deck.get_node("Demons").get_children():
+		if child is CharacterBody2D:
+			demon = child as CharacterBody2D
+			break
+	var loose := Node2D.new()
+	loose.name = "LooseCrate"
+	loose.position = Vector2(400.0, FLOOR_Y)
+	loose.add_to_group("storm_loose")
+	deck.add_child(loose)
+	var loose_start_x := loose.position.x
+	var captain_start_x := captain.position.x
+	var demon_start_x := demon.position.x if demon != null else 0.0
+	var expected_push := StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0)
+
+	# Freeze deck _process so swell motion cannot overwrite the forced list_push mid-assert.
+	deck.set_process(false)
+	for _i in range(12):
+		deck.call("_apply_list_nudge", expected_push, 0.05)
+		await tree.physics_frame
+
+	var player_push := float(player.get("list_push"))
+	var captain_push := float(captain.get("list_push"))
+	var sailor_push := float(sailor.get("list_push"))
+	var demon_push := float(demon.get("list_push")) if demon != null else 0.0
+	var same_push: bool = (
+		is_equal_approx(player_push, expected_push)
+		and is_equal_approx(captain_push, expected_push)
+		and is_equal_approx(sailor_push, expected_push)
+		and demon != null
+		and is_equal_approx(demon_push, expected_push)
+	)
+	var captain_moved := absf(captain.position.x - captain_start_x) > 0.5
+	var demon_moved := demon != null and absf(demon.position.x - demon_start_x) > 0.5
+	var loose_moved := absf(loose.position.x - loose_start_x) > 0.5
+	var crew_mask_ok := (
+		(captain.collision_mask & 1) != 0
+		and (sailor.collision_mask & 1) != 0
+		and demon != null
+		and (demon.collision_mask & 1) != 0
+	)
+
+	# Locked pages hold footing even at peak lean.
+	deck.set_process(true)
+	deck.set("_framing_active", true)
+	deck.set("_intensity", 1.0)
+	deck.set("_roll_deg", StormShipMotion.MAX_ROLL_DEG)
+	deck.set("_climax_phase", 0)
+	deck.call("_update_storm_motion", 0.05, 0.0)
+	var held_during_page := is_equal_approx(float(player.get("list_push")), 0.0)
+
+	var detail := (
+		"same_push=%s pushes p/c/s/d=%.1f/%.1f/%.1f/%.1f expected=%.1f | moved c/d/l=%s/%s/%s | mask_ok=%s | held=%s"
+	) % [
+		str(same_push),
+		player_push,
+		captain_push,
+		sailor_push,
+		demon_push,
+		expected_push,
+		str(captain_moved),
+		str(demon_moved),
+		str(loose_moved),
+		str(crew_mask_ok),
+		str(held_during_page),
+	]
+
+	deck.queue_free()
+	await tree.process_frame
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
+	RunState.clear_unsafe_states()
+	RunState.reset_new_run()
+	return _expect(
+		same_push and captain_moved and demon_moved and loose_moved and crew_mask_ok and held_during_page,
+		"list nudge must share Jonah's push with crew/Demons, slide storm_loose props, enable world collision, and hold on locked pages (%s)" % detail,
+	)
+
+
 func test_intensity_builds_through_the_waves() -> Dictionary:
 	var framing := StormShipMotion.intensity_for(false, 0)
 	var wave_one := StormShipMotion.intensity_for(true, 1)

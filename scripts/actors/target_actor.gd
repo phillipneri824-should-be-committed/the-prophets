@@ -29,6 +29,8 @@ var _hit_player_this_attack := false
 var _reaction_tween: Tween
 var _defeat_started := false
 var _owns_interaction_lock := false
+## Extra sideways velocity from a ship's list. Set by the storm deck each frame; 0 elsewhere.
+var list_push := 0.0
 
 
 func _ready() -> void:
@@ -55,6 +57,25 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_demon_attack(delta)
+	_apply_list_push(delta)
+
+
+## Storm list slide: same downhill rate as Jonah. Needs collision_mask on world geometry
+## (storm deck sets mask = 1 on crew and wave Demons). Arena targets keep mask 0 and never slide.
+func _apply_list_push(delta: float) -> void:
+	if _defeat_started or absf(list_push) < 0.001:
+		velocity.x = 0.0
+		return
+	velocity.x = list_push
+	if not is_on_floor():
+		velocity.y += GrayboxConfig.SIDE_SCROLL_GRAVITY * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+
+func _update_demon_attack(delta: float) -> void:
 	if target_kind != "demon" or not attacks_enabled or _defeat_started:
 		if _attack_state != null and _attack_state.phase != DemonAttackStateScript.Phase.IDLE:
 			_attack_state.cancel()

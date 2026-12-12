@@ -37,6 +37,10 @@ const DECK_VISUAL_NODES := ["DeckVisual", "BelowDeck"]
 ## Actor children whose local position tracks the painted deck (physics body stays flat).
 const DECK_FOLLOW_VISUALS := ["Visual", "WarningRing"]
 const DECK_FOLLOW_META := "deck_follow_bases"
+## Loose cargo / props that should take the same list nudge (CharacterBody2D or plain Node2D).
+const STORM_LOOSE_GROUP := "storm_loose"
+## World-geometry collision bit so list-sliding actors stop at walls and the floor.
+const WORLD_COLLISION_MASK := 1
 
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
@@ -137,9 +141,11 @@ func _update_storm_motion(delta: float, bob_px: float) -> void:
 		_camera.rotation = roll_rad
 	_apply_deck_roll(roll_rad, bob_px)
 	_apply_backdrop_roll(roll_rad, bob_px)
-	var push := 0.0 if climaxing else StormShipMotion.list_push(_roll_deg, _intensity)
-	if player != null:
-		player.set("list_push", push)
+	# Locked pages and climax hold footing (matches Jonah's control lock). Live deck gets the nudge.
+	var push := 0.0
+	if not climaxing and not _framing_active:
+		push = StormShipMotion.list_push(_roll_deg, _intensity)
+	_apply_list_nudge(push, delta)
 
 
 ## Painted deck and hull fill rock opposite the camera about `BACKDROP_PIVOT`. Collision is untouched.
@@ -176,7 +182,21 @@ func _deck_follow_actors() -> Array[Node2D]:
 		for child in demons_root.get_children():
 			if child is Node2D:
 				actors.append(child as Node2D)
+	for node in get_tree().get_nodes_in_group(STORM_LOOSE_GROUP):
+		if node is Node2D and is_ancestor_of(node) and not actors.has(node):
+			actors.append(node as Node2D)
 	return actors
+
+
+## Same downhill list push as Jonah for crew, Demons, and any storm_loose props.
+## CharacterBody2Ds (Jonah, target_actor) expose `list_push` and drive themselves; plain Node2Ds translate here.
+func _apply_list_nudge(push: float, delta: float) -> void:
+	for actor in _deck_follow_actors():
+		if actor is CharacterBody2D:
+			actor.set("list_push", push)
+			continue
+		if absf(push) >= 0.001:
+			actor.position.x += push * delta
 
 
 func _nudge_actor_deck_visuals(actor: Node2D, offset: Vector2) -> void:
@@ -304,6 +324,9 @@ func _configure_protected_crew() -> void:
 	for node in get_tree().get_nodes_in_group("protected_sailors"):
 		if not is_ancestor_of(node):
 			continue
+		# List slide needs world collision (arena innocents stay mask 0 / stationary).
+		if node is CollisionObject2D:
+			(node as CollisionObject2D).collision_mask = WORLD_COLLISION_MASK
 		var visual := node.get_node_or_null("Visual") as AnimatedSprite2D
 		if visual != null:
 			visual.sprite_frames = HARBOR_FRAMES
@@ -380,6 +403,8 @@ func _spawn_wave(wave_number: int) -> void:
 		demon.set("attacks_enabled", true)
 		demon.set("persists_hp_to_run_state", false)
 		demon.position = Vector2(float(x), DECK_FLOOR_Y)
+		if demon is CollisionObject2D:
+			(demon as CollisionObject2D).collision_mask = WORLD_COLLISION_MASK
 		demons_root.add_child(demon)
 	_current_wave = wave_number
 	_wave_active = true
