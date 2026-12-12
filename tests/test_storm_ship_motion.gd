@@ -58,20 +58,21 @@ func test_surface_follow_keeps_feet_on_the_painted_deck() -> Dictionary:
 	)
 
 
-func test_list_push_follows_the_lean_and_only_on_steep_rolls() -> Dictionary:
+func test_list_push_follows_the_deck_lean_not_the_camera() -> Dictionary:
 	var intensity := 0.25
 	var steep_line := StormShipMotion.LIST_THRESHOLD_RATIO * StormShipMotion.MAX_ROLL_DEG * intensity
 	var shy := steep_line * 0.5
 	var past := minf(StormShipMotion.MAX_ROLL_DEG, steep_line + 0.5)
 	var ok: bool = (
 		StormShipMotion.list_push(0.0, 1.0) == 0.0
-		and StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0) == StormShipMotion.LIST_PUSH_PX_PER_SEC
-		and StormShipMotion.list_push(-StormShipMotion.MAX_ROLL_DEG, 1.0) == -StormShipMotion.LIST_PUSH_PX_PER_SEC
+		# Camera roll positive → painted deck leans the other way → push negative (downhill on deck).
+		and StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0) == -StormShipMotion.LIST_PUSH_PX_PER_SEC
+		and StormShipMotion.list_push(-StormShipMotion.MAX_ROLL_DEG, 1.0) == StormShipMotion.LIST_PUSH_PX_PER_SEC
 		and StormShipMotion.list_push(3.0, 0.0) == 0.0
 		and StormShipMotion.list_push(shy, intensity) == 0.0
-		and StormShipMotion.list_push(past, intensity) > 0.0
+		and StormShipMotion.list_push(past, intensity) < 0.0
 	)
-	return _expect(ok, "list push must sign with the lean, stay zero when level or at zero intensity, and need a steep lean")
+	return _expect(ok, "list push must slide downhill on the painted deck, stay zero when level, and need a steep lean")
 
 
 func test_intensity_builds_through_the_waves() -> Dictionary:

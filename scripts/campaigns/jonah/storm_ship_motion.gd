@@ -61,12 +61,15 @@ static func surface_follow_offset(
 	return painted - world_pos
 
 
-## Horizontal list push (art px per second) for a given roll. Zero while the deck is near level.
-static func list_push(roll_deg: float, intensity: float) -> float:
+## Horizontal list push (art px per second) for a camera roll reading. Zero while near level.
+## Timing still follows the swell apex (from camera roll magnitude), but the push direction
+## matches the painted deck's lean — opposite the camera/sea — so feet slide "downhill" on the ship.
+static func list_push(camera_roll_deg: float, intensity: float) -> float:
 	var clamped := clampf(intensity, 0.0, 1.0)
 	if clamped <= 0.0:
 		return 0.0
 	var steep_line := LIST_THRESHOLD_RATIO * MAX_ROLL_DEG * clamped
-	if absf(roll_deg) < steep_line:
+	if absf(camera_roll_deg) < steep_line:
 		return 0.0
-	return signf(roll_deg) * LIST_PUSH_PX_PER_SEC * clamped
+	# Painted deck counter-rolls the camera, so downhill is opposite the camera roll sign.
+	return -signf(camera_roll_deg) * LIST_PUSH_PX_PER_SEC * clamped

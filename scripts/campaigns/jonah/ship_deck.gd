@@ -35,7 +35,7 @@ const BACKDROP_SEA_NODES := ["FarSea", "SeaSilhouettes"]
 ## Painted ship only (no collision). Rocks opposite the camera so the deck-vs-sea split reads harder.
 const DECK_VISUAL_NODES := ["DeckVisual", "BelowDeck"]
 ## Actor children whose local position tracks the painted deck (physics body stays flat).
-const DECK_FOLLOW_VISUALS := ["Visual", "InkOutline", "Hat", "WarningRing"]
+const DECK_FOLLOW_VISUALS := ["Visual", "WarningRing"]
 const DECK_FOLLOW_META := "deck_follow_bases"
 
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
@@ -85,7 +85,6 @@ func _ready() -> void:
 	storm_dialogue_layer.visible = false
 	_configure_hud()
 	_configure_protected_crew()
-	_configure_actor_outlines()
 	_apply_storm_deck_variation()
 	_begin_storm_flow()
 
@@ -314,16 +313,6 @@ func _configure_protected_crew() -> void:
 		var status := node.get_node_or_null("Status") as Label
 		if status != null:
 			status.visible = false
-
-
-func _configure_actor_outlines() -> void:
-	for actor_name in ["Captain", "Sailor1", "Sailor2", "Sailor3", "Player"]:
-		var actor := get_node_or_null(actor_name)
-		if actor == null:
-			continue
-		var outline := actor.get_node_or_null("InkOutline")
-		if outline != null:
-			actor.move_child(outline, 0)
 
 
 ## Bounded deck dressing (E3-S04-AC02): one seeded preset per deck entry. Dressing only.
