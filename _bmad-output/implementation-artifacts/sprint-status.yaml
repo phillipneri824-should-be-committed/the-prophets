@@ -51,6 +51,9 @@ development_status:
   3-3-overboard-transition: review
   3-4-combat-cadence-bounded-variation: review
   3-x-storm-backdrop-plates: review
+  3-5-demon-acquire-close-hunt: ready-for-dev
+  # Start only after 3-5 is done (see spec depends_on).
+  3-6-demon-behavior-cadence-loop: backlog
   epic-3-retrospective: optional
 
   epic-4: backlog
