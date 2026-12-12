@@ -136,31 +136,8 @@ func _draw_deck_rail() -> void:
 
 
 func _draw_deck_props() -> void:
-	# Stern cargo crate & barrel (far left, behind Captain).
-	_draw_crate(20.0, DECK_FLOOR_Y - 16.0, 16.0, 16.0)
-	_draw_barrel(38.0, DECK_FLOOR_Y - 14.0, 12.0, 14.0)
-
-	# Coiled rope near the mast base.
+	# Nailed-down dressing only. Sliding crates/barrels are live storm_loose nodes (cargo chaos).
 	_draw_rope_coil(406.0, DECK_FLOOR_Y - 6.0)
-
-	# Bow cargo crate & barrel (far right, near the sea rail).
-	_draw_barrel(810.0, DECK_FLOOR_Y - 14.0, 12.0, 14.0)
-	_draw_crate(824.0, DECK_FLOOR_Y - 16.0, 16.0, 16.0)
-
-
-func _draw_crate(x: float, y: float, w: float, h: float) -> void:
-	draw_rect(Rect2(x - 1.0, y - 1.0, w + 2.0, h + 2.0), INK)
-	draw_rect(Rect2(x, y, w, h), RAIL_WOOD)
-	draw_rect(Rect2(x + 2.0, y + 2.0, w - 4.0, h - 4.0), DECK_TIMBER)
-	draw_rect(Rect2(x, y + h * 0.5 - 1.0, w, 2.0), DECK_SEAM)
-
-
-func _draw_barrel(x: float, y: float, w: float, h: float) -> void:
-	draw_rect(Rect2(x - 1.0, y - 1.0, w + 2.0, h + 2.0), INK)
-	draw_rect(Rect2(x, y, w, h), DECK_SEAM)
-	draw_rect(Rect2(x + 2.0, y + 1.0, w - 4.0, h - 2.0), RAIL_WOOD)
-	draw_rect(Rect2(x, y + 3.0, w, 2.0), INK)
-	draw_rect(Rect2(x, y + h - 5.0, w, 2.0), INK)
 
 
 func _draw_rope_coil(x: float, y: float) -> void:

@@ -3,6 +3,7 @@ extends Node2D
 const DialogueCatalogScript = preload("res://scripts/dialogue/dialogue_catalog.gd")
 const StormDeckVariationScript = preload("res://scripts/campaigns/jonah/storm_deck_variation.gd")
 const StormShipMotion = preload("res://scripts/campaigns/jonah/storm_ship_motion.gd")
+const StormLooseCargo = preload("res://scripts/campaigns/jonah/storm_loose_cargo.gd")
 const HARBOR_FRAMES := preload("res://art/characters/npcs/harbor_friend.tres")
 const TARGET_SCENE := preload("res://scenes/graybox/target_actor.tscn")
 
@@ -41,6 +42,23 @@ const DECK_FOLLOW_META := "deck_follow_bases"
 const STORM_LOOSE_GROUP := "storm_loose"
 ## World-geometry collision bit so list-sliding actors stop at walls and the floor.
 const WORLD_COLLISION_MASK := 1
+## Fixed cargo clutter for the feel spike. X positions keep clear of Demon spawn_x bands and the mast ladder.
+## kind: 0 = crate, 1 = barrel (StormLooseCargo.Kind).
+const LOOSE_CARGO_LAYOUT := [
+	{"x": 48.0, "kind": 0},
+	{"x": 96.0, "kind": 1},
+	{"x": 260.0, "kind": 0},
+	{"x": 308.0, "kind": 1},
+	{"x": 356.0, "kind": 0},
+	{"x": 400.0, "kind": 1},
+	{"x": 472.0, "kind": 0},
+	{"x": 512.0, "kind": 1},
+	{"x": 580.0, "kind": 0},
+	{"x": 668.0, "kind": 1},
+	{"x": 716.0, "kind": 0},
+	{"x": 796.0, "kind": 1},
+	{"x": 832.0, "kind": 0},
+]
 
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
@@ -62,6 +80,7 @@ const RAIN_FALL_SPEED := 52.0
 @onready var storm_speaker: Label = $StormDialogueLayer/Panel/VBox/Speaker
 @onready var storm_text: Label = $StormDialogueLayer/Panel/VBox/Text
 @onready var demons_root: Node2D = $Demons
+var _loose_cargo_root: Node2D
 
 var _bob_time := 0.0
 var _swell_time := 0.0
@@ -89,6 +108,7 @@ func _ready() -> void:
 	storm_dialogue_layer.visible = false
 	_configure_hud()
 	_configure_protected_crew()
+	_spawn_loose_cargo()
 	_apply_storm_deck_variation()
 	_begin_storm_flow()
 
@@ -188,15 +208,21 @@ func _deck_follow_actors() -> Array[Node2D]:
 	return actors
 
 
-## Same downhill list push as Jonah for crew, Demons, and any storm_loose props.
-## CharacterBody2Ds (Jonah, target_actor) expose `list_push` and drive themselves; plain Node2Ds translate here.
+## Same downhill list push as Jonah for crew and Demons. Loose cargo gets the raw push, then
+## friction + slowest-wins convoy (see StormLooseCargo.apply_convoy_rates).
+## CharacterBody2Ds drive themselves; plain Node2Ds translate here.
 func _apply_list_nudge(push: float, delta: float) -> void:
+	var cargo_pieces: Array = []
 	for actor in _deck_follow_actors():
 		if actor is CharacterBody2D:
 			actor.set("list_push", push)
+			if actor.is_in_group(STORM_LOOSE_GROUP):
+				cargo_pieces.append(actor)
 			continue
 		if absf(push) >= 0.001:
 			actor.position.x += push * delta
+	if not cargo_pieces.is_empty():
+		StormLooseCargo.apply_convoy_rates(cargo_pieces)
 
 
 func _nudge_actor_deck_visuals(actor: Node2D, offset: Vector2) -> void:
@@ -336,6 +362,23 @@ func _configure_protected_crew() -> void:
 		var status := node.get_node_or_null("Status") as Label
 		if status != null:
 			status.visible = false
+
+
+## Sliding crates/barrels that take the list nudge and clutter combat (cargo chaos feel spike).
+func _spawn_loose_cargo() -> void:
+	_loose_cargo_root = get_node_or_null("LooseCargo") as Node2D
+	if _loose_cargo_root == null:
+		_loose_cargo_root = Node2D.new()
+		_loose_cargo_root.name = "LooseCargo"
+		add_child(_loose_cargo_root)
+		# Sit above DeckVisual so cargo reads on the planks, under actors when possible.
+		var deck_node := get_node_or_null("DeckVisual")
+		if deck_node != null:
+			move_child(_loose_cargo_root, deck_node.get_index() + 1)
+	for entry in LOOSE_CARGO_LAYOUT:
+		var cargo: CharacterBody2D = StormLooseCargo.create(int(entry["kind"]), DECK_FLOOR_Y)
+		cargo.position.x = float(entry["x"])
+		_loose_cargo_root.add_child(cargo)
 
 
 ## Bounded deck dressing (E3-S04-AC02): one seeded preset per deck entry. Dressing only.
