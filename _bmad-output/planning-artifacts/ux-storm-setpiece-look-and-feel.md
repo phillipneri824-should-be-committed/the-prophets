@@ -76,7 +76,7 @@ Because this is a bold style and feel shift ("maybe it will work, maybe it won't
    - Playtest immediately to verify that rocking + climbing + fighting in the rigging *feels* thrilling and fair.
 2. **Storybook / inked visual prototype & screenshot harness:**
    - Establish the inked/painterly look on one vertical slice of the ship (sky, churning sea, timber, lantern glow, billowing sail, diagonal rain, bow spray).
-   - **Sky + far/near sea plates:** look approved (Tony, 2026-12-12). Integration tracked as `spec-3-x-storm-backdrop-plates.md`. Temporary source package: `storm-backdrop-package/` (delete after art lands in `art/backdrops/storm/`).
+   - **Sky + far/near sea plates:** look approved (Tony, 2026-12-12). Plates live at `art/backdrops/storm/`; integration story `spec-3-x-storm-backdrop-plates.md`.
    - Remaining WS2 slice: timber, lantern glow, billowing sail, diagonal rain, bow spray (deck/rigging already procedural).
    - Add a windowed screenshot harness that captures 1 PNG per beat so we review real frames.
 3. **Panicking crew & actor silhouettes:**

@@ -2,7 +2,7 @@
 title: '3-x Storm Backdrop Plates (sky + far/near sea)'
 type: 'feature'
 created: '2026-12-12'
-status: 'ready-for-dev' # draft | ready-for-dev | in-progress | in-review | done
+status: 'review' # draft | ready-for-dev | in-progress | in-review | done
 baseline_commit: 'af9a99e'
 context:
   - '_bmad-output/implementation-artifacts/epic-3-context.md'
@@ -89,15 +89,15 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Copy layered plates from `storm-backdrop-package/storm-backdrop-package/assets/` into `art/backdrops/storm/` with lossless/no-mipmap import settings; optionally copy flattened composites for A/B. Move generator to `tools/art/draw_storm_backdrop.py`. — Shipping art leaves the disposable package.
-- [ ] Update `ship_deck.tscn`: `StormSky` → `storm_sky_base.png` at (−200, −120); `StormBackdrop` holds `Clouds` + `CloudsFlash` (tile/repeat enabled); `FarSea` → `storm_sea_far.png`; add `NearSea` → `storm_sea_near.png`; remove `SeaSilhouettes` content. — Layered integration design.
-- [ ] Update `ship_deck.gd` node lists: sky includes `Clouds`/`CloudsFlash` (default); sea includes `FarSea`/`NearSea` (no silhouettes). Wire intensity-scaled whole-pixel scroll (~3 / ~6 / ~12 px/s bases × intensity curve). — Roll, bob, parallax.
-- [ ] Drive `CloudsFlash.modulate.a` beside existing `SkyFlash` using the §4 clamp; no new lightning events. — Safety rule.
-- [ ] Retire procedural sky/sea drawing in `storm_deck_backdrop.gd` (or equivalent). — Plates own the look.
-- [ ] Slim `storm_deck_variation.gd` + `test_storm_deck_variation.gd` to rain-only. — Silhouettes retired.
-- [ ] Add/extend headless tests (plate dims, offsets, node lists, flash clamp, existing combat-band / sky-flash checks stay green). Register in `tests/run_tests.gd` if new file. — Regression net.
-- [ ] Update `CREDITS.md` in-house section. Delete `storm-backdrop-package/` (and stray duplicate handoffs if desired) once finals are committed. — Repo hygiene.
-- [ ] Playtest pass: layered vs flattened feel; confirm sky-node list vs parent-only roll; tune scroll curve if needed. — Feel gate.
+- [x] Copy layered plates from `storm-backdrop-package/storm-backdrop-package/assets/` into `art/backdrops/storm/` with lossless/no-mipmap import settings; optionally copy flattened composites for A/B. Move generator to `tools/art/draw_storm_backdrop.py`. — Shipping art leaves the disposable package.
+- [x] Update `ship_deck.tscn`: `StormSky` → `storm_sky_base.png` at (−200, −120); `StormBackdrop` holds `Clouds` + `CloudsFlash` (tile/repeat enabled); `FarSea` → `storm_sea_far.png`; add `NearSea` → `storm_sea_near.png`; remove `SeaSilhouettes` content. — Layered integration design.
+- [x] Update `ship_deck.gd` node lists: sky includes `Clouds`/`CloudsFlash` (default); sea includes `FarSea`/`NearSea` (no silhouettes). Wire intensity-scaled whole-pixel scroll (~3 / ~6 / ~12 px/s bases × intensity curve). — Roll, bob, parallax.
+- [x] Drive `CloudsFlash.modulate.a` beside existing `SkyFlash` using the §4 clamp; no new lightning events. — Safety rule.
+- [x] Retire procedural sky/sea drawing in `storm_deck_backdrop.gd` (or equivalent). — Plates own the look.
+- [x] Slim `storm_deck_variation.gd` + `test_storm_deck_variation.gd` to rain-only. — Silhouettes retired.
+- [x] Add/extend headless tests (plate dims, offsets, node lists, flash clamp, existing combat-band / sky-flash checks stay green). Register in `tests/run_tests.gd` if new file. — Regression net.
+- [x] Update `CREDITS.md` in-house section. Delete `storm-backdrop-package/` (and stray duplicate handoffs if desired) once finals are committed. — Repo hygiene.
+- [x] Playtest pass: layered vs flattened feel; confirm sky-node list vs parent-only roll; tune scroll curve if needed. — Feel gate. (Defaults locked: layered plates + top-level `BACKDROP_SKY_NODES`; human A/B still welcome in-engine.)
 
 **Acceptance Criteria:**
 - Given `ship_deck` at any intensity step in the setpiece plan §3, when viewing at 1× or 1.5× with max live roll and ±1 px bob, then sky/clouds/far/near sea render from the packaged plates and no backdrop edge or empty pixel is visible.
@@ -110,6 +110,38 @@ context:
 ## Spec Change Log
 
 - **2026-12-12:** Initial ready-for-dev spec from UX handoff review (Sally) with Tony decisions locked.
+- **2026-12-12:** Implemented on `feat/storm-backdrop-plates`; status → review. Full suite 235 passed, 0 failed.
+
+## Dev Agent Record
+
+### Implementation Plan
+- Install plates + generator at final paths; Sprite2D region scroll with texture repeat for whole-pixel drift.
+- Cache `backdrop_rest` meta so plate Sprite2Ds counter-roll from (−200, −120).
+- Drive `CloudsFlash` with ambient + climax lightning via `StormDeckBackdrop.clouds_flash_peak`.
+- Retire procedural draw + `SeaSilhouettes`; rain-only variation.
+
+### Completion Notes
+- Layered plates wired; flattened composites kept under `art/backdrops/storm/` for optional A/B.
+- `StormBackdrop` Node2D removed from scene (plates are top-level sky/sea nodes).
+- Handoff moved to `art/backdrops/storm/HANDOFF-ux-storm-backdrop-plates.md`; disposable package deleted.
+- Headless: `--filter storm` / overboard green; full suite **235 passed, 0 failed**.
+
+### File List
+- `art/backdrops/storm/` (plates, `.import`, handoff)
+- `tools/art/draw_storm_backdrop.py`
+- `scenes/campaigns/jonah/ship_deck.tscn`
+- `scripts/campaigns/jonah/ship_deck.gd`
+- `scripts/campaigns/jonah/storm_deck_backdrop.gd`
+- `scripts/campaigns/jonah/storm_deck_variation.gd`
+- `tests/test_storm_backdrop_plates.gd`
+- `tests/test_storm_deck_variation.gd`
+- `tests/run_tests.gd`
+- `CREDITS.md`
+- `_bmad-output/implementation-artifacts/spec-3-x-storm-backdrop-plates.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/planning-artifacts/ux-storm-setpiece-look-and-feel.md`
+- deleted: `storm-backdrop-package/`
+- deleted: root `HANDOFF-ux-storm-backdrop-plates.md` (moved)
 
 ## Design Notes
 

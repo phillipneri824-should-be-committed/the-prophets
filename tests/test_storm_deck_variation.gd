@@ -49,6 +49,8 @@ func test_applied_nodes_clear_combat_band_and_keep_crew_and_waves_stable() -> Di
 		StormDeckVariation.apply(deck, preset)
 		if not _visible_dressing_clear_of_combat_band(deck):
 			failed.append("preset %d draws dressing into the combat band" % preset)
+		if deck.get_node_or_null("SeaSilhouettes") != null:
+			failed.append("preset %d left SeaSilhouettes in the tree" % preset)
 		if _stable_snapshot(deck) != before:
 			failed.append("preset %d changed waves, checkpoints, or crew" % preset)
 
@@ -78,9 +80,6 @@ func _stable_snapshot(deck: Node2D) -> Dictionary:
 func _visible_dressing_clear_of_combat_band(deck: Node2D) -> bool:
 	var dressing: Array = []
 	dressing.append_array(deck.get_node("RainLayer").get_children())
-	var sea := deck.get_node_or_null("SeaSilhouettes")
-	if sea != null:
-		dressing.append_array(sea.get_children())
 	for item in dressing:
 		var rect := item as ColorRect
 		if rect == null or not rect.visible:

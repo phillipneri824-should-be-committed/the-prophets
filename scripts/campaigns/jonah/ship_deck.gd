@@ -2,6 +2,7 @@ extends Node2D
 
 const DialogueCatalogScript = preload("res://scripts/dialogue/dialogue_catalog.gd")
 const StormDeckVariationScript = preload("res://scripts/campaigns/jonah/storm_deck_variation.gd")
+const StormDeckBackdrop = preload("res://scripts/campaigns/jonah/storm_deck_backdrop.gd")
 const StormShipMotion = preload("res://scripts/campaigns/jonah/storm_ship_motion.gd")
 const StormLooseCargo = preload("res://scripts/campaigns/jonah/storm_loose_cargo.gd")
 const HARBOR_FRAMES := preload("res://art/characters/npcs/harbor_friend.tres")
@@ -31,10 +32,12 @@ const BACKDROP_PIVOT := Vector2(432.0, 180.0)
 const STORM_INTENSITY_EASE_PER_SEC := 0.5
 const STORM_LEVEL_OUT_DEG_PER_SEC := 12.0
 ## Backdrop nodes that counter-roll. Sea nodes also take the 1 px sea bob; sky nodes do not.
-const BACKDROP_SKY_NODES := ["StormSky", "SkyFlash", "StormBackdrop"]
-const BACKDROP_SEA_NODES := ["FarSea", "SeaSilhouettes"]
+const BACKDROP_SKY_NODES := ["StormSky", "Clouds", "CloudsFlash", "SkyFlash"]
+const BACKDROP_SEA_NODES := ["FarSea", "NearSea"]
+const BACKDROP_REST_META := "backdrop_rest"
 ## Painted ship only (no collision). Rocks opposite the camera so the deck-vs-sea split reads harder.
-const DECK_VISUAL_NODES := ["DeckVisual", "BelowDeck"]
+## `BelowDeck` greybox hull fill is hidden — painted sea plates own the water behind the ship.
+const DECK_VISUAL_NODES := ["DeckVisual"]
 ## Actor children whose local position tracks the painted deck (physics body stays flat).
 const DECK_FOLLOW_VISUALS := ["Visual", "WarningRing"]
 const DECK_FOLLOW_META := "deck_follow_bases"
@@ -72,6 +75,10 @@ const RAIN_FALL_SPEED := 52.0
 
 @onready var deck_visual: Node2D = $DeckVisual
 @onready var sky_flash: ColorRect = $SkyFlash
+@onready var clouds_flash: Sprite2D = $CloudsFlash
+@onready var clouds_sprite: Sprite2D = $Clouds
+@onready var far_sea_sprite: Sprite2D = $FarSea
+@onready var near_sea_sprite: Sprite2D = $NearSea
 @onready var water_fade: ColorRect = $WaterFadeLayer/WaterFade
 @onready var player: CharacterBody2D = $Player
 @onready var rain_layer: Node2D = $RainLayer
@@ -100,11 +107,16 @@ var _throw_start_pos := Vector2.ZERO
 var _climax_locked := false
 var _lightning_cooldown := 2.8
 var _lightning_remaining := 0.0
+var _cloud_scroll := 0.0
+var _far_sea_scroll := 0.0
+var _near_sea_scroll := 0.0
 
 
 func _ready() -> void:
 	_deck_base_y = deck_visual.position.y
 	_camera = player.get_node_or_null("Camera2D") as Camera2D
+	_cache_backdrop_rests()
+	_set_clouds_flash_alpha(0.0)
 	storm_dialogue_layer.visible = false
 	_configure_hud()
 	_configure_protected_crew()
@@ -129,6 +141,7 @@ func _process(delta: float) -> void:
 	# Pixel-safe 1 px vertical bob (no screen shake, no strobing). Deck rotation is applied in motion.
 	var bob_px := roundf(sin(_bob_time * 2.2))
 	_update_rain(delta)
+	_update_backdrop_scroll(delta)
 	_update_storm_motion(delta, bob_px)
 	if _climax_phase != ClimaxPhase.NONE:
 		advance_overboard_climax(delta)
@@ -258,16 +271,56 @@ func _apply_backdrop_roll(camera_roll_rad: float, bob_px: float) -> void:
 		_place_about_pivot(get_node_or_null(node_name), Vector2.ZERO, world_rot, Vector2(0.0, -bob_px))
 
 
-## Rotates one node about the pivot. Controls use their offset top-left as the rest pose.
+func _cache_backdrop_rests() -> void:
+	for node_name in BACKDROP_SKY_NODES + BACKDROP_SEA_NODES:
+		var node := get_node_or_null(node_name)
+		if node == null or node.has_meta(BACKDROP_REST_META):
+			continue
+		if node is Control:
+			var control := node as Control
+			node.set_meta(BACKDROP_REST_META, Vector2(control.offset_left, control.offset_top))
+		elif node is Node2D:
+			node.set_meta(BACKDROP_REST_META, (node as Node2D).position)
+
+
+## Rotates one node about the pivot. Controls use offset top-left; Sprite2D uses cached rest.
 func _place_about_pivot(node: Node, base: Vector2, world_rot: float, nudge: Vector2) -> void:
 	if node == null:
 		return
 	var rest := base
-	if node is Control and base == Vector2.ZERO:
-		var control := node as Control
-		rest = Vector2(control.offset_left, control.offset_top)
+	if base == Vector2.ZERO:
+		if node.has_meta(BACKDROP_REST_META):
+			rest = node.get_meta(BACKDROP_REST_META) as Vector2
+		elif node is Control:
+			var control := node as Control
+			rest = Vector2(control.offset_left, control.offset_top)
 	node.set("rotation", world_rot)
 	node.set("position", BACKDROP_PIVOT + (rest - BACKDROP_PIVOT).rotated(world_rot) + nudge)
+
+
+func _update_backdrop_scroll(delta: float) -> void:
+	var scale := StormDeckBackdrop.scroll_scale(_intensity)
+	_cloud_scroll += StormDeckBackdrop.CLOUD_SCROLL_PX_PER_SEC * scale * delta
+	_far_sea_scroll += StormDeckBackdrop.FAR_SEA_SCROLL_PX_PER_SEC * scale * delta
+	_near_sea_scroll += StormDeckBackdrop.NEAR_SEA_SCROLL_PX_PER_SEC * scale * delta
+	StormDeckBackdrop.apply_region_scroll(clouds_sprite, _cloud_scroll)
+	StormDeckBackdrop.apply_region_scroll(clouds_flash, _cloud_scroll)
+	StormDeckBackdrop.apply_region_scroll(far_sea_sprite, _far_sea_scroll)
+	StormDeckBackdrop.apply_region_scroll(near_sea_sprite, _near_sea_scroll)
+
+
+func _set_clouds_flash_alpha(alpha: float) -> void:
+	if clouds_flash == null:
+		return
+	var color := clouds_flash.modulate
+	color.a = clampf(alpha, 0.0, 1.0)
+	clouds_flash.modulate = color
+
+
+## Drives CloudsFlash beside SkyFlash for one lightning pulse (ratio 1 → 0).
+func _sync_clouds_flash_with_sky(sky_flash_alpha_peak: float, ratio: float) -> void:
+	var peak := StormDeckBackdrop.clouds_flash_peak(sky_flash_alpha_peak)
+	_set_clouds_flash_alpha(peak * clampf(ratio, 0.0, 1.0))
 
 
 func _update_rain(delta: float) -> void:
@@ -294,12 +347,15 @@ func _update_ambient_lightning(delta: float) -> void:
 		_lightning_remaining = maxf(0.0, _lightning_remaining - delta)
 		var ratio := _lightning_remaining / AMBIENT_LIGHTNING_DURATION
 		sky_flash.color = Color(1.0, 1.0, 1.0, AMBIENT_LIGHTNING_ALPHA * ratio)
+		_sync_clouds_flash_with_sky(AMBIENT_LIGHTNING_ALPHA, ratio)
 		return
+	_set_clouds_flash_alpha(0.0)
 	_lightning_cooldown -= delta
 	if _lightning_cooldown <= 0.0:
 		_lightning_cooldown = AMBIENT_LIGHTNING_INTERVAL
 		_lightning_remaining = AMBIENT_LIGHTNING_DURATION
 		sky_flash.color = Color(1.0, 1.0, 1.0, AMBIENT_LIGHTNING_ALPHA)
+		_sync_clouds_flash_with_sky(AMBIENT_LIGHTNING_ALPHA, 1.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -546,12 +602,14 @@ func advance_overboard_climax(delta: float) -> void:
 			pass
 		ClimaxPhase.STORM_PEAK:
 			_climax_timer += delta
+			var peak_ratio := clampf(1.0 - (_climax_timer / OVERBOARD_PEAK_SECONDS), 0.0, 1.0)
 			if sky_flash != null:
-				var peak_ratio := clampf(1.0 - (_climax_timer / OVERBOARD_PEAK_SECONDS), 0.0, 1.0)
 				sky_flash.color = Color(1.0, 1.0, 1.0, SKY_BRIGHTEN_ALPHA * peak_ratio)
+			_sync_clouds_flash_with_sky(SKY_BRIGHTEN_ALPHA, peak_ratio)
 			if _climax_timer >= OVERBOARD_PEAK_SECONDS:
 				if sky_flash != null:
 					sky_flash.color = Color(1.0, 1.0, 1.0, 0.0)
+				_set_clouds_flash_alpha(0.0)
 				_begin_throw()
 		ClimaxPhase.THROW:
 			_climax_timer += delta
@@ -576,6 +634,7 @@ func _on_overboard_page_complete() -> void:
 	_climax_timer = 0.0
 	if sky_flash != null:
 		sky_flash.color = Color(1.0, 1.0, 1.0, SKY_BRIGHTEN_ALPHA)
+	_sync_clouds_flash_with_sky(SKY_BRIGHTEN_ALPHA, 1.0)
 
 
 func _begin_throw() -> void:
