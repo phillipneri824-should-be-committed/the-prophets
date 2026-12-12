@@ -21,20 +21,36 @@ func test_roll_is_bounded_scales_with_intensity_and_stays_level_at_zero() -> Dic
 	var ok: bool = (
 		max_at_zero == 0.0
 		and max_at_full <= StormShipMotion.MAX_ROLL_DEG + 0.001
-		and max_at_full > 5.5
+		and max_at_full > StormShipMotion.MAX_ROLL_DEG * 0.85
 		and max_at_half < max_at_full
 	)
 	return _expect(ok, "roll must be level at zero intensity, bounded by MAX_ROLL_DEG, and grow with intensity")
 
 
+func test_deck_counter_rolls_opposite_the_camera() -> Dictionary:
+	var forward := deg_to_rad(StormShipMotion.MAX_ROLL_DEG)
+	var deck := StormShipMotion.deck_roll_radians(forward)
+	var ok: bool = (
+		deck < 0.0
+		and is_equal_approx(deck, -forward * StormShipMotion.DECK_COUNTER_RATIO)
+		and StormShipMotion.deck_roll_radians(0.0) == 0.0
+		and StormShipMotion.deck_roll_radians(-forward) > 0.0
+	)
+	return _expect(ok, "painted deck must counter-roll opposite the camera and stay level when the camera is level")
+
+
 func test_list_push_follows_the_lean_and_only_on_steep_rolls() -> Dictionary:
+	var intensity := 0.25
+	var steep_line := StormShipMotion.LIST_THRESHOLD_RATIO * StormShipMotion.MAX_ROLL_DEG * intensity
+	var shy := steep_line * 0.5
+	var past := minf(StormShipMotion.MAX_ROLL_DEG, steep_line + 0.5)
 	var ok: bool = (
 		StormShipMotion.list_push(0.0, 1.0) == 0.0
 		and StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0) == StormShipMotion.LIST_PUSH_PX_PER_SEC
 		and StormShipMotion.list_push(-StormShipMotion.MAX_ROLL_DEG, 1.0) == -StormShipMotion.LIST_PUSH_PX_PER_SEC
 		and StormShipMotion.list_push(3.0, 0.0) == 0.0
-		and StormShipMotion.list_push(1.0, 0.25) == 0.0
-		and StormShipMotion.list_push(2.0, 0.25) > 0.0
+		and StormShipMotion.list_push(shy, intensity) == 0.0
+		and StormShipMotion.list_push(past, intensity) > 0.0
 	)
 	return _expect(ok, "list push must sign with the lean, stay zero when level or at zero intensity, and need a steep lean")
 

@@ -5,11 +5,16 @@ extends RefCounted
 ## Gameplay values (waves, HP, checkpoints) are never read or written here.
 
 ## Peak camera roll at full storm intensity, in degrees. Positive rolls the right side down.
-const MAX_ROLL_DEG := 7.0
+## Kept mild on purpose: the painted deck counter-rolls the other way so the *relative*
+## deck-vs-horizon tilt reads stronger than this number alone.
+const MAX_ROLL_DEG := 4.0
 ## One slow ocean swell, in seconds.
 const SWELL_PERIOD_SECONDS := 5.5
-## Horizon screen tilt as a fraction of the deck tilt, opposite in sign: the sea counter-rolls.
+## Horizon screen tilt as a fraction of the camera roll, opposite in sign: the sea counter-rolls.
 const HORIZON_COUNTER_RATIO := 0.3
+## Painted deck (visual only) rotates opposite the camera by this fraction of camera roll.
+## Collision stays flat; this is presentation, not physics.
+const DECK_COUNTER_RATIO := 0.55
 ## Sideways drift on the deck at full intensity during a steep lean, in art px per second.
 const LIST_PUSH_PX_PER_SEC := 36.0
 ## A lean counts as steep once it passes this fraction of its intensity-scaled peak.
@@ -34,6 +39,11 @@ static func roll_degrees(swell_time: float, intensity: float) -> float:
 	var shape := (sin(a) + 0.25 * sin(a * 2.3)) / 1.25
 	var amplitude := clampf(intensity, 0.0, 1.0) * MAX_ROLL_DEG
 	return clampf(shape * amplitude, -MAX_ROLL_DEG, MAX_ROLL_DEG)
+
+
+## World rotation (radians) for the painted deck, opposite the camera. Collision is not rotated.
+static func deck_roll_radians(camera_roll_rad: float) -> float:
+	return -camera_roll_rad * DECK_COUNTER_RATIO
 
 
 ## Horizontal list push (art px per second) for a given roll. Zero while the deck is near level.

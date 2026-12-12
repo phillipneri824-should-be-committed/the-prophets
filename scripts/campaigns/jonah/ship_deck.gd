@@ -32,6 +32,8 @@ const STORM_LEVEL_OUT_DEG_PER_SEC := 12.0
 ## Backdrop nodes that counter-roll. Sea nodes also take the 1 px sea bob; sky nodes do not.
 const BACKDROP_SKY_NODES := ["StormSky", "SkyFlash", "StormBackdrop"]
 const BACKDROP_SEA_NODES := ["FarSea", "SeaSilhouettes"]
+## Painted ship only (no collision). Rocks opposite the camera so the deck-vs-sea split reads harder.
+const DECK_VISUAL_NODES := ["DeckVisual", "BelowDeck"]
 
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
@@ -98,9 +100,8 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	_bob_time += delta
-	# Pixel-safe 1 px vertical bob (never rotate pixel art, no screen shake, no strobing).
+	# Pixel-safe 1 px vertical bob (no screen shake, no strobing). Deck rotation is applied in motion.
 	var bob_px := roundf(sin(_bob_time * 2.2))
-	deck_visual.position.y = _deck_base_y + bob_px
 	_update_rain(delta)
 	_update_storm_motion(delta, bob_px)
 	if _climax_phase != ClimaxPhase.NONE:
@@ -111,8 +112,9 @@ func _process(delta: float) -> void:
 		_on_wave_cleared(_current_wave)
 
 
-## Rocking ship (setpiece spike): the camera rolls on a slow swell, the sea and sky counter-roll,
-## and steep leans push the crew's footing sideways. Physics and collision stay flat.
+## Rocking ship (setpiece spike): mild camera roll, painted deck counter-rolls the other way,
+## sea/sky counter-roll with the horizon, and steep leans push footing sideways.
+## Physics and collision stay flat — deck tilt is presentation only.
 func _update_storm_motion(delta: float, bob_px: float) -> void:
 	var climaxing := _climax_phase != ClimaxPhase.NONE
 	var levelling := (
@@ -131,10 +133,22 @@ func _update_storm_motion(delta: float, bob_px: float) -> void:
 	var roll_rad := deg_to_rad(_roll_deg)
 	if _camera != null:
 		_camera.rotation = roll_rad
+	_apply_deck_roll(roll_rad, bob_px)
 	_apply_backdrop_roll(roll_rad, bob_px)
 	var push := 0.0 if climaxing else StormShipMotion.list_push(_roll_deg, _intensity)
 	if player != null:
 		player.set("list_push", push)
+
+
+## Painted deck and hull fill rock opposite the camera about `BACKDROP_PIVOT`. Collision is untouched.
+func _apply_deck_roll(camera_roll_rad: float, bob_px: float) -> void:
+	var deck_rot := StormShipMotion.deck_roll_radians(camera_roll_rad)
+	for node_name in DECK_VISUAL_NODES:
+		var node := get_node_or_null(node_name)
+		var base := Vector2.ZERO
+		if node_name == "DeckVisual":
+			base = Vector2(0.0, _deck_base_y)
+		_place_about_pivot(node, base, deck_rot, Vector2(0.0, bob_px))
 
 
 ## Places the sky and sea so they rotate about `BACKDROP_PIVOT`. The world turns by
@@ -142,21 +156,21 @@ func _update_storm_motion(delta: float, bob_px: float) -> void:
 func _apply_backdrop_roll(camera_roll_rad: float, bob_px: float) -> void:
 	var world_rot := camera_roll_rad * (1.0 + StormShipMotion.HORIZON_COUNTER_RATIO)
 	for node_name in BACKDROP_SKY_NODES:
-		_place_backdrop(get_node_or_null(node_name), world_rot, Vector2.ZERO)
+		_place_about_pivot(get_node_or_null(node_name), Vector2.ZERO, world_rot, Vector2.ZERO)
 	for node_name in BACKDROP_SEA_NODES:
-		_place_backdrop(get_node_or_null(node_name), world_rot, Vector2(0.0, -bob_px))
+		_place_about_pivot(get_node_or_null(node_name), Vector2.ZERO, world_rot, Vector2(0.0, -bob_px))
 
 
-## Rotates one backdrop node about the pivot. Controls keep their top-left at their offsets.
-func _place_backdrop(node: Node, world_rot: float, nudge: Vector2) -> void:
+## Rotates one node about the pivot. Controls use their offset top-left as the rest pose.
+func _place_about_pivot(node: Node, base: Vector2, world_rot: float, nudge: Vector2) -> void:
 	if node == null:
 		return
-	var base := Vector2.ZERO
-	if node is Control:
+	var rest := base
+	if node is Control and base == Vector2.ZERO:
 		var control := node as Control
-		base = Vector2(control.offset_left, control.offset_top)
+		rest = Vector2(control.offset_left, control.offset_top)
 	node.set("rotation", world_rot)
-	node.set("position", BACKDROP_PIVOT + (base - BACKDROP_PIVOT).rotated(world_rot) + nudge)
+	node.set("position", BACKDROP_PIVOT + (rest - BACKDROP_PIVOT).rotated(world_rot) + nudge)
 
 
 func _update_rain(delta: float) -> void:
