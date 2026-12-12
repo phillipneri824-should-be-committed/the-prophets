@@ -46,6 +46,21 @@ static func deck_roll_radians(camera_roll_rad: float) -> float:
 	return -camera_roll_rad * DECK_COUNTER_RATIO
 
 
+## Where a foot at `world_pos` should sit so it matches the painted deck after the deck node
+## is placed with the same pivot/rest/nudge used by ship_deck. Physics stay on the flat floor;
+## apply this to sprite children only.
+static func surface_follow_offset(
+	world_pos: Vector2,
+	deck_rot: float,
+	pivot: Vector2,
+	deck_rest: Vector2 = Vector2.ZERO,
+	nudge: Vector2 = Vector2.ZERO,
+) -> Vector2:
+	var deck_pos := pivot + (deck_rest - pivot).rotated(deck_rot) + nudge
+	var painted := deck_pos + (world_pos - deck_rest).rotated(deck_rot)
+	return painted - world_pos
+
+
 ## Horizontal list push (art px per second) for a given roll. Zero while the deck is near level.
 static func list_push(roll_deg: float, intensity: float) -> float:
 	var clamped := clampf(intensity, 0.0, 1.0)

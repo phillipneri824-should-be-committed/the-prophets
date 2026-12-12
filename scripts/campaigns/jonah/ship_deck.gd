@@ -34,6 +34,9 @@ const BACKDROP_SKY_NODES := ["StormSky", "SkyFlash", "StormBackdrop"]
 const BACKDROP_SEA_NODES := ["FarSea", "SeaSilhouettes"]
 ## Painted ship only (no collision). Rocks opposite the camera so the deck-vs-sea split reads harder.
 const DECK_VISUAL_NODES := ["DeckVisual", "BelowDeck"]
+## Actor children whose local position tracks the painted deck (physics body stays flat).
+const DECK_FOLLOW_VISUALS := ["Visual", "InkOutline", "Hat", "WarningRing"]
+const DECK_FOLLOW_META := "deck_follow_bases"
 
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
@@ -141,14 +144,63 @@ func _update_storm_motion(delta: float, bob_px: float) -> void:
 
 
 ## Painted deck and hull fill rock opposite the camera about `BACKDROP_PIVOT`. Collision is untouched.
+## Actor sprites get a matching local nudge so feet do not clip through the tilting planks.
 func _apply_deck_roll(camera_roll_rad: float, bob_px: float) -> void:
 	var deck_rot := StormShipMotion.deck_roll_radians(camera_roll_rad)
+	var bob := Vector2(0.0, bob_px)
+	var deck_rest := Vector2(0.0, _deck_base_y)
 	for node_name in DECK_VISUAL_NODES:
 		var node := get_node_or_null(node_name)
 		var base := Vector2.ZERO
 		if node_name == "DeckVisual":
-			base = Vector2(0.0, _deck_base_y)
-		_place_about_pivot(node, base, deck_rot, Vector2(0.0, bob_px))
+			base = deck_rest
+		_place_about_pivot(node, base, deck_rot, bob)
+	for actor in _deck_follow_actors():
+		var offset := StormShipMotion.surface_follow_offset(
+			actor.global_position,
+			deck_rot,
+			BACKDROP_PIVOT,
+			deck_rest,
+			bob,
+		)
+		_nudge_actor_deck_visuals(actor, offset)
+
+
+func _deck_follow_actors() -> Array[Node2D]:
+	var actors: Array[Node2D] = []
+	if player != null:
+		actors.append(player)
+	for node in get_tree().get_nodes_in_group("protected_sailors"):
+		if node is Node2D and is_ancestor_of(node):
+			actors.append(node as Node2D)
+	if demons_root != null:
+		for child in demons_root.get_children():
+			if child is Node2D:
+				actors.append(child as Node2D)
+	return actors
+
+
+func _nudge_actor_deck_visuals(actor: Node2D, offset: Vector2) -> void:
+	if not actor.has_meta(DECK_FOLLOW_META):
+		var bases := {}
+		for visual_name in DECK_FOLLOW_VISUALS:
+			var node := actor.get_node_or_null(visual_name)
+			if node is Node2D:
+				bases[visual_name] = (node as Node2D).position
+			elif node is Control:
+				var control := node as Control
+				bases[visual_name] = Vector2(control.offset_left, control.offset_top)
+		actor.set_meta(DECK_FOLLOW_META, bases)
+	var bases: Dictionary = actor.get_meta(DECK_FOLLOW_META)
+	for visual_name in bases.keys():
+		var node := actor.get_node_or_null(str(visual_name))
+		if node == null:
+			continue
+		var rest: Vector2 = bases[visual_name]
+		if node is Node2D:
+			(node as Node2D).position = rest + offset
+		elif node is Control:
+			(node as Control).position = rest + offset
 
 
 ## Places the sky and sea so they rotate about `BACKDROP_PIVOT`. The world turns by

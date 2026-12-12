@@ -39,6 +39,25 @@ func test_deck_counter_rolls_opposite_the_camera() -> Dictionary:
 	return _expect(ok, "painted deck must counter-roll opposite the camera and stay level when the camera is level")
 
 
+func test_surface_follow_keeps_feet_on_the_painted_deck() -> Dictionary:
+	var pivot := Vector2(432.0, 180.0)
+	var feet := Vector2(224.0, FLOOR_Y)
+	var level := StormShipMotion.surface_follow_offset(feet, 0.0, pivot)
+	var bobbed := StormShipMotion.surface_follow_offset(feet, 0.0, pivot, Vector2.ZERO, Vector2(0.0, 1.0))
+	var tilted := StormShipMotion.surface_follow_offset(feet, deg_to_rad(2.0), pivot)
+	var far := StormShipMotion.surface_follow_offset(Vector2(800.0, FLOOR_Y), deg_to_rad(2.0), pivot)
+	var ok: bool = (
+		level == Vector2.ZERO
+		and bobbed == Vector2(0.0, 1.0)
+		and tilted != Vector2.ZERO
+		and absf(far.y) > absf(tilted.y)
+	)
+	return _expect(
+		ok,
+		"surface follow must be zero when level, match bob, and grow farther from the midship pivot",
+	)
+
+
 func test_list_push_follows_the_lean_and_only_on_steep_rolls() -> Dictionary:
 	var intensity := 0.25
 	var steep_line := StormShipMotion.LIST_THRESHOLD_RATIO * StormShipMotion.MAX_ROLL_DEG * intensity
