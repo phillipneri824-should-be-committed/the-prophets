@@ -16,5 +16,41 @@
         "text": "The Lord has hurled a great wind upon the sea! The crew is holding the near deck—watch the sea rail, something dark is climbing out of the squall!"
       }
     ]
+  },
+  "dlg.ship.rescue": {
+    "id": "dlg.ship.rescue",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "A sailor has slipped at the rail! Grab his hand, Jonah—pull him back from the sea!"
+      }
+    ]
+  },
+  "dlg.ship.storm_escalation.2": {
+    "id": "dlg.ship.storm_escalation.2",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "The squall tears harder! More of them are climbing over the sea rail. Hold your ground—the Lord sends this wind, not these creatures."
+      }
+    ]
+  },
+  "dlg.ship.storm_escalation.3": {
+    "id": "dlg.ship.storm_escalation.3",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "The deck is pitching! Four more are at the rail. Hold them off—every man aboard is counting on you."
+      }
+    ]
+  },
+  "dlg.ship.overboard": {
+    "id": "dlg.ship.overboard",
+    "pages": [
+      {
+        "speaker": "Captain",
+        "text": "The storm will not quiet—the sea demands what you spoke, Jonah! Forgive us, Lord, for what we must do! Over the rail!"
+      }
+    ]
   }
 }

@@ -7,7 +7,7 @@
 size = Vector2(14, 22)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(36, 28)
+size = Vector2(24, 28)
 
 [node name="SideScrollPlayer" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
@@ -24,7 +24,7 @@ position = Vector2(0, -11)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="AttackArea" type="Area2D" parent="."]
-position = Vector2(24, -16)
+position = Vector2(12, -16)
 collision_layer = 0
 collision_mask = 1
 monitoring = false
