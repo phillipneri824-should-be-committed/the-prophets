@@ -1,10 +1,10 @@
 ---
 title: "UX Plan: Storm Setpiece Look & Feel (Jonah's Storm)"
 status: 'draft-for-review'
-version: '0.2'
+version: '0.13'
 owner: 'UX (Sally)'
 approver: 'johnh'
-date: '2026-12-11'
+date: '2026-12-12'
 parent: 'ux-epic-3-jonahs-storm.md (v1.3)'
 ---
 
@@ -76,6 +76,8 @@ Because this is a bold style and feel shift ("maybe it will work, maybe it won't
    - Playtest immediately to verify that rocking + climbing + fighting in the rigging *feels* thrilling and fair.
 2. **Storybook / inked visual prototype & screenshot harness:**
    - Establish the inked/painterly look on one vertical slice of the ship (sky, churning sea, timber, lantern glow, billowing sail, diagonal rain, bow spray).
+   - **Sky + far/near sea plates:** look approved (Tony, 2026-12-12). Integration tracked as `spec-3-x-storm-backdrop-plates.md`. Temporary source package: `storm-backdrop-package/` (delete after art lands in `art/backdrops/storm/`).
+   - Remaining WS2 slice: timber, lantern glow, billowing sail, diagonal rain, bow spray (deck/rigging already procedural).
    - Add a windowed screenshot harness that captures 1 PNG per beat so we review real frames.
 3. **Panicking crew & actor silhouettes:**
    - Upgrade Jonah, the Captain, and the sailors to match the storybook/inked style (replacing the square `InkOutline` boxes).
@@ -121,3 +123,4 @@ Because this is a bold style and feel shift ("maybe it will work, maybe it won't
 - **v0.10 (2026-12-12, DK rolling barrels):** Barrels spawn tipped — end-on circular lid with ink X (`storm_barrel_face.gd`), circle collider, rotation synced to travel distance. Procedural stand-in until storybook barrel art exists; crates stay upright boxes.
 - **v0.11 (2026-12-12, convoy peel on reverse):** List-nudge sign flip breaks cargo couples: peeling pairs use native rates and temporary collision exceptions until they no longer touch, then may re-couple on a fresh hit. Wall pins ignore other `storm_loose` so crate jams stay convoy logic.
 - **v0.12 (2026-12-12, barrel inertia coast):** Barrels ease toward convoy target with fast accel / slow decel (`320` / `28` px/s²) so they keep rolling after the list softens; crates still snap. Wall contact kills coast.
+- **v0.13 (2026-12-12, painted sky + far-sea plates):** WS2 sky/sea art delivered and look approved by Tony: 1264×560 storybook/inked plates in the storm palette + ink (sky base, clouds, lightning-lit clouds, far sea, near sea), registered at world (−200, −120), horizon y 190, X-tileable. Bleed covers ±4° roll with ≥ 50 px margin (32 px at ±7°). Cloud flash rides existing lightning, capped so the sky-band brighten stays ≤ 20 %. Settled for integration: retire `SeaSilhouettes`; scroll speeds scale with `storm_intensity`; ink lightning bolts are a follow-up art pass; start from live ±1 px sea bob; prefer layered plates first (flattened optional by feel); default `Clouds`/`CloudsFlash` into `BACKDROP_SKY_NODES` (playtest may fold under parent). Intensity-tinted sky variants deferred. Integration pending as `spec-3-x-storm-backdrop-plates`. Package (temporary): `storm-backdrop-package/` — delete once plates live under `art/backdrops/storm/`. Handoff: `HANDOFF-ux-storm-backdrop-plates.md`.
