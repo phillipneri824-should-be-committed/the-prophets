@@ -15,6 +15,8 @@ const HORIZON_COUNTER_RATIO := 0.3
 ## Painted deck (visual only) rotates opposite the camera by this fraction of camera roll.
 ## Collision stays flat; this is presentation, not physics.
 const DECK_COUNTER_RATIO := 0.55
+## Sit sprites this many art px above the painted planks so feet do not kiss into the boards at apex.
+const FEET_CLEARANCE_PX := 1.0
 ## Sideways drift on the deck at full intensity during a steep lean, in art px per second.
 const LIST_PUSH_PX_PER_SEC := 36.0
 ## A lean counts as steep once it passes this fraction of its intensity-scaled peak.
@@ -58,7 +60,8 @@ static func surface_follow_offset(
 ) -> Vector2:
 	var deck_pos := pivot + (deck_rest - pivot).rotated(deck_rot) + nudge
 	var painted := deck_pos + (world_pos - deck_rest).rotated(deck_rot)
-	return painted - world_pos
+	# Clearance is in world-up (not deck-local) so a 1 px lift stays readable at every lean.
+	return painted - world_pos + Vector2(0.0, -FEET_CLEARANCE_PX)
 
 
 ## Horizontal list push (art px per second) for a camera roll reading. Zero while near level.

@@ -42,14 +42,15 @@ func test_deck_counter_rolls_opposite_the_camera() -> Dictionary:
 func test_surface_follow_keeps_feet_on_the_painted_deck() -> Dictionary:
 	var pivot := Vector2(432.0, 180.0)
 	var feet := Vector2(224.0, FLOOR_Y)
+	var lift := Vector2(0.0, -StormShipMotion.FEET_CLEARANCE_PX)
 	var level := StormShipMotion.surface_follow_offset(feet, 0.0, pivot)
 	var bobbed := StormShipMotion.surface_follow_offset(feet, 0.0, pivot, Vector2.ZERO, Vector2(0.0, 1.0))
 	var tilted := StormShipMotion.surface_follow_offset(feet, deg_to_rad(2.0), pivot)
 	var far := StormShipMotion.surface_follow_offset(Vector2(800.0, FLOOR_Y), deg_to_rad(2.0), pivot)
 	var ok: bool = (
-		level == Vector2.ZERO
-		and bobbed == Vector2(0.0, 1.0)
-		and tilted != Vector2.ZERO
+		level == lift
+		and bobbed == Vector2(0.0, 1.0) + lift
+		and tilted != lift
 		and absf(far.y) > absf(tilted.y)
 	)
 	return _expect(
