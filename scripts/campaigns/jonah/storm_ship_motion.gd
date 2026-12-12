@@ -5,11 +5,18 @@ extends RefCounted
 ## Gameplay values (waves, HP, checkpoints) are never read or written here.
 
 ## Peak camera roll at full storm intensity, in degrees. Positive rolls the right side down.
-const MAX_ROLL_DEG := 7.0
+## Kept mild on purpose: the painted deck counter-rolls the other way so the *relative*
+## deck-vs-horizon tilt reads stronger than this number alone.
+const MAX_ROLL_DEG := 4.0
 ## One slow ocean swell, in seconds.
 const SWELL_PERIOD_SECONDS := 5.5
-## Horizon screen tilt as a fraction of the deck tilt, opposite in sign: the sea counter-rolls.
+## Horizon screen tilt as a fraction of the camera roll, opposite in sign: the sea counter-rolls.
 const HORIZON_COUNTER_RATIO := 0.3
+## Painted deck (visual only) rotates opposite the camera by this fraction of camera roll.
+## Collision stays flat; this is presentation, not physics.
+const DECK_COUNTER_RATIO := 0.55
+## Sit sprites this many art px above the painted planks so feet do not kiss into the boards at apex.
+const FEET_CLEARANCE_PX := 1.0
 ## Sideways drift on the deck at full intensity during a steep lean, in art px per second.
 const LIST_PUSH_PX_PER_SEC := 36.0
 ## A lean counts as steep once it passes this fraction of its intensity-scaled peak.
@@ -36,12 +43,36 @@ static func roll_degrees(swell_time: float, intensity: float) -> float:
 	return clampf(shape * amplitude, -MAX_ROLL_DEG, MAX_ROLL_DEG)
 
 
-## Horizontal list push (art px per second) for a given roll. Zero while the deck is near level.
-static func list_push(roll_deg: float, intensity: float) -> float:
+## World rotation (radians) for the painted deck, opposite the camera. Collision is not rotated.
+static func deck_roll_radians(camera_roll_rad: float) -> float:
+	return -camera_roll_rad * DECK_COUNTER_RATIO
+
+
+## Where a foot at `world_pos` should sit so it matches the painted deck after the deck node
+## is placed with the same pivot/rest/nudge used by ship_deck. Physics stay on the flat floor;
+## apply this to sprite children only.
+static func surface_follow_offset(
+	world_pos: Vector2,
+	deck_rot: float,
+	pivot: Vector2,
+	deck_rest: Vector2 = Vector2.ZERO,
+	nudge: Vector2 = Vector2.ZERO,
+) -> Vector2:
+	var deck_pos := pivot + (deck_rest - pivot).rotated(deck_rot) + nudge
+	var painted := deck_pos + (world_pos - deck_rest).rotated(deck_rot)
+	# Clearance is in world-up (not deck-local) so a 1 px lift stays readable at every lean.
+	return painted - world_pos + Vector2(0.0, -FEET_CLEARANCE_PX)
+
+
+## Horizontal list push (art px per second) for a camera roll reading. Zero while near level.
+## Timing still follows the swell apex (from camera roll magnitude), but the push direction
+## matches the painted deck's lean — opposite the camera/sea — so feet slide "downhill" on the ship.
+static func list_push(camera_roll_deg: float, intensity: float) -> float:
 	var clamped := clampf(intensity, 0.0, 1.0)
 	if clamped <= 0.0:
 		return 0.0
 	var steep_line := LIST_THRESHOLD_RATIO * MAX_ROLL_DEG * clamped
-	if absf(roll_deg) < steep_line:
+	if absf(camera_roll_deg) < steep_line:
 		return 0.0
-	return signf(roll_deg) * LIST_PUSH_PX_PER_SEC * clamped
+	# Painted deck counter-rolls the camera, so downhill is opposite the camera roll sign.
+	return -signf(camera_roll_deg) * LIST_PUSH_PX_PER_SEC * clamped

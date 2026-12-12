@@ -21,22 +21,59 @@ func test_roll_is_bounded_scales_with_intensity_and_stays_level_at_zero() -> Dic
 	var ok: bool = (
 		max_at_zero == 0.0
 		and max_at_full <= StormShipMotion.MAX_ROLL_DEG + 0.001
-		and max_at_full > 5.5
+		and max_at_full > StormShipMotion.MAX_ROLL_DEG * 0.85
 		and max_at_half < max_at_full
 	)
 	return _expect(ok, "roll must be level at zero intensity, bounded by MAX_ROLL_DEG, and grow with intensity")
 
 
-func test_list_push_follows_the_lean_and_only_on_steep_rolls() -> Dictionary:
+func test_deck_counter_rolls_opposite_the_camera() -> Dictionary:
+	var forward := deg_to_rad(StormShipMotion.MAX_ROLL_DEG)
+	var deck := StormShipMotion.deck_roll_radians(forward)
+	var ok: bool = (
+		deck < 0.0
+		and is_equal_approx(deck, -forward * StormShipMotion.DECK_COUNTER_RATIO)
+		and StormShipMotion.deck_roll_radians(0.0) == 0.0
+		and StormShipMotion.deck_roll_radians(-forward) > 0.0
+	)
+	return _expect(ok, "painted deck must counter-roll opposite the camera and stay level when the camera is level")
+
+
+func test_surface_follow_keeps_feet_on_the_painted_deck() -> Dictionary:
+	var pivot := Vector2(432.0, 180.0)
+	var feet := Vector2(224.0, FLOOR_Y)
+	var lift := Vector2(0.0, -StormShipMotion.FEET_CLEARANCE_PX)
+	var level := StormShipMotion.surface_follow_offset(feet, 0.0, pivot)
+	var bobbed := StormShipMotion.surface_follow_offset(feet, 0.0, pivot, Vector2.ZERO, Vector2(0.0, 1.0))
+	var tilted := StormShipMotion.surface_follow_offset(feet, deg_to_rad(2.0), pivot)
+	var far := StormShipMotion.surface_follow_offset(Vector2(800.0, FLOOR_Y), deg_to_rad(2.0), pivot)
+	var ok: bool = (
+		level == lift
+		and bobbed == Vector2(0.0, 1.0) + lift
+		and tilted != lift
+		and absf(far.y) > absf(tilted.y)
+	)
+	return _expect(
+		ok,
+		"surface follow must be zero when level, match bob, and grow farther from the midship pivot",
+	)
+
+
+func test_list_push_follows_the_deck_lean_not_the_camera() -> Dictionary:
+	var intensity := 0.25
+	var steep_line := StormShipMotion.LIST_THRESHOLD_RATIO * StormShipMotion.MAX_ROLL_DEG * intensity
+	var shy := steep_line * 0.5
+	var past := minf(StormShipMotion.MAX_ROLL_DEG, steep_line + 0.5)
 	var ok: bool = (
 		StormShipMotion.list_push(0.0, 1.0) == 0.0
-		and StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0) == StormShipMotion.LIST_PUSH_PX_PER_SEC
-		and StormShipMotion.list_push(-StormShipMotion.MAX_ROLL_DEG, 1.0) == -StormShipMotion.LIST_PUSH_PX_PER_SEC
+		# Camera roll positive → painted deck leans the other way → push negative (downhill on deck).
+		and StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0) == -StormShipMotion.LIST_PUSH_PX_PER_SEC
+		and StormShipMotion.list_push(-StormShipMotion.MAX_ROLL_DEG, 1.0) == StormShipMotion.LIST_PUSH_PX_PER_SEC
 		and StormShipMotion.list_push(3.0, 0.0) == 0.0
-		and StormShipMotion.list_push(1.0, 0.25) == 0.0
-		and StormShipMotion.list_push(2.0, 0.25) > 0.0
+		and StormShipMotion.list_push(shy, intensity) == 0.0
+		and StormShipMotion.list_push(past, intensity) < 0.0
 	)
-	return _expect(ok, "list push must sign with the lean, stay zero when level or at zero intensity, and need a steep lean")
+	return _expect(ok, "list push must slide downhill on the painted deck, stay zero when level, and need a steep lean")
 
 
 func test_intensity_builds_through_the_waves() -> Dictionary:
@@ -110,6 +147,13 @@ func test_ship_geometry_is_climbable_and_on_one_way_layer() -> Dictionary:
 
 func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 	var tree := Engine.get_main_loop() as SceneTree
+	var paths := SaveService.configure_slot_paths_for_tests("storm_mast_climb")
+	_remove_paths(paths)
+	for action in ["move_up", "move_down", "move_left", "move_right", "jump"]:
+		if InputMap.has_action(action):
+			Input.action_release(action)
+	RunState.clear_unsafe_states()
+	RunState.transient["dialogue_active"] = false
 	RunState.reset_new_run(1, "Jonah", "jonah")
 	RunState.record_story_flag("ship.storm_framed", true)
 	RunState.current_scene_id = "ship_deck"
@@ -117,13 +161,30 @@ func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 	var deck := (load(GrayboxConfig.SHIP_DECK_SCENE) as PackedScene).instantiate() as Node2D
 	tree.root.add_child(deck)
 	await tree.process_frame
+	# Framing must never lock the climb probe; dismiss if a page somehow opened.
+	if bool(deck.get("_framing_active")):
+		deck.call("complete_storm_framing_page")
+		await tree.process_frame
 	var player := deck.get_node("Player") as CharacterBody2D
 	player.position = Vector2(MAST_X, FLOOR_Y)
-	await tree.physics_frame
+	for _i in range(8):
+		await tree.physics_frame
 
+	# Face left before the climb so we can prove climbing clears left/right flip.
+	player.set("facing", -1.0)
+	var visual := player.get_node("Visual") as AnimatedSprite2D
+	visual.flip_h = true
 	Input.action_press("move_up")
+	var saw_climb_up_facing := false
 	for _i in range(480):
 		await tree.physics_frame
+		if bool(player.get("_climbing")) and visual != null:
+			var climb_anim := str(visual.animation)
+			if (
+				not visual.flip_h
+				and (climb_anim == "walk_up" or climb_anim == "idle_up")
+			):
+				saw_climb_up_facing = true
 		if player.position.y <= 70.0:
 			break
 	for _i in range(40):
@@ -140,12 +201,14 @@ func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
 
 	deck.queue_free()
 	await tree.process_frame
+	_remove_paths(paths)
+	SaveService.restore_default_paths()
 	RunState.clear_unsafe_states()
 	RunState.reset_new_run()
 	return _expect(
-		reached_top and on_nest and on_nest_x,
-		"holding up on the mast must climb past the yardarm and land on the crow's nest (y=%.2f, floor=%s)"
-		% [final_y, str(on_floor)],
+		reached_top and on_nest and on_nest_x and saw_climb_up_facing,
+		"holding up on the mast must climb facing up (Donkey Kong), land on the crow's nest (y=%.2f, floor=%s, up_facing=%s)"
+		% [final_y, str(on_floor), str(saw_climb_up_facing)],
 	)
 
 
@@ -202,6 +265,19 @@ func test_forecastle_is_a_jumpable_one_way_bow_clear_of_storm_spawns() -> Dictio
 		ok,
 		"forecastle must be a jumpable one-way platform at x 800..848 with no storm Demon spawning under it",
 	)
+
+
+func _remove_paths(paths: Dictionary) -> void:
+	var unique: Array[String] = []
+	for key in paths:
+		var path: String = str(paths[key])
+		if unique.has(path):
+			continue
+		unique.append(path)
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	if paths.has("directory"):
+		DirAccess.remove_absolute(str(paths["directory"]))
 
 
 func _is_one_way(platform: Node2D) -> bool:

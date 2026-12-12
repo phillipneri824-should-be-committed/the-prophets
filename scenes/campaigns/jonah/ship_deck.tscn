@@ -186,68 +186,26 @@ position = Vector2(72, 288)
 target_kind = "innocent"
 hit_inert = true
 
-[node name="InkOutline" type="ColorRect" parent="Captain"]
-offset_left = -7.0
-offset_top = -17.0
-offset_right = 7.0
-offset_bottom = 1.0
-color = Color(0.247, 0.149, 0.192, 1)
-
-[node name="Hat" type="ColorRect" parent="Captain"]
-offset_left = -6.0
-offset_top = -18.0
-offset_right = 6.0
-offset_bottom = -14.0
-color = Color(0.247, 0.149, 0.192, 1)
-
 [node name="Sailor1" parent="." groups=["protected_sailors"] instance=ExtResource("3")]
 position = Vector2(112, 288)
 target_kind = "innocent"
 hit_inert = true
-
-[node name="InkOutline" type="ColorRect" parent="Sailor1"]
-offset_left = -7.0
-offset_top = -17.0
-offset_right = 7.0
-offset_bottom = 1.0
-color = Color(0.247, 0.149, 0.192, 1)
 
 [node name="Sailor2" parent="." groups=["protected_sailors"] instance=ExtResource("3")]
 position = Vector2(148, 288)
 target_kind = "innocent"
 hit_inert = true
 
-[node name="InkOutline" type="ColorRect" parent="Sailor2"]
-offset_left = -7.0
-offset_top = -17.0
-offset_right = 7.0
-offset_bottom = 1.0
-color = Color(0.247, 0.149, 0.192, 1)
-
 [node name="Sailor3" parent="." groups=["protected_sailors"] instance=ExtResource("3")]
 position = Vector2(184, 288)
 target_kind = "innocent"
 hit_inert = true
-
-[node name="InkOutline" type="ColorRect" parent="Sailor3"]
-offset_left = -7.0
-offset_top = -17.0
-offset_right = 7.0
-offset_bottom = 1.0
-color = Color(0.247, 0.149, 0.192, 1)
 
 [node name="Demons" type="Node2D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("2")]
 position = Vector2(224, 288)
 camera_zoom = 1.5
-
-[node name="InkOutline" type="ColorRect" parent="Player"]
-offset_left = -7.0
-offset_top = -17.0
-offset_right = 7.0
-offset_bottom = 1.0
-color = Color(0.247, 0.149, 0.192, 1)
 
 [node name="StormDialogueLayer" type="CanvasLayer" parent="."]
 layer = 1

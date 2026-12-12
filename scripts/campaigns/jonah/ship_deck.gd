@@ -32,6 +32,11 @@ const STORM_LEVEL_OUT_DEG_PER_SEC := 12.0
 ## Backdrop nodes that counter-roll. Sea nodes also take the 1 px sea bob; sky nodes do not.
 const BACKDROP_SKY_NODES := ["StormSky", "SkyFlash", "StormBackdrop"]
 const BACKDROP_SEA_NODES := ["FarSea", "SeaSilhouettes"]
+## Painted ship only (no collision). Rocks opposite the camera so the deck-vs-sea split reads harder.
+const DECK_VISUAL_NODES := ["DeckVisual", "BelowDeck"]
+## Actor children whose local position tracks the painted deck (physics body stays flat).
+const DECK_FOLLOW_VISUALS := ["Visual", "WarningRing"]
+const DECK_FOLLOW_META := "deck_follow_bases"
 
 enum ClimaxPhase { NONE, HOLD, DIALOGUE, STORM_PEAK, THROW, WATER_FADE, DONE }
 
@@ -80,7 +85,6 @@ func _ready() -> void:
 	storm_dialogue_layer.visible = false
 	_configure_hud()
 	_configure_protected_crew()
-	_configure_actor_outlines()
 	_apply_storm_deck_variation()
 	_begin_storm_flow()
 
@@ -98,9 +102,8 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	_bob_time += delta
-	# Pixel-safe 1 px vertical bob (never rotate pixel art, no screen shake, no strobing).
+	# Pixel-safe 1 px vertical bob (no screen shake, no strobing). Deck rotation is applied in motion.
 	var bob_px := roundf(sin(_bob_time * 2.2))
-	deck_visual.position.y = _deck_base_y + bob_px
 	_update_rain(delta)
 	_update_storm_motion(delta, bob_px)
 	if _climax_phase != ClimaxPhase.NONE:
@@ -111,8 +114,9 @@ func _process(delta: float) -> void:
 		_on_wave_cleared(_current_wave)
 
 
-## Rocking ship (setpiece spike): the camera rolls on a slow swell, the sea and sky counter-roll,
-## and steep leans push the crew's footing sideways. Physics and collision stay flat.
+## Rocking ship (setpiece spike): mild camera roll, painted deck counter-rolls the other way,
+## sea/sky counter-roll with the horizon, and steep leans push footing sideways.
+## Physics and collision stay flat — deck tilt is presentation only.
 func _update_storm_motion(delta: float, bob_px: float) -> void:
 	var climaxing := _climax_phase != ClimaxPhase.NONE
 	var levelling := (
@@ -131,10 +135,71 @@ func _update_storm_motion(delta: float, bob_px: float) -> void:
 	var roll_rad := deg_to_rad(_roll_deg)
 	if _camera != null:
 		_camera.rotation = roll_rad
+	_apply_deck_roll(roll_rad, bob_px)
 	_apply_backdrop_roll(roll_rad, bob_px)
 	var push := 0.0 if climaxing else StormShipMotion.list_push(_roll_deg, _intensity)
 	if player != null:
 		player.set("list_push", push)
+
+
+## Painted deck and hull fill rock opposite the camera about `BACKDROP_PIVOT`. Collision is untouched.
+## Actor sprites get a matching local nudge so feet do not clip through the tilting planks.
+func _apply_deck_roll(camera_roll_rad: float, bob_px: float) -> void:
+	var deck_rot := StormShipMotion.deck_roll_radians(camera_roll_rad)
+	var bob := Vector2(0.0, bob_px)
+	var deck_rest := Vector2(0.0, _deck_base_y)
+	for node_name in DECK_VISUAL_NODES:
+		var node := get_node_or_null(node_name)
+		var base := Vector2.ZERO
+		if node_name == "DeckVisual":
+			base = deck_rest
+		_place_about_pivot(node, base, deck_rot, bob)
+	for actor in _deck_follow_actors():
+		var offset := StormShipMotion.surface_follow_offset(
+			actor.global_position,
+			deck_rot,
+			BACKDROP_PIVOT,
+			deck_rest,
+			bob,
+		)
+		_nudge_actor_deck_visuals(actor, offset)
+
+
+func _deck_follow_actors() -> Array[Node2D]:
+	var actors: Array[Node2D] = []
+	if player != null:
+		actors.append(player)
+	for node in get_tree().get_nodes_in_group("protected_sailors"):
+		if node is Node2D and is_ancestor_of(node):
+			actors.append(node as Node2D)
+	if demons_root != null:
+		for child in demons_root.get_children():
+			if child is Node2D:
+				actors.append(child as Node2D)
+	return actors
+
+
+func _nudge_actor_deck_visuals(actor: Node2D, offset: Vector2) -> void:
+	if not actor.has_meta(DECK_FOLLOW_META):
+		var bases := {}
+		for visual_name in DECK_FOLLOW_VISUALS:
+			var node := actor.get_node_or_null(visual_name)
+			if node is Node2D:
+				bases[visual_name] = (node as Node2D).position
+			elif node is Control:
+				var control := node as Control
+				bases[visual_name] = Vector2(control.offset_left, control.offset_top)
+		actor.set_meta(DECK_FOLLOW_META, bases)
+	var bases: Dictionary = actor.get_meta(DECK_FOLLOW_META)
+	for visual_name in bases.keys():
+		var node := actor.get_node_or_null(str(visual_name))
+		if node == null:
+			continue
+		var rest: Vector2 = bases[visual_name]
+		if node is Node2D:
+			(node as Node2D).position = rest + offset
+		elif node is Control:
+			(node as Control).position = rest + offset
 
 
 ## Places the sky and sea so they rotate about `BACKDROP_PIVOT`. The world turns by
@@ -142,21 +207,21 @@ func _update_storm_motion(delta: float, bob_px: float) -> void:
 func _apply_backdrop_roll(camera_roll_rad: float, bob_px: float) -> void:
 	var world_rot := camera_roll_rad * (1.0 + StormShipMotion.HORIZON_COUNTER_RATIO)
 	for node_name in BACKDROP_SKY_NODES:
-		_place_backdrop(get_node_or_null(node_name), world_rot, Vector2.ZERO)
+		_place_about_pivot(get_node_or_null(node_name), Vector2.ZERO, world_rot, Vector2.ZERO)
 	for node_name in BACKDROP_SEA_NODES:
-		_place_backdrop(get_node_or_null(node_name), world_rot, Vector2(0.0, -bob_px))
+		_place_about_pivot(get_node_or_null(node_name), Vector2.ZERO, world_rot, Vector2(0.0, -bob_px))
 
 
-## Rotates one backdrop node about the pivot. Controls keep their top-left at their offsets.
-func _place_backdrop(node: Node, world_rot: float, nudge: Vector2) -> void:
+## Rotates one node about the pivot. Controls use their offset top-left as the rest pose.
+func _place_about_pivot(node: Node, base: Vector2, world_rot: float, nudge: Vector2) -> void:
 	if node == null:
 		return
-	var base := Vector2.ZERO
-	if node is Control:
+	var rest := base
+	if node is Control and base == Vector2.ZERO:
 		var control := node as Control
-		base = Vector2(control.offset_left, control.offset_top)
+		rest = Vector2(control.offset_left, control.offset_top)
 	node.set("rotation", world_rot)
-	node.set("position", BACKDROP_PIVOT + (base - BACKDROP_PIVOT).rotated(world_rot) + nudge)
+	node.set("position", BACKDROP_PIVOT + (rest - BACKDROP_PIVOT).rotated(world_rot) + nudge)
 
 
 func _update_rain(delta: float) -> void:
@@ -248,16 +313,6 @@ func _configure_protected_crew() -> void:
 		var status := node.get_node_or_null("Status") as Label
 		if status != null:
 			status.visible = false
-
-
-func _configure_actor_outlines() -> void:
-	for actor_name in ["Captain", "Sailor1", "Sailor2", "Sailor3", "Player"]:
-		var actor := get_node_or_null(actor_name)
-		if actor == null:
-			continue
-		var outline := actor.get_node_or_null("InkOutline")
-		if outline != null:
-			actor.move_child(outline, 0)
 
 
 ## Bounded deck dressing (E3-S04-AC02): one seeded preset per deck entry. Dressing only.
