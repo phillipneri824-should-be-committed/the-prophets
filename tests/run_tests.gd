@@ -36,6 +36,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_storm_encounter.gd",
 	"res://tests/test_overboard_transition.gd",
 	"res://tests/test_storm_deck_variation.gd",
+	"res://tests/test_storm_backdrop_plates.gd",
 	"res://tests/test_storm_ship_motion.gd",
 ]
 

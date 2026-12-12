@@ -23,7 +23,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-12-08
-last_updated: 2026-12-11
+last_updated: 2026-12-12
 project: the-prophets
 project_key: NOKEY
 tracking_system: file-system
@@ -50,6 +50,7 @@ development_status:
   3-2-three-wave-encounter: review
   3-3-overboard-transition: review
   3-4-combat-cadence-bounded-variation: review
+  3-x-storm-backdrop-plates: review
   epic-3-retrospective: optional
 
   epic-4: backlog

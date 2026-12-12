@@ -1,99 +1,44 @@
-extends Node2D
+extends RefCounted
 
-## Procedural pixel-art storm sky and rolling far-sea backdrop for `ship_deck.tscn` (UX §5.2, §5.4).
-## Draws strictly behind the deck and combat band; sea motion runs at ~0.6 cycles per 2 s.
+## Painted storm backdrop helpers for `ship_deck` (plates under `art/backdrops/storm/`).
+## Procedural `_draw()` sky/sea retired — plates own the look.
 
-const DECK_WIDTH := 864.0
-## Sky and sea extend past the deck so a rolled camera never shows the edge of the backdrop.
-const BLEED := 200.0
-const SKY_BOTTOM_Y := 196.0
-const SEA_BOTTOM_Y := 360.0
+const PLATE_SIZE := Vector2(1264, 560)
+const PLATE_REST := Vector2(-200, -120)
+const PLATE_PATHS := {
+	"sky_base": "res://art/backdrops/storm/storm_sky_base.png",
+	"clouds": "res://art/backdrops/storm/storm_clouds.png",
+	"clouds_flash": "res://art/backdrops/storm/storm_clouds_flash.png",
+	"sea_far": "res://art/backdrops/storm/storm_sea_far.png",
+	"sea_near": "res://art/backdrops/storm/storm_sea_near.png",
+}
 
-const SKY_TOP := Color("#132638")
-const SKY_MID := Color("#1D3B53")
-const SKY_HORIZON := Color("#264B66")
-const CLOUD_DARK := Color("#183044")
-const CLOUD_LIGHT := Color("#2B4F6B")
-
-const SEA_TROUGH := Color("#1D3B53")
-const SEA_MID := Color("#2B536E")
-const SEA_CREST := Color("#88B5C3")
-const SEA_FOAM := Color("#E0F9FE")
-
-var _sea_phase := 0.0
+## Cloud / far / near base scroll rates (px/s) before intensity scale.
+const CLOUD_SCROLL_PX_PER_SEC := 3.0
+const FAR_SEA_SCROLL_PX_PER_SEC := 6.0
+const NEAR_SEA_SCROLL_PX_PER_SEC := 12.0
 
 
-func _process(delta: float) -> void:
-	if get_tree().paused:
+## Cap for `CloudsFlash.modulate.a` given current white `SkyFlash` alpha (≤ 20% sky-band rule).
+static func clouds_flash_peak(sky_flash_alpha: float) -> float:
+	return clampf((0.20 - sky_flash_alpha) * 22.0, 0.0, 1.0)
+
+
+## Intensity curve: ×0.5 at intensity 0 → ×1.5 at intensity 1.
+static func scroll_scale(storm_intensity: float) -> float:
+	return lerpf(0.5, 1.5, clampf(storm_intensity, 0.0, 1.0))
+
+
+## Whole-pixel wrap into `[0, period)`.
+static func whole_pixel_offset(scroll: float, period: float = PLATE_SIZE.x) -> float:
+	var wrapped := fposmod(floorf(scroll), period)
+	return wrapped
+
+
+## Apply a horizontal region scroll to a plate Sprite2D (texture_repeat must be enabled).
+static func apply_region_scroll(sprite: Sprite2D, scroll_x: float) -> void:
+	if sprite == null:
 		return
-	# ~0.6 cycles per 2 s (UX §5.4: slow background motion, 0.5-1 cycle per 2 s).
-	_sea_phase = fmod(_sea_phase + delta * 1.9, TAU)
-	queue_redraw()
-
-
-func _draw() -> void:
-	_draw_sky()
-	_draw_clouds()
-	_draw_far_sea()
-
-
-func _draw_sky() -> void:
-	# Stepped 3-band storm-navy gradient (no smooth banding artifacts at integer scale).
-	var width := DECK_WIDTH + 2.0 * BLEED
-	draw_rect(Rect2(-BLEED, 0, width, 136), SKY_TOP)
-	draw_rect(Rect2(-BLEED, 136, width, 36), SKY_MID)
-	draw_rect(Rect2(-BLEED, 172, width, 24), SKY_HORIZON)
-
-
-func _draw_clouds() -> void:
-	# Low storm cloud silhouettes sitting in the visible upper sky band (y = 144..186).
-	var cloud_specs := [
-		[24.0, 148.0, 112.0, 14.0],
-		[168.0, 156.0, 96.0, 12.0],
-		[312.0, 144.0, 136.0, 16.0],
-		[488.0, 154.0, 108.0, 12.0],
-		[636.0, 146.0, 128.0, 15.0],
-		[780.0, 158.0, 84.0, 10.0],
-	]
-	for spec in cloud_specs:
-		var x: float = spec[0]
-		var y: float = spec[1]
-		var w: float = spec[2]
-		var h: float = spec[3]
-		draw_rect(Rect2(x, y, w, h), CLOUD_DARK)
-		draw_rect(Rect2(x + 8.0, y - 4.0, w - 16.0, 6.0), CLOUD_DARK)
-		draw_rect(Rect2(x + 12.0, y + h - 3.0, w - 24.0, 3.0), CLOUD_LIGHT)
-
-
-func _draw_far_sea() -> void:
-	# Base deep trough below the horizon.
-	var width := DECK_WIDTH + 2.0 * BLEED
-	draw_rect(Rect2(-BLEED, SKY_BOTTOM_Y, width, SEA_BOTTOM_Y - SKY_BOTTOM_Y), SEA_TROUGH)
-
-	# Horizon swell band.
-	draw_rect(Rect2(-BLEED, 196, width, 18), SEA_MID)
-
-	# Three slow-scrolling pixel wave rows (strictly background; deck covers y >= 268).
-	_draw_wave_row(200.0, 36.0, 2.0, 1.0, SEA_CREST, true)
-	_draw_wave_row(218.0, 48.0, 3.0, -0.7, SEA_MID, false)
-	_draw_wave_row(234.0, 56.0, 3.0, 1.3, SEA_CREST, true)
-
-
-func _draw_wave_row(
-	base_y: float,
-	wavelength: float,
-	amplitude: float,
-	speed_dir: float,
-	crest_color: Color,
-	with_foam: bool
-) -> void:
-	var step := 8.0
-	var x := -BLEED
-	while x < DECK_WIDTH + BLEED:
-		var angle := (x / wavelength) * TAU + _sea_phase * speed_dir
-		var dy := roundf(sin(angle) * amplitude)
-		var y := base_y + dy
-		draw_rect(Rect2(x, y, step, 3.0), crest_color)
-		if with_foam and dy <= -amplitude + 0.5:
-			draw_rect(Rect2(x + 1.0, y - 1.0, step - 2.0, 1.0), SEA_FOAM)
-		x += step
+	var x := whole_pixel_offset(scroll_x)
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(x, 0.0, PLATE_SIZE.x, PLATE_SIZE.y)
