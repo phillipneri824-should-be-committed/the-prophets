@@ -1,5 +1,11 @@
 # Agent Notes
 
+## Git branches (policy)
+
+- **All development work** branches from and targets **`develop`**. Never open PRs against `main`, and never cut feature branches from `main`.
+- `gh pr create` must use `--base develop` (the GitHub default branch may still be `main`).
+- Integration / playable slices merge to `develop` first. `main` is not the day-to-day landing branch.
+
 ## Godot executable
 
 The Godot 4.7.2 editor/runtime for this project is at:
