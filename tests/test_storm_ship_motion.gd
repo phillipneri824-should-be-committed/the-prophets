@@ -1,0 +1,216 @@
+extends RefCounted
+
+const StormShipMotion = preload("res://scripts/campaigns/jonah/storm_ship_motion.gd")
+const ClimbLadderScript = preload("res://scripts/actors/climb_ladder.gd")
+const SHIP_SCENE := "res://scenes/campaigns/jonah/ship_deck.tscn"
+const ONE_WAY_BIT := 1 << 2
+const FLOOR_Y := 288.0
+const MAST_X := 432.0
+
+
+func test_roll_is_bounded_scales_with_intensity_and_stays_level_at_zero() -> Dictionary:
+	var max_at_zero := 0.0
+	var max_at_full := 0.0
+	var max_at_half := 0.0
+	for step in range(0, 1200):
+		var t := float(step) * 0.05
+		max_at_zero = maxf(max_at_zero, absf(StormShipMotion.roll_degrees(t, 0.0)))
+		var full := StormShipMotion.roll_degrees(t, 1.0)
+		max_at_full = maxf(max_at_full, absf(full))
+		max_at_half = maxf(max_at_half, absf(StormShipMotion.roll_degrees(t, 0.5)))
+	var ok: bool = (
+		max_at_zero == 0.0
+		and max_at_full <= StormShipMotion.MAX_ROLL_DEG + 0.001
+		and max_at_full > 5.5
+		and max_at_half < max_at_full
+	)
+	return _expect(ok, "roll must be level at zero intensity, bounded by MAX_ROLL_DEG, and grow with intensity")
+
+
+func test_list_push_follows_the_lean_and_only_on_steep_rolls() -> Dictionary:
+	var ok: bool = (
+		StormShipMotion.list_push(0.0, 1.0) == 0.0
+		and StormShipMotion.list_push(StormShipMotion.MAX_ROLL_DEG, 1.0) == StormShipMotion.LIST_PUSH_PX_PER_SEC
+		and StormShipMotion.list_push(-StormShipMotion.MAX_ROLL_DEG, 1.0) == -StormShipMotion.LIST_PUSH_PX_PER_SEC
+		and StormShipMotion.list_push(3.0, 0.0) == 0.0
+		and StormShipMotion.list_push(1.0, 0.25) == 0.0
+		and StormShipMotion.list_push(2.0, 0.25) > 0.0
+	)
+	return _expect(ok, "list push must sign with the lean, stay zero when level or at zero intensity, and need a steep lean")
+
+
+func test_intensity_builds_through_the_waves() -> Dictionary:
+	var framing := StormShipMotion.intensity_for(false, 0)
+	var wave_one := StormShipMotion.intensity_for(true, 1)
+	var wave_two := StormShipMotion.intensity_for(true, 2)
+	var wave_three := StormShipMotion.intensity_for(true, 3)
+	var rescue := StormShipMotion.intensity_for(false, 1)
+	var ok: bool = (
+		framing < wave_one
+		and rescue < wave_two
+		and wave_one < wave_two
+		and wave_two < wave_three
+		and is_equal_approx(wave_three, 1.0)
+		and framing >= 0.0
+	)
+	return _expect(ok, "storm intensity must rise wave by wave, peak at wave 3, and sit lower between waves")
+
+
+func test_ladder_covers_feet_inside_its_zone_only() -> Dictionary:
+	var tree := Engine.get_main_loop() as SceneTree
+	var ladder := Node2D.new()
+	ladder.set_script(ClimbLadderScript)
+	ladder.set("rect_size", Vector2(24.0, 218.0))
+	tree.root.add_child(ladder)
+	ladder.position = Vector2(420.0, 70.0)
+	var ok: bool = (
+		ladder.call("covers", Vector2(432.0, 200.0))
+		and ladder.call("covers", Vector2(432.0, FLOOR_Y))
+		and not ladder.call("covers", Vector2(432.0, 70.0))
+		and not ladder.call("covers", Vector2(432.0, FLOOR_Y + 1.0))
+		and not ladder.call("covers", Vector2(400.0, 200.0))
+		and bool(ladder.call("at_bottom", Vector2(432.0, FLOOR_Y)))
+		and not bool(ladder.call("at_bottom", Vector2(432.0, 200.0)))
+	)
+	tree.root.remove_child(ladder)
+	ladder.free()
+	return _expect(ok, "ladder must cover feet from just above its top down to its bottom, and nothing else")
+
+
+func test_ship_geometry_is_climbable_and_on_one_way_layer() -> Dictionary:
+	var packed := load(SHIP_SCENE) as PackedScene
+	var ship := packed.instantiate() as Node2D
+	var jump_apex := 210.0 * 210.0 / (2.0 * 490.0)
+	var quarterdeck := ship.get_node("Quarterdeck") as Node2D
+	var yardarm := ship.get_node("Yardarm") as Node2D
+	var crows_nest := ship.get_node("CrowsNest") as Node2D
+	var ladder := ship.get_node("MastLadder") as Node2D
+	var quarter_top := quarterdeck.position.y - 6.0
+	var yard_top := yardarm.position.y - 3.0
+	var nest_top := crows_nest.position.y - 3.0
+	var ladder_x := ladder.position.x
+	var ladder_top := ladder.position.y
+	var ladder_bottom := ladder.position.y + float(ladder.get("rect_size").y)
+	var ok: bool = (
+		(FLOOR_Y - quarter_top) < jump_apex - 5.0
+		and is_equal_approx(yard_top, 158.0)
+		and is_equal_approx(nest_top, ladder_top)
+		and is_equal_approx(ladder_bottom, FLOOR_Y)
+		and ladder_x <= MAST_X and MAST_X <= ladder_x + float(ladder.get("rect_size").x)
+		and _is_one_way(quarterdeck)
+		and _is_one_way(yardarm)
+		and _is_one_way(crows_nest)
+	)
+	ship.free()
+	return _expect(
+		ok,
+		"quarterdeck must be jumpable, the mast ladder must run from the deck to the crow's nest, and platforms must be one-way",
+	)
+
+
+func test_jonah_climbs_the_mast_and_stands_on_the_crows_nest() -> Dictionary:
+	var tree := Engine.get_main_loop() as SceneTree
+	RunState.reset_new_run(1, "Jonah", "jonah")
+	RunState.record_story_flag("ship.storm_framed", true)
+	RunState.current_scene_id = "ship_deck"
+	RunState.transient["restore_grace_remaining"] = 999.0
+	var deck := (load(GrayboxConfig.SHIP_DECK_SCENE) as PackedScene).instantiate() as Node2D
+	tree.root.add_child(deck)
+	await tree.process_frame
+	var player := deck.get_node("Player") as CharacterBody2D
+	player.position = Vector2(MAST_X, FLOOR_Y)
+	await tree.physics_frame
+
+	Input.action_press("move_up")
+	for _i in range(480):
+		await tree.physics_frame
+		if player.position.y <= 70.0:
+			break
+	for _i in range(40):
+		await tree.physics_frame
+	Input.action_release("move_up")
+	for _i in range(60):
+		await tree.physics_frame
+
+	var final_y: float = player.position.y
+	var on_floor: bool = player.is_on_floor()
+	var reached_top := final_y <= 72.0
+	var on_nest := on_floor and absf(final_y - 70.0) < 1.5
+	var on_nest_x := absf(player.position.x - MAST_X) < 16.0
+
+	deck.queue_free()
+	await tree.process_frame
+	RunState.clear_unsafe_states()
+	RunState.reset_new_run()
+	return _expect(
+		reached_top and on_nest and on_nest_x,
+		"holding up on the mast must climb past the yardarm and land on the crow's nest (y=%.2f, floor=%s)"
+		% [final_y, str(on_floor)],
+	)
+
+
+func test_no_climb_without_a_ladder_under_the_feet() -> Dictionary:
+	var tree := Engine.get_main_loop() as SceneTree
+	RunState.reset_new_run(1, "Jonah", "jonah")
+	RunState.record_story_flag("ship.storm_framed", true)
+	RunState.current_scene_id = "ship_deck"
+	RunState.transient["restore_grace_remaining"] = 999.0
+	var deck := (load(GrayboxConfig.SHIP_DECK_SCENE) as PackedScene).instantiate() as Node2D
+	tree.root.add_child(deck)
+	await tree.process_frame
+	var player := deck.get_node("Player") as CharacterBody2D
+	player.position = Vector2(300.0, FLOOR_Y)
+	await tree.physics_frame
+
+	Input.action_press("move_up")
+	for _i in range(60):
+		await tree.physics_frame
+	Input.action_release("move_up")
+
+	var final_y: float = player.position.y
+	var stayed_on_deck := absf(final_y - FLOOR_Y) < 0.5
+	deck.queue_free()
+	await tree.process_frame
+	RunState.clear_unsafe_states()
+	RunState.reset_new_run()
+	return _expect(stayed_on_deck, "pressing up away from a ladder must not climb (y=%.2f)" % final_y)
+
+
+func test_forecastle_is_a_jumpable_one_way_bow_clear_of_storm_spawns() -> Dictionary:
+	var packed := load(SHIP_SCENE) as PackedScene
+	var ship := packed.instantiate() as Node2D
+	var forecastle := ship.get_node("Forecastle") as Node2D
+	var left := forecastle.position.x - 24.0
+	var right := forecastle.position.x + 24.0
+	var top := forecastle.position.y - 6.0
+	var jump_apex := 210.0 * 210.0 / (2.0 * 490.0)
+	var spawns_clear := true
+	for wave in GrayboxConfig.STORM_WAVES:
+		for x in wave["spawn_x"]:
+			# Demons are about 16 px wide, so keep an 8 px margin either side of the footprint.
+			if float(x) > left - 8.0 and float(x) < right + 8.0:
+				spawns_clear = false
+	var ok: bool = (
+		_is_one_way(forecastle)
+		and is_equal_approx(left, 800.0)
+		and is_equal_approx(right, 848.0)
+		and (FLOOR_Y - top) < jump_apex - 5.0
+		and spawns_clear
+	)
+	ship.free()
+	return _expect(
+		ok,
+		"forecastle must be a jumpable one-way platform at x 800..848 with no storm Demon spawning under it",
+	)
+
+
+func _is_one_way(platform: Node2D) -> bool:
+	var body := platform as StaticBody2D
+	if body == null or (body.collision_layer & ONE_WAY_BIT) == 0:
+		return false
+	var shape := platform.get_node_or_null("Collision") as CollisionShape2D
+	return shape != null and shape.one_way_collision
+
+
+func _expect(condition: bool, message: String) -> Dictionary:
+	return {"ok": condition, "message": message if not condition else ""}
