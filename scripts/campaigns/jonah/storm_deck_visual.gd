@@ -28,6 +28,7 @@ func _draw() -> void:
 	_draw_ratlines()
 	_draw_crows_nest()
 	_draw_quarterdeck()
+	_draw_forecastle()
 	_draw_deck_rail()
 	_draw_deck_props()
 	_draw_deck_boards()
@@ -57,9 +58,15 @@ func _draw_crows_nest() -> void:
 
 ## Raised stern on the left. Matches the Quarterdeck platform (x 16..64, top y 252).
 func _draw_quarterdeck() -> void:
-	var x := 16.0
-	var w := 48.0
-	var top := 252.0
+	_draw_raised_platform(16.0, 48.0, 252.0)
+
+
+## Raised bow on the right. Matches the Forecastle platform (x 800..848, top y 252).
+func _draw_forecastle() -> void:
+	_draw_raised_platform(800.0, 48.0, 252.0)
+
+
+func _draw_raised_platform(x: float, w: float, top: float) -> void:
 	for post_x in [x + 4.0, x + w - 8.0]:
 		draw_rect(Rect2(post_x - 1.0, top + 12.0, 6.0, DECK_FLOOR_Y - top - 12.0), INK)
 		draw_rect(Rect2(post_x, top + 12.0, 4.0, DECK_FLOOR_Y - top - 12.0), RAIL_WOOD)

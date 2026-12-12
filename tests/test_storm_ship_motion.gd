@@ -176,6 +176,34 @@ func test_no_climb_without_a_ladder_under_the_feet() -> Dictionary:
 	return _expect(stayed_on_deck, "pressing up away from a ladder must not climb (y=%.2f)" % final_y)
 
 
+func test_forecastle_is_a_jumpable_one_way_bow_clear_of_storm_spawns() -> Dictionary:
+	var packed := load(SHIP_SCENE) as PackedScene
+	var ship := packed.instantiate() as Node2D
+	var forecastle := ship.get_node("Forecastle") as Node2D
+	var left := forecastle.position.x - 24.0
+	var right := forecastle.position.x + 24.0
+	var top := forecastle.position.y - 6.0
+	var jump_apex := 210.0 * 210.0 / (2.0 * 490.0)
+	var spawns_clear := true
+	for wave in GrayboxConfig.STORM_WAVES:
+		for x in wave["spawn_x"]:
+			# Demons are about 16 px wide, so keep an 8 px margin either side of the footprint.
+			if float(x) > left - 8.0 and float(x) < right + 8.0:
+				spawns_clear = false
+	var ok: bool = (
+		_is_one_way(forecastle)
+		and is_equal_approx(left, 800.0)
+		and is_equal_approx(right, 848.0)
+		and (FLOOR_Y - top) < jump_apex - 5.0
+		and spawns_clear
+	)
+	ship.free()
+	return _expect(
+		ok,
+		"forecastle must be a jumpable one-way platform at x 800..848 with no storm Demon spawning under it",
+	)
+
+
 func _is_one_way(platform: Node2D) -> bool:
 	var body := platform as StaticBody2D
 	if body == null or (body.collision_layer & ONE_WAY_BIT) == 0:
